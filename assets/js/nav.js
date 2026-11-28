@@ -28,9 +28,9 @@
 
   var items = [
     { key: "home", label: "آگهی‌ها", href: "index.html" },
-    { key: "business", label: "کسب‌وکار", href: "business.html" },
-    { key: "register", label: "ثبت سوگ", href: "register.html", center: true },
     { key: "saved", label: "ذخیره‌ها", href: "account.html?open=saved" },
+    { key: "register", label: "ثبت سوگ", href: "register.html", center: true },
+    { key: "business", label: "کسب‌وکار", href: "business.html" },
     { key: "account", label: "حساب من", href: "account.html" }
   ];
 
@@ -42,6 +42,7 @@
     var a = document.createElement("a");
     a.className = "bn-item" + (it.center ? " bn-center" : "") + (active === it.key ? " is-active" : "");
     a.href = it.href;
+    a.setAttribute("data-key", it.key);
     var ico = it.key === "account" ? (avatarIcon() || ICON[it.key]) : ICON[it.key];
     a.innerHTML = '<span class="bn-ico">' + ico + '</span><span class="bn-label">' + it.label + '</span>';
     if (it.key === "account") accountTab = a;
@@ -69,6 +70,8 @@
   window.addEventListener("scroll", function () {
     var y = window.pageYOffset;
     if (y <= 40) { nav.classList.remove("is-hidden"); lastY = y; return; }
+    /* پایین صفحه: نوار همیشه دیده شود */
+    if (window.innerHeight + y >= document.documentElement.scrollHeight - 30) { nav.classList.remove("is-hidden"); lastY = y; return; }
     var dy = y - lastY;
     if (Math.abs(dy) < 8) return;          /* لرزش‌های کوچک انگشت نادیده گرفته می‌شود */
     nav.classList.toggle("is-hidden", dy > 0);

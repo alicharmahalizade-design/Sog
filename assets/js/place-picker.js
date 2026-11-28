@@ -27,7 +27,8 @@
   /* برچسب نمایشی یک مکان انتخاب‌شده */
   function label(p) {
     if (!p) return "";
-    return p.type === "village" ? "شهرستان " + p.county + "، روستای " + p.name : (p.county && p.county !== p.name ? "شهرستان " + p.county + "، " : "") + p.name;
+    /* بدون کلمه‌ی «شهرستان»: «باغ ملک، روستای بردزرد» */
+    return p.type === "village" ? p.county + "، روستای " + p.name : (p.county && p.county !== p.name ? p.county + "، " : "") + p.name;
   }
 
   function open(opts) {

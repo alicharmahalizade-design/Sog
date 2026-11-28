@@ -56,7 +56,7 @@
       '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
-  var CEREMONY = { khaksepari: "تشییع و خاکسپاری", salgard: "سالگرد", chehelom: "چهلم", bozorgdasht: "بزرگداشت" };
+  var CEREMONY = { khaksepari: "خاکسپاری", salgard: "سالگرد", chehelom: "چهلم", bozorgdasht: "بزرگداشت" };
   var STATUS = {
     published: ["منتشرشده", "ok"], hidden: ["مخفی", "warn"], deleted: ["حذف‌شده", "bad"],
     pending: ["در انتظار تأیید", "info"], open: ["باز", "warn"], done: ["رسیدگی‌شده", "ok"], blocked: ["مسدود", "bad"], active: ["فعال", "ok"]
@@ -722,7 +722,7 @@
       { k: "death_year", l: "سال فوت", value: item ? fa(item.death_year) : "۱۴۰۵" },
       { k: "photo", l: "آدرس عکس", value: item ? item.photo : "assets/img/portrait-1.svg", ltr: true }
     ], item ? "ذخیره‌ی تغییرات" : "انتشار آگهی", function (v) {
-      var labels = { khaksepari: ["تشییع", "خاکسپاری"], salgard: ["سالگرد"], chehelom: ["چهلم"], bozorgdasht: ["بزرگداشت"] };
+      var labels = { khaksepari: ["خاکسپاری"], salgard: ["سالگرد"], chehelom: ["چهلم"], bozorgdasht: ["بزرگداشت"] };
       var data = {
         deceased_name: v.deceased_name, city: v.city, city_slug: slugFor(v.city), ceremony_type: v.ceremony_type,
         ceremony_labels: labels[v.ceremony_type], event_date_jalali: fa(v.event_date_jalali), event_weekday: v.event_weekday,
@@ -895,7 +895,7 @@
         var city = d.city || "اصفهان";
         var death = d.death && typeof d.death === "object" ? d.death : null;
         S.newListings.push({
-          id: "n" + Date.now(), deceased_name: d.name, photo: photo, ceremony_type: "khaksepari", ceremony_labels: ["تشییع", "خاکسپاری"],
+          id: "n" + Date.now(), deceased_name: d.name, photo: photo, ceremony_type: "khaksepari", ceremony_labels: ["خاکسپاری"],
           death_year: death && death.y ? parseInt(en(death.y), 10) : 1405, event_date_jalali: death ? fa([death.y, death.m, death.d].join("/")) : "",
           event_weekday: "", city: city, city_slug: slugFor(city), tayefe: d.father_tayefe || "", il: d.father_il || "",
           location: city, created_at: new Date().toISOString().slice(0, 10)

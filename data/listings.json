@@ -6,7 +6,6 @@
       "photo": "assets/img/farshchian-1.jpg",
       "ceremony_type": "khaksepari",
       "ceremony_labels": [
-        "تشییع",
         "خاکسپاری"
       ],
       "death_year": 1405,
@@ -25,7 +24,6 @@
       "photo": "assets/img/farshchian-1.jpg",
       "ceremony_type": "salgard",
       "ceremony_labels": [
-        "تشییع",
         "خاکسپاری"
       ],
       "death_year": 1404,
@@ -44,7 +42,6 @@
       "photo": "assets/img/farshchian-1.jpg",
       "ceremony_type": "khaksepari",
       "ceremony_labels": [
-        "تشییع",
         "خاکسپاری"
       ],
       "death_year": 1404,
@@ -135,7 +132,6 @@
       "photo": "assets/img/portrait-2.svg",
       "ceremony_type": "khaksepari",
       "ceremony_labels": [
-        "تشییع",
         "خاکسپاری"
       ],
       "death_year": 1405,
@@ -254,7 +250,7 @@
       "photo": "assets/img/portrait-3.svg",
       "ceremony_type": "salgard",
       "ceremony_labels": [
-        "چهارمین سالگرد"
+        "سالگرد"
       ],
       "event_date_jalali": "۱۴۰۵/۰۷/۲۸",
       "event_weekday": "دوشنبه",
@@ -285,7 +281,6 @@
       "photo": "assets/img/portrait-2.svg",
       "ceremony_type": "khaksepari",
       "ceremony_labels": [
-        "تشییع",
         "خاکسپاری"
       ],
       "death_year": 1405,
@@ -362,7 +357,6 @@
       "photo": "assets/img/portrait-6.svg",
       "ceremony_type": "khaksepari",
       "ceremony_labels": [
-        "تشییع",
         "خاکسپاری"
       ],
       "death_year": 1405,
@@ -439,7 +433,6 @@
       "photo": "assets/img/portrait-5.svg",
       "ceremony_type": "khaksepari",
       "ceremony_labels": [
-        "تشییع",
         "خاکسپاری"
       ],
       "death_year": 1405,

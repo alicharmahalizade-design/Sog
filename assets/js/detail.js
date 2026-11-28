@@ -115,6 +115,7 @@
     if (lst) { deceasedCity = lst.city; }
     var d = details[id];
     if (!d) d = fallbackFromListing(listings, id);
+    if (lst && lst.martyr && !d.martyr) d.martyr = lst.martyr;
     /* همدردی‌های واقعی کاربران (جدیدترین اول)، به‌جز همدردی خودِ همین دستگاه که جدا نشان داده می‌شود */
     var mineC = SogStore.getMyCondolence(id);
     var live = (res[3] || []).filter(function (c) { return !(mineC && mineC.db_id && mineC.db_id === c.db_id); });
@@ -135,6 +136,12 @@
     var m = JMONTH_NAMES[parseInt(p[1], 10) - 1] || "";
     var txt = faNum(parseInt(p[2], 10)) + " " + m + " " + faNum(p[0]);
     return weekday ? weekday + " " + txt : txt;
+  }
+
+  /* عنوان «شهید / شهیده» با رنگ قرمز، پیش از نام */
+  function martyrTag(d) {
+    var t = d && d.martyr;
+    return t === "شهید" || t === "شهیده" ? '<span class="martyr-tag">' + t + "</span> " : "";
   }
 
   function fallbackFromListing(listings, id) {
@@ -219,14 +226,19 @@
       chehelom: block("chehelom", "چهلم", city + " - آرامستان بهشت رضوان", ["به صرف پذیرایی"],
         "بعد از قرائت فاتحه بر مزار مرحوم، مراسم دعای کمیل نیز همان روز در منزل شخصی برگزار می‌گردد."),
       anniversaries: years,
-      contacts: [
-        { type: "call", label: "تماس" },
-        { type: "sms", label: "پیامک" },
-        { type: "whatsapp", label: "واتساپ" },
-        { type: "eitaa", label: "ایتا" },
-        { type: "telegram", label: "تلگرام" },
-        { type: "instagram", label: "اینستاگرام" }
-      ],
+      /* راه‌های ارتباطی همان‌هایی است که ثبت‌کننده فعال کرده؛ بقیه کم‌رنگ نمایش داده می‌شوند */
+      contacts: (function () {
+        var ph = l.contact_phone || "", ms = l.contact_messengers || {};
+        function via(t) { return Object.prototype.hasOwnProperty.call(ms, t) ? (ms[t] || ph) : ""; }
+        return [
+          { type: "call", label: "تماس", value: ph },
+          { type: "sms", label: "پیامک", value: ph },
+          { type: "whatsapp", label: "واتساپ", value: via("whatsapp") },
+          { type: "eitaa", label: "ایتا", value: via("eitaa") },
+          { type: "telegram", label: "تلگرام", value: via("telegram") },
+          { type: "instagram", label: "اینستاگرام", value: via("instagram") }
+        ];
+      })(),
       condolence_count: "۰",
       condolences: []
     };
@@ -339,7 +351,7 @@
     }
 
     wrap.appendChild(photo);
-    wrap.appendChild(el("h1", "detail-name", esc(d.deceased_name)));
+    wrap.appendChild(el("h1", "detail-name", martyrTag(d) + esc(d.deceased_name)));
     if (d.subtitle) wrap.appendChild(el("p", "detail-subtitle", esc(d.subtitle)));
     return wrap;
   }
@@ -352,12 +364,13 @@
     var back = el("button", "db-back", ICON.back); back.type = "button"; back.setAttribute("aria-label", "بازگشت");
     back.addEventListener("click", function () { if (history.length > 1) history.back(); else location.href = "index.html"; });
     var photo = (d.photos && d.photos[0]) || "assets/img/portrait-1.svg";
-    var yr = function (o) { var m = /([۰-۹0-9]{4})/.exec((o && o.date) || ""); return m ? m[1] : ""; };
-    var years = [yr(d.birth), yr(d.death)].filter(Boolean).join(" – ");
-    var sub = [years, d.subtitle].filter(Boolean)[0] || "";
+    /* زیر نام: نام طایفه (به‌جای سال تولد و درگذشت) */
+    var fam = d.family || {};
+    var tayefe = (fam.father && fam.father.tayefe) || (fam.mother && fam.mother.tayefe) || "";
+    var sub = tayefe ? "طایفه " + tayefe : (d.subtitle || "");
     var info = el("button", "db-info",
       '<span class="db-photo" style="background-image:url(\'' + esc(photo) + '\')"></span>' +
-      '<span class="db-text"><b>' + esc(d.deceased_name) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>");
+      '<span class="db-text"><b>' + martyrTag(d) + esc(d.deceased_name) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>");
     info.type = "button";
     info.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
     bar.appendChild(info); bar.appendChild(back);
@@ -708,14 +721,8 @@
   /* ---------- دکمه‌های عمل ---------- */
   function actionRow(d) {
     var row = el("div", "action-row");
-    row.appendChild(actionItem(ICON.bell, "یادآوری", function () { openRemindSheet(d); }));
-    if (d.photos && d.photos.length) row.appendChild(actionItem(ICON.story, "استوری اشتراک", function () { openStory(d); }));
-    if (d.has_audio !== false) {
-      var soundBtn = actionItem(ICON.sound, "صدا", null);
-      var b = soundBtn.querySelector("button");
-      startMusic(d, b);
-      row.appendChild(soundBtn);
-    }
+    /* ترتیب از راست به چپ: استوری/اشتراک، ذخیره، صدا، یادآوری */
+    if (d.photos && d.photos.length) row.appendChild(actionItem(ICON.story, "استوری / اشتراک", function () { openStory(d); }));
     var saved = SogStore.isSaved(Number(d.id) || d.id);
     var saveBtn = actionItem(ICON.bookmark(saved), "ذخیره", null);
     var sb = saveBtn.querySelector("button");
@@ -725,6 +732,13 @@
       sb.innerHTML = ICON.bookmark(now); sb.classList.toggle("is-active", now);
     });
     row.appendChild(saveBtn);
+    if (d.has_audio !== false) {
+      var soundBtn = actionItem(ICON.sound, "صدا", null);
+      var b = soundBtn.querySelector("button");
+      startMusic(d, b);
+      row.appendChild(soundBtn);
+    }
+    row.appendChild(actionItem(ICON.bell, "یادآوری", function () { openRemindSheet(d); }));
     return row;
   }
   /* پیام کوتاه پایین صفحه */
@@ -960,7 +974,7 @@
     var form = el("form", "report-form");
     form.innerHTML =
       '<h3 class="report-title">' + title + '</h3>' +
-      (cd ? '<p class="report-sub">گزارش شما برای ' + esc(cd.name) + ' (ثبت‌کننده‌ی این همدردی) ارسال می‌شود.</p>' : '') +
+      (cd ? '<p class="report-sub">گزارش شما برای ' + esc(cd.name) + ' (ثبت‌کننده‌ی این همدردی) و ادمین این صفحه ارسال می‌شود.</p>' : '') +
       '<label class="report-field"><span>' + (cd ? "دلیل گزارش" : "نوع خطا") + '</span>' +
       '<select name="type" required>' + types.map(function (t) {
         return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
@@ -1033,7 +1047,7 @@
       }
       form.replaceWith(el("div", "report-done",
         '<div class="ok-ico">' + SogIcon("check", 30) + '</div>' +
-        '<p>' + (cd ? "گزارش شما ثبت و برای ثبت‌کننده‌ی این همدردی ارسال شد." : "گزارش شما ثبت و برای پشتیبانی سوگ و ثبت‌کننده‌ی آگهی ارسال شد.") + ' با تشکر از همراهی‌تان.</p>'));
+        '<p>' + (cd ? "گزارش شما ثبت و برای ثبت‌کننده‌ی این همدردی و ادمین این صفحه ارسال شد." : "گزارش شما ثبت و برای پشتیبانی سوگ و ثبت‌کننده‌ی آگهی ارسال شد.") + ' با تشکر از همراهی‌تان.</p>'));
       setTimeout(closeReportSheet, 1800);
     });
   }
@@ -1208,7 +1222,8 @@
   }
 
   /* ---------- بلوک رویداد ---------- */
-  function eventBody(c) {
+  function eventBody(c, opts) {
+    opts = opts || {};
     var wrap = el("div");
     /* مراسمِ تمام‌شده خلاصه می‌شود: نقشه، مسیریابی، یادآوری و چیپ‌ها حذف می‌شوند
        و فقط زمان، مکان و تصاویر مراسم می‌ماند. */
@@ -1276,7 +1291,8 @@
       wrap.appendChild(db);
     }
     /* تصاویر مراسم: عکس‌های آگهی + عکس‌هایی که صاحب عزا بعد از مراسم اضافه می‌کند */
-    wrap.appendChild(eventGallery(c));
+    /* مراسم پیش‌رو فقط متن دارد؛ تصاویر پس از برگزاری می‌آیند */
+    if (!opts.textOnly) wrap.appendChild(eventGallery(c));
     return wrap;
   }
   function markPast(acc, c) {
@@ -1289,7 +1305,31 @@
     }
     return acc;
   }
-  function eventAccordion(c) { return markPast(accordion(c.title, eventBody(c)), c); }
+  /* مراسم پیش‌رو باز است (فقط متن)؛ سه ساعت پس از پایان مراسم بسته می‌شود */
+  var CLOSE_AFTER_HOURS = 3;
+  function eventEndMs(c) {
+    var n = eventNum(c && c.date);
+    if (!n || !window.SogUtil || !SogUtil.jalaliToGregorian) return 0;
+    var g = SogUtil.jalaliToGregorian(Math.floor(n / 10000), Math.floor(n / 100) % 100, n % 100);
+    function hm(t) {
+      var m = SogUtil.toEn(String(t || "")).match(/(\d{1,2})(?::(\d{2}))?/);
+      return m ? { h: +m[1], m: +(m[2] || 0) } : null;
+    }
+    var to = hm(c.time_to), from = hm(c.time_from);
+    var end = new Date(g.y, g.m - 1, g.d, 23, 59, 0, 0);
+    if (to) end = new Date(g.y, g.m - 1, g.d, to.h, to.m, 0, 0);
+    else if (from) end = new Date(g.y, g.m - 1, g.d, from.h + 2, from.m, 0, 0);   /* بدون ساعت پایان: دو ساعت پس از شروع */
+    return end.getTime();
+  }
+  function eventClosed(c) {
+    var end = eventEndMs(c);
+    if (!end) return isPastEvent(c);
+    return Date.now() > end + CLOSE_AFTER_HOURS * 3600000;
+  }
+  function eventAccordion(c) {
+    var closed = eventClosed(c);
+    return markPast(accordion(c.title, eventBody(c, { textOnly: !closed }), { open: !closed }), c);
+  }
 
   /* ---------- کاروسل افقی ----------
      اسکرول افقی با snap، بخشی از تصویر بعدی پیداست و خودکار می‌چرخد.
@@ -1611,14 +1651,16 @@
   /* ---------- ارتباط ---------- */
   /* لینک واقعی هر راه ارتباطی؛ اگر مقدارش نبود، شماره‌ی خانواده استفاده می‌شود */
   function contactHref(c, fallbackPhone) {
-    var v = c.value || fallbackPhone || "";
+    /* شماره‌ی پیش‌فرض فقط برای تماس و پیامک؛ پیام‌رسانی که فعال نشده، غیرفعال می‌ماند */
+    var v = c.value || (c.type === "call" || c.type === "sms" ? fallbackPhone : "") || "";
+    if (!String(v).trim()) return null;
     var phone = toEnNum(String(v)).replace(/[^\d+]/g, "");
     switch (c.type) {
       case "call": return phone ? "tel:" + phone : null;
       case "sms": return phone ? "sms:" + phone : null;
       case "whatsapp": return phone ? SogUtil.waLink(phone, "") : null;
       case "eitaa": return phone ? "https://eitaa.com/" + phone.replace(/^0/, "98") : null;
-      case "telegram": return "https://t.me/" + String(v).replace(/^@/, "");
+      case "telegram": return /^0?9\d{9}$/.test(phone) && !/[a-z]/i.test(String(v)) ? "https://t.me/+98" + phone.replace(/^0/, "") : "https://t.me/" + String(v).replace(/^@/, "");
       case "instagram": return "https://instagram.com/" + String(v).replace(/^@/, "");
       default: return null;
     }

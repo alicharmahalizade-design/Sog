@@ -419,19 +419,19 @@
   margin: 14px 0 0; background: #121212; border: none; color: var(--text-dim);
   border-radius: 18px; padding: 16px; font-family: inherit; font-size: 13px; font-weight: 500;
 }
-/* «خیریه» و «ثبت همدردی»: دو کاشی کنار هم */
-.cond-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 2px; }
+/* «خیریه» و «ثبت همدردی»: دو دکمه‌ی دایره‌ای کنار هم، بدون کادر دور */
+.cond-tiles { display: flex; justify-content: center; gap: 56px; margin: 22px 0 6px; }
 .cond-tile {
-  display: flex; flex-direction: column; align-items: center; gap: 12px;
-  background: #161616; border: none; border-radius: 20px; padding: 12px 8px 16px; cursor: pointer;
-  font-family: inherit; font-size: 13.5px; color: var(--accent);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  background: none; border: none; padding: 0; cursor: pointer; min-width: 84px;
+  font-family: inherit; font-size: 14px; font-weight: 500; color: var(--accent);
 }
 .cond-tile .ct-ic {
-  width: 56px; height: 56px; border-radius: 50%; background: #262626;
+  width: 66px; height: 66px; border-radius: 50%; background: #121212;
   display: grid; place-items: center; color: var(--accent);
 }
-.cond-tile .ct-ic svg { width: 26px; height: 26px; }
-.cond-tile .ct-ic svg.ic-charity, .cond-tile:first-child .ct-ic svg { width: 32px; height: 32px; }
+.cond-tile .ct-ic svg { width: 30px; height: 30px; }
+.cond-tile .ct-ic svg.ic-charity, .cond-tile:first-child .ct-ic svg { width: 36px; height: 36px; }
 .cond-tile .ct-note { margin-top: -6px; font-size: 11px; color: var(--text-dim); }
 .cond-more .chev { color: var(--text-dim); }
 .cond-actions { display: flex; justify-content: center; gap: 60px; margin: 22px 0 6px; }
@@ -586,7 +586,8 @@
 .event-add-hint { font-size: 11.5px; color: var(--text-mute); text-align: center; margin: 8px 0 0; line-height: 1.9; }
 
 /* راه ارتباطی بدون مقدار */
-.contact-item .c-btn.is-off { opacity: .4; }
+.contact-item .c-btn.is-off { opacity: .28; filter: grayscale(1); }
+.contact-item:has(.c-btn.is-off) span { opacity: .4; }
 .contact-item a.c-btn { text-decoration: none; }
 
 /* ===== دفتر یادبود ===== */

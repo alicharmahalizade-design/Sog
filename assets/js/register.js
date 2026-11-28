@@ -12,7 +12,7 @@
 
   /* مراسم‌های قابل انتخاب — هرکدام می‌تواند بیش از یک نوبت داشته باشد */
   var CEREMONIES = [
-    { key: "tashi", name: "تشییع / خاکسپاری", on: true },
+    { key: "tashi", name: "خاکسپاری", on: true },
     { key: "shame-ghariban", name: "شام غریبان" },
     { key: "sevom", name: "سوم" },
     { key: "haftom", name: "هفتم" },
@@ -37,7 +37,7 @@
     "با نهایت تأسف و تأثر، درگذشت این عزیز را اطلاع می‌دهیم. زمان و مکان مراسم خاکسپاری و بزرگداشت متعاقباً اعلام می‌گردد.",
     "انا لله و انا الیه راجعون. خبر درگذشت ایشان را به اطلاع آشنایان می‌رسانیم؛ جزئیات مراسم پس از هماهنگی اعلام خواهد شد.",
     "با قلبی آکنده از اندوه، درگذشت عزیزمان را اعلام می‌داریم. اطلاعات تکمیلی مراسم به‌زودی در همین صفحه منتشر می‌شود.",
-    "درگذشت این عزیز را به اطلاع می‌رسانیم. زمان تشییع متعاقباً از همین صفحه اعلام می‌گردد."
+    "درگذشت این عزیز را به اطلاع می‌رسانیم. زمان خاکسپاری متعاقباً از همین صفحه اعلام می‌گردد."
   ];
 
   /* داده‌ی فرم */
@@ -51,7 +51,8 @@
     events: {},                      /* key#i → {date,time,address,lat,lng,map_link,desc,notes[],photos[]} */
     bio: "", bio_photos: [], bio_layout: "one", bio_instagram: "", music: null,
     phone: "", melli: "", messengers: [], messenger_links: {}, relation: "", thanks: "", thanks_delay: 1,
-    mode: "", quick_note: ""        /* mode: "" تا وقتی نوع ثبت انتخاب نشده */
+    mode: "", quick_note: "",       /* mode: "" تا وقتی نوع ثبت انتخاب نشده */
+    martyr: ""                       /* «شهید» | «شهیده» | "" */
   };
   CEREMONIES.forEach(function (c) { if (c.on) data.picked[c.key] = 1; });
 
@@ -578,6 +579,7 @@
       slots.appendChild(photoSlot(2, "انتخاب تصویر"));
       p.appendChild(field("تصویر درگذشته", true, slots));
       p.appendChild(field("نام و نام خانوادگی درگذشته", true, textInput("name", "نام و نام خانوادگی درگذشته را وارد کنید")));
+      p.appendChild(martyrField());
       p.appendChild(field("شرح کوتاه از درگذشته", false, textInput("brief", "مثال : پدری دلسوز / مادری مهربان / …")));
       return p;
     }});
@@ -897,6 +899,24 @@
   }
 
   /* ---------- سوگ سریع: یک مرحله ---------- */
+  /* عنوان «شهید / شهیده» (اختیاری)؛ در آگهی با رنگ قرمز پیش از نام می‌آید */
+  function martyrField() {
+    var grid = el("div", "check-grid martyr-grid");
+    ["شهید", "شهیده"].forEach(function (t) {
+      var b = el("button", "check-chip martyr-chip" + (data.martyr === t ? " is-checked" : ""));
+      b.type = "button";
+      b.innerHTML = '<span class="lbl">' + t + '</span><span class="box">✓</span>';
+      b.addEventListener("click", function () {
+        data.martyr = data.martyr === t ? "" : t;
+        Array.prototype.forEach.call(grid.children, function (n) {
+          n.classList.toggle("is-checked", n.querySelector(".lbl").textContent === data.martyr);
+        });
+      });
+      grid.appendChild(b);
+    });
+    return field("شهید / شهیده", false, grid, "اگر درگذشته شهید است، یکی را انتخاب کنید.");
+  }
+
   function buildQuickPanel() {
     var p = el("section", "reg-panel");
 
@@ -906,6 +926,7 @@
 
     p.appendChild(field("نام و نام خانوادگی درگذشته", true,
       textInput("name", "نام و نام خانوادگی درگذشته را وارد کنید")));
+    p.appendChild(martyrField());
     p.appendChild(fieldRow(
       field("نام پدر", false, textInput("father", "نام پدر")),
       field("طایفه", false, textInput("father_tayefe", "نام طایفه"))
@@ -1099,6 +1120,7 @@
     return {
       id: id,
       deceased_name: data.name || "",
+      martyr: data.martyr === "شهید" || data.martyr === "شهیده" ? data.martyr : "",
       photo: data.photos[0] || "",
       photos: data.photos.filter(Boolean),
       subtitle: data.brief || "",
@@ -1124,6 +1146,13 @@
       thanks_at: String(data.thanks || "").trim() ? thanksAt() : "",
       father: data.father || "",
       mother: data.mother || "",
+      /* راه‌های ارتباط با خانواده: فقط پیام‌رسان‌های انتخاب‌شده فعال‌اند */
+      contact_phone: data.phone || "",
+      contact_messengers: (function () {
+        var map = { "واتساپ": "whatsapp", "ایتا": "eitaa", "تلگرام": "telegram", "اینستاگرام": "instagram" }, out = {};
+        (data.messengers || []).forEach(function (m) { if (map[m]) out[map[m]] = (data.messenger_links || {})[m] || ""; });
+        return out;
+      })(),
       is_mine: true,
       /* ربات بررسی: آگهی و اطلاعیه‌ی سالم بلافاصله منتشر می‌شود؛ فقط موارد مشکوک منتظر کارشناس می‌مانند */
       pending: botFlags().length > 0,

@@ -1,6 +1,5 @@
 /* سوگ — جابه‌جایی بین تب‌های اصلی با کشیدن انگشت (مثل اینستاگرام و تلگرام)
-   ترتیب تب‌ها همان نوار پایین است: آگهی‌ها ← کسب‌وکار ← ثبت سوگ ← ذخیره‌ها ← حساب من.
-   در راست‌چین تب بعدی سمت چپ است؛ پس کشیدن انگشت به راست تب بعدی را می‌آورد.
+   فقط بین «آگهی‌ها» و «کسب‌وکار»: کشیدن به چپ ← کسب‌وکار، کشیدن به راست ← آگهی‌ها.
    - صفحه همراه انگشت جابه‌جا می‌شود و پیش‌نمایش تب کناری از لبه وارد می‌شود
    - رها کردن پس از حدود یک‌سوم پهنا یا کشیدن سریع = رفتن به تب کناری؛ وگرنه برمی‌گردد
    - روی کاروسل‌ها، اسکرول‌های افقی، فیلدها و پنجره‌های باز کار نمی‌کند
@@ -10,18 +9,13 @@
 
   var TABS = [
     { key: "home", label: "آگهی‌ها", href: "index.html", icon: "home" },
-    { key: "business", label: "کسب‌وکار", href: "business.html", icon: "business" },
-    { key: "register", label: "ثبت سوگ", href: "register.html", icon: "register" },
-    { key: "saved", label: "ذخیره‌ها", href: "account.html?open=saved", icon: "saved" },
-    { key: "account", label: "حساب من", href: "account.html", icon: "account" }
+    { key: "business", label: "کسب‌وکار", href: "business.html", icon: "business" }
   ];
 
   function currentKey() {
     var p = location.pathname.split("/").pop() || "index.html";
     if (p === "index.html" || p === "") return "home";
     if (p === "business.html") return "business";
-    if (p === "register.html") return "register";
-    if (p === "account.html") return /[?&]open=saved\b/.test(location.search) ? "saved" : "account";
     return "";
   }
   var cur = currentKey();
@@ -81,8 +75,6 @@
   function blocked(target) {
     if (document.body.style.overflow === "hidden") return true;            /* پاپ‌آپ یا پنجره‌ی باز */
     if (document.querySelector(".lb, .crop-modal, .pp-sheet.is-in, .notify-sheet.is-in, .story-sheet.is-in, .av-pop")) return true;
-    /* ثبت سوگ: وقتی فرم شروع شده، کشیدن غیرفعال است تا اطلاعات از دست نرود */
-    if (cur === "register" && !document.querySelector(".mode-card")) return true;
     for (var n = target; n && n !== document.body; n = n.parentElement) {
       if (n.nodeType !== 1) continue;
       var tag = n.tagName;
@@ -101,8 +93,8 @@
   var W = 0, x0 = 0, y0 = 0, t0 = 0, dx = 0, lock = null, target = null, active = false;
 
   function width() { return frame.getBoundingClientRect().width || window.innerWidth; }
-  /* dx > 0 (انگشت به راست) → تب بعدی (سمت چپ در راست‌چین) */
-  function neighbour(d) { return d > 0 ? TABS[idx + 1] : TABS[idx - 1]; }
+  /* انگشت به چپ (dx < 0) → کسب‌وکار؛ انگشت به راست (dx > 0) → آگهی‌ها */
+  function neighbour(d) { return d < 0 ? TABS[idx + 1] : TABS[idx - 1]; }
 
   function onStart(e) {
     if (e.touches.length !== 1) return;
@@ -172,7 +164,7 @@
     shade.style.opacity = "0.6";
     /* تب مقصد در نوار پایین همان لحظه فعال دیده شود */
     var bn = document.querySelectorAll(".bottom-nav .bn-item");
-    Array.prototype.forEach.call(bn, function (n, i) { n.classList.toggle("is-active", TABS[i] === nb); });
+    Array.prototype.forEach.call(bn, function (n) { n.classList.toggle("is-active", n.getAttribute("data-key") === nb.key); });
     try { sessionStorage.setItem(KEY, JSON.stringify({ dir: d > 0 ? "right" : "left", t: Date.now() })); } catch (e) {}
     setTimeout(function () { location.href = nb.href; }, 200);
   }

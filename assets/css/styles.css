@@ -644,9 +644,9 @@ option { direction: rtl; text-align: right; }
   opacity: 0; transition: opacity .22s ease;
 }
 .city-onboard.is-in { opacity: 1; }
-.cob-head { flex: 0 0 auto; text-align: center; padding: 26px 20px 12px; }
+.cob-head { flex: 0 0 auto; text-align: center; padding: 22px 20px 8px; }
 .cob-logo { width: 56px; height: 56px; border-radius: 14px; object-fit: contain; }
-.cob-head h1 { margin: 12px 0 6px; font-size: 19px; font-weight: 700; color: var(--text); }
+.cob-head h1 { margin: 0 0 6px; padding: 0 40px; font-size: 19px; font-weight: 700; color: var(--text); }
 .cob-head p { margin: 0; font-size: 13px; line-height: 1.9; color: var(--text-dim); }
 .cob-search {
   flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
@@ -1030,9 +1030,10 @@ body .report-actions .btn-ghost, body .crop-actions .btn-ghost, body .ack-edit-a
   position: relative; flex: 1 1 auto; display: grid; grid-template-columns: repeat(5, 1fr);
   touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
 }
-.arc-col { display: flex; flex-direction: column; align-items: center; padding: 8px 0; border-radius: 10px; border: 1px solid transparent; }
+.arc-grid { align-items: center; }
+.arc-col { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 0; border-radius: 10px; border: 1px solid transparent; }
 .arc-y, .arc-m { background: none; border: 0; font-family: inherit; padding: 4px 2px; cursor: pointer; }
-.arc-y { font-size: 16px; font-weight: 700; color: var(--text-dim); padding: 8px 2px; }
+.arc-y { font-size: 16px; font-weight: 700; color: var(--text-dim); padding: 8px 2px; line-height: 28px; height: 44px; display: flex; align-items: center; justify-content: center; }
 .arc-m { font-size: 12px; color: var(--text-mute); }
 .arc-col.d1 .arc-y { color: #8a8a8a; }
 .arc-col.d2 .arc-y { color: #555; }
@@ -1050,6 +1051,8 @@ body .report-actions .btn-ghost, body .crop-actions .btn-ghost, body .ack-edit-a
 
 /* کارت‌ها: عکس راست، نام و زیرعنوان، نشانک چپ */
 .arc-list { display: flex; flex-direction: column; gap: 8px; }
+.arc-month-head { margin: 10px 4px 0; font-size: 14px; font-weight: 700; color: var(--accent); }
+.arc-month-head:first-child { margin-top: 0; }
 .arc-card {
   display: flex; align-items: stretch; height: 62px; cursor: pointer;
   background: #161616; border-radius: 10px; overflow: hidden; color: var(--text);
@@ -1327,12 +1330,13 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
 }
 .pop-card { background: #121417; border-radius: 22px; padding: 14px 14px 16px; }
 .pop-top { display: flex; align-items: stretch; gap: 14px; }
-.pop-head { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+/* متن هم‌قد عکس: نام هم‌تراز بالای عکس، آخرین ردیف هم‌تراز پایین عکس */
+.pop-head { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 2px 0; }
 .pop-badge {
   align-self: flex-start; font-size: 11.5px; color: var(--accent);
   background: rgba(217,154,91,.12); border-radius: 999px; padding: 4px 10px; margin-bottom: 8px;
 }
-.pop-name { margin: 0; font-size: 19px; line-height: 1.5; font-weight: 800; color: #fff; }
+.pop-name { margin: 0; font-size: 16px; line-height: 1.5; font-weight: 800; color: #fff; }
 .pop-sub { margin: 2px 0 0; font-size: 13px; color: #8a8a8a; line-height: 1.7; }
 .pop-facts {
   list-style: none; margin: 12px 0 0; padding: 2px 12px 2px 0;
@@ -1342,7 +1346,7 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
 .pop-facts li { font-size: 13.5px; color: #bdbdbd; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pop-facts .pf-k { color: #8f8f8f; }
 .pop-photo.nt-photo {
-  flex: 0 0 42%; max-width: 168px; min-height: 0; aspect-ratio: 1 / 1.05; align-self: center;
+  flex: 0 0 42%; max-width: 168px; min-height: 0; aspect-ratio: 1 / 1.05; align-self: flex-start;
   border-radius: 18px; background: #222 center/cover no-repeat;
 }
 .pop-sec { margin-top: 16px; }
@@ -1355,7 +1359,10 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
 .pop-when { display: flex; align-items: stretch; gap: 14px; }
 .pw-time { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #e8e8e8; line-height: 1.7; }
 .pw-div { flex: 0 0 2px; background: #3a3d42; border-radius: 2px; }
-.pw-place { flex: 1 1 auto; min-width: 0; font-size: 14px; color: #e8e8e8; line-height: 1.8; }
+.pw-place { flex: 1 1 auto; min-width: 0; font-size: 14px; color: #e8e8e8; line-height: 1.8;
+  display: flex; align-items: center; gap: 6px; }
+.pw-place svg { flex: 0 0 auto; color: var(--accent); }
+.pw-place span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pop-thanks { margin: 0; font-size: 14px; line-height: 2.05; color: #e6e6e6; text-align: justify; white-space: pre-line; }
 .pop-sign { margin-top: 6px; font-size: 12px; color: #8a8a8a; text-align: left; }
 .pop-sec-head + .pop-thanks { margin-top: -2px; }
@@ -1377,11 +1384,15 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
 }
 /* دکمه‌ی جدای بستن زیر پنل */
 .pop-close {
-  display: block; width: 100%; margin-top: 12px; height: 56px; border-radius: 999px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin-top: 12px; height: 56px; border-radius: 999px; cursor: pointer;
   background: #1b1d21; border: 1px solid rgba(255,255,255,.05); color: #eee;
   font: inherit; font-size: 16px; font-weight: 600;
 }
 .pop-close:active { background: #23262b; }
+.pop-close .pc-x {
+  width: 28px; height: 28px; border-radius: 50%; background: #333; color: #fff;
+  display: grid; place-items: center; flex: 0 0 auto;
+}
 .pop-act .pa-ic svg { width: 30px; height: 30px; }
 /* پس‌زمینه‌ی تیره‌تر پشت پاپ‌آپ‌های این سبک */
 .sheet-backdrop:has(+ .pop-sheet) { background: rgba(0,0,0,.82); }
@@ -1405,3 +1416,6 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
 .tab-ghost .tg-lbl { font-size: 16px; font-weight: 700; color: #eee; }
 .is-tab-swiping .app-frame { will-change: transform; }
 .is-tab-swiping { overflow-x: hidden; }
+
+/* عنوان «شهید / شهیده» پیش از نام — قرمز، مثل سنگ مزار شهدا */
+.martyr-tag { color: #e5484d; font-weight: 800; }

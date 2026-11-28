@@ -518,3 +518,8 @@
 .age-hint:empty { display: none; }
 .age-hint.is-err { color: #e07a6a; }
 .field input.is-invalid { border-color: #a5524a; }
+
+/* انتخاب «شهید / شهیده»: متن قرمز */
+.martyr-chip .lbl { color: #e5484d; font-weight: 700; }
+.martyr-chip.is-checked { background: rgba(229,72,77,.12); border-color: #e5484d; }
+.martyr-chip.is-checked .box { border-color: #e5484d; color: #e5484d; }

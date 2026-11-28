@@ -16,7 +16,7 @@
   var CARDS_BETWEEN_SECTIONS = 0;  // سوگ‌های سال‌های گذشته بلافاصله بعد از بخش چهل روز
 
   var CEREMONY_TYPES = [
-    { type: "khaksepari", label: "تشییع و خاکسپاری" },
+    { type: "khaksepari", label: "خاکسپاری" },
     { type: "salgard", label: "سالگرد" },
     { type: "chehelom", label: "چهلم" },
     { type: "bozorgdasht", label: "بزرگداشت" }
@@ -81,6 +81,19 @@
   }
 
   /* ---------- بارگذاری داده ---------- */
+  /* برچسب مراسم‌ها: «تشییع» حذف و فقط «خاکسپاری»؛ هر سالگردی (چهارمین سالگرد و …) فقط «سالگرد» */
+  function normLabels(labels) {
+    var out = [];
+    (labels || []).forEach(function (l) {
+      l = String(l || "").trim();
+      if (/سالگرد/.test(l)) l = "سالگرد";
+      else if (/تشییع/.test(l)) l = /خاکسپاری/.test(l) ? "خاکسپاری" : "";
+      if (l && out.indexOf(l) === -1) out.push(l);
+    });
+    /* آگهیِ فقط «تشییع» بدون برچسب نماند */
+    if (!out.length && (labels || []).length) out.push("خاکسپاری");
+    return out;
+  }
   function load() {
     return Promise.all([
       fetch("data/listings.json").then(function (r) { return r.json(); }),
@@ -88,6 +101,7 @@
     ]).then(function (res) {
       /* آگهی‌های ثبت‌شده روی همین دستگاه، بالاتر از بقیه */
       DATA.listings = (SogStore.getMyAds ? SogStore.getMyAds() : []).concat(res[0].listings || []);
+      DATA.listings.forEach(function (it) { it.ceremony_labels = normLabels(it.ceremony_labels); });
       DATA.cities = res[1].cities || [];
       /* شهرهایی که کاربر از فهرست استان‌ها انتخاب کرده است */
       (SogStore.getExtraCities() || []).forEach(function (c) {
@@ -104,6 +118,18 @@
     }
     if (sel.slug && item.city_slug && sel.slug === item.city_slug) return true;
     return normalize(sel.name || "") === normalize(item.city || "");
+  }
+  /* عنوان «شهید / شهیده» با رنگ قرمز، پیش از نام */
+  function martyrTag(item) {
+    var t = item && item.martyr;
+    return t === "شهید" || t === "شهیده" ? '<span class="martyr-tag">' + t + "</span> " : "";
+  }
+  /* شمارنده‌ی نشان‌ها: از صد به بالا «+۹۹» */
+  function badgeNum(n) { return n > 99 ? '<bdi dir="ltr">+' + toFa(99) + "</bdi>" : toFa(n); }
+  /* فقط یک شهر انتخاب شده: نام شهر روی کارت‌ها تکراری است */
+  function oneCitySelected() {
+    if (state.sel.length) return state.sel.length === 1 && !state.sel[0].isProvince;
+    return !!state.city && state.city !== "all";
   }
   function selKey(sel) { return (sel.isProvince ? "p:" : "c:") + normalize(sel.name || sel.slug || ""); }
   function isSelected(sel) {
@@ -137,7 +163,7 @@
     if (state.savedOnly && !SogStore.isSaved(item.id)) return false;
     if (state.query) {
       var q = normalize(state.query);
-      var hay = normalize(item.deceased_name + " " + item.city + " " + (item.tayefe || "") + " " + (item.il || "") + " " + (item.ceremony_labels || []).join(" "));
+      var hay = normalize((item.martyr || "") + " " + item.deceased_name + " " + item.city + " " + (item.tayefe || "") + " " + (item.il || "") + " " + (item.ceremony_labels || []).join(" "));
       if (q && hay.indexOf(q) === -1) return false;
     }
     return true;
@@ -362,7 +388,6 @@
 
     var head = el("div", "cob-head");
     head.innerHTML =
-      '<img class="cob-logo" src="assets/img/logo.png" alt="سوگ" width="56" height="56">' +
       '<h1>' + (opts.multi ? "انتخاب استان و شهر" : "شهر خود را انتخاب کنید") + '</h1>' +
       '<p>می‌توانید چند شهر یا کل یک استان را انتخاب کنید.</p>';
 
@@ -585,7 +610,9 @@
     if (allBtn && all) {
       allBtn.classList.toggle("is-active", !state.sel.length);
       var totalNode = document.getElementById("allIranTotal");
-      if (totalNode && !allBtn.dataset.bound) { countUp(totalNode, all.total_label); stretchAllName(allBtn, all.total_label); }
+      /* شمار «کل ایران»: درگذشتگان ثبت‌شده‌ی امسال (سال شمسی جاری) */
+      var yearTotal = yearDeathsLabel();
+      if (totalNode && !allBtn.dataset.bound) { countUp(totalNode, yearTotal); stretchAllName(allBtn, yearTotal); }
       if (!allBtn.dataset.bound) {
         allBtn.dataset.bound = "1";
         allBtn.addEventListener("click", function () {
@@ -606,7 +633,7 @@
 
       /* تعداد آگهی‌های همان شهر/استان */
       var n = countForChip(c);
-      if (n > 0) chip.appendChild(el("span", "chip-badge", toFa(n)));
+      if (n > 0) chip.appendChild(el("span", "chip-badge" + (n > 99 ? " is-max" : ""), badgeNum(n)));
 
       chip.addEventListener("click", function () {
         if (isSelected(c)) state.sel = state.sel.filter(function (x) { return selKey(x) !== selKey(c); });
@@ -659,6 +686,12 @@
 
   /* ---------- انیمیشن شمارش عدد آگهی‌ها ---------- */
   var countedOnce = false;
+  function yearDeathsLabel() {
+    var y = thisJYear();
+    var n = DATA.listings.filter(function (it) { return +toEn(String(it.death_year || "")) === y; }).length;
+    /* جداکننده‌ی هزارگان «/» مثل قبل */
+    return toFa(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "/"));
+  }
   function countUp(node, label) {
     if (countedOnce) { node.textContent = label; return; }
     var target = parseInt(toEn(label).replace(/[^0-9]/g, ""), 10);
@@ -872,14 +905,14 @@
     top.appendChild(tags);
     top.appendChild(actions);
 
-    var name = el("h3", "listing-name", '<span class="mq-inner">' + item.deceased_name + '</span>');
+    var name = el("h3", "listing-name", '<span class="mq-inner">' + martyrTag(item) + esc(item.deceased_name) + '</span>');
 
     var meta = el("div", "listing-meta");
     meta.innerHTML = '<span class="mq-inner">' +
       '<span class="meta-date">' +
       (weekdayOf(item) ? weekdayOf(item) + " " : "") + item.event_date_jalali + '</span>' +
-      '<span class="sep"></span>' +
-      '<span class="meta-city">' + item.city + '</span></span>';
+      (oneCitySelected() || !item.city ? "" : '<span class="sep"></span>' +
+      '<span class="meta-city">' + esc(item.city) + '</span>') + '</span>';
     marquee(name); marquee(meta);
 
     if (!notice || item.pending) body.appendChild(top);   /* سوگ فوری ردیف بالای خالی ندارد */
@@ -949,6 +982,8 @@
     }).join("");
     return li ? '<ul class="pop-facts">' + li + "</ul>" : "";
   }
+  /* دکمه‌ی «بستن» پاپ‌آپ‌ها: آیکون ضربدر در دایره کنار کلمه */
+  var CLOSE_HTML = '<span class="pc-x" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>بستن</span>';
   function popPhoto(item) {
     return '<span class="nt-photo pop-photo' + (item.photo ? ' zoomable" role="button" aria-label="نمایش بزرگ تصویر" data-full="' +
       esc(item.photo).replace(/"/g, "&quot;") + '" style="background-image:url(\'' + item.photo + '\')"' : '"') + "></span>";
@@ -1009,7 +1044,8 @@
       var cer = (det.ceremonies || []).filter(function (c) { return c.type === item.ceremony_type; })[0] || null;
       var when = (weekdayOf(item) ? weekdayOf(item) + " " : "") + item.event_date_jalali;
       var time = cer && cer.time_from ? "ساعت " + cer.time_from + (cer.time_to ? " تا " + cer.time_to : "") : "";
-      var where = (cer && cer.location) || item.location || item.city || "";
+      /* مکان: فقط نام شهر، با آیکون لوکیشن */
+      var where = String(item.city || "").replace(/^\s*شهرستان\s+/, "").trim();
       var labels = item.ceremony_labels || [];
       var cerName = (cer && cer.title) || labels.join(" / ") || "مراسم";
 
@@ -1024,7 +1060,7 @@
             '<div class="pop-sec-head"><span>آخرین مراسم</span>' + SogIcon("chevLeft", 14) + "<b>" + esc(cerName) + "</b></div>" +
             '<div class="pop-when">' +
               '<div class="pw-time"><span>' + esc(when) + "</span>" + (time ? "<span>" + esc(time) + "</span>" : "") + "</div>" +
-              (where ? '<i class="pw-div" aria-hidden="true"></i><div class="pw-place">' + esc(where) + "</div>" : "") +
+              (where ? '<i class="pw-div" aria-hidden="true"></i><div class="pw-place">' + SogIcon("pin", 16) + "<span>" + esc(where) + "</span></div>" : "") +
             "</div>" +
           "</div>";
 
@@ -1034,7 +1070,7 @@
           '<div class="pop-card">' +
             '<div class="pop-top">' +
               '<div class="pop-head">' +
-                '<h3 class="pop-name">' + esc(item.deceased_name) + "</h3>" +
+                '<h3 class="pop-name">' + martyrTag(item) + esc(item.deceased_name) + "</h3>" +
                 (det.subtitle ? '<p class="pop-sub">' + esc(det.subtitle) + "</p>" : "") +
                 facts +
               "</div>" +
@@ -1075,7 +1111,7 @@
       more.href = url;
       acts.appendChild(more);
 
-      var x = el("button", "pop-close", "بستن");
+      var x = el("button", "pop-close", CLOSE_HTML);
       x.type = "button";
       x.addEventListener("click", function () { done(); });
       sheet.appendChild(x);
@@ -1130,7 +1166,7 @@
             '<div class="pop-top">' +
               '<div class="pop-head">' +
                 '<span class="pop-badge">اطلاعیه درگذشت</span>' +
-                '<h3 class="pop-name">' + esc(item.deceased_name) + "</h3>" +
+                '<h3 class="pop-name">' + martyrTag(item) + esc(item.deceased_name) + "</h3>" +
                 facts +
               "</div>" +
               popPhoto(item) +
@@ -1159,40 +1195,19 @@
       bell.addEventListener("click", paintPhone);
       acts.appendChild(bell);
 
-      var close = el("button", "pop-close", "بستن");
+      var close = el("button", "pop-close", CLOSE_HTML);
       close.type = "button";
       close.addEventListener("click", done);
       sheet.appendChild(close);
     }
 
     function paintPhone() {
+      /* حساب کاربری دارد: همان شماره‌ی حساب ثبت می‌شود و دوباره شماره نمی‌خواهیم */
+      if (notifyWithAccount(item)) { done(); renderFeed(); return; }
       sheet.classList.remove("pop-sheet");
-      sheet.innerHTML =
-        '<div class="sheet-handle"></div>' +
-        '<h3 class="ns-title">خبرم کنید</h3>' +
-        '<p class="ns-sub">به‌محض اینکه زمان و مکان مراسم‌های ' + esc(item.deceased_name) +
-          ' مشخص شد، با پیامک به شما اطلاع می‌دهیم.</p>' +
-        '<label class="ns-label">شماره موبایل</label>' +
-        '<input class="ns-input" type="tel" inputmode="numeric" placeholder="۰۹…" maxlength="13">' +
-        '<div class="ns-actions">' +
-          '<button type="button" class="ns-cancel">بازگشت</button>' +
-          '<button type="button" class="ns-ok">ثبت شماره</button>' +
-        "</div>";
-      var input = sheet.querySelector(".ns-input");
-      var user = (SogStore.getUser && SogStore.getUser()) || {};
-      if (user.phone) input.value = user.phone;
+      sheet.innerHTML = '<div class="sheet-handle"></div>' + notifyInviteHtml(item);
       sheet.querySelector(".ns-cancel").addEventListener("click", paintInfo);
-      sheet.querySelector(".ns-ok").addEventListener("click", function () {
-        var k = SogStore.phoneKey(input.value);
-        if (!/^09\d{9}$/.test(k)) { toast("شماره موبایل را درست وارد کنید (مثلاً ۰۹۱۲۱۲۳۴۵۶۷)."); input.focus(); return; }
-        if (SogStore.hasNotified(item.id, k)) { toast("این شماره قبلاً ثبت شده است."); paintInfo(); return; }
-        SogStore.addNotify(item.id, k);
-        markNoticeMine(item.id);
-        done();
-        renderFeed();
-        toast("ثبت شد؛ به‌محض مشخص شدن مراسم خبرتان می‌کنیم.");
-      });
-      input.focus();
+      sheet.querySelector(".ns-ok").addEventListener("click", goMakeAccount);
     }
 
     paintInfo();
@@ -1218,55 +1233,47 @@
     requestAnimationFrame(function () { sheet.classList.add("is-in"); back.classList.add("is-in"); });
   }
 
-  /* کادر پایین‌آمدنی برای گرفتن شماره‌ی موبایل */
+  /* «خبرم کنید»: با شماره‌ی حساب کاربری ثبت می‌شود؛ بدون حساب، دعوت به ساخت حساب */
+  function notifyWithAccount(item) {
+    var user = (window.SogStore && SogStore.getUser && SogStore.getUser()) || null;
+    var k = user && user.phone ? SogStore.phoneKey(user.phone) : "";
+    if (!/^09\d{9}$/.test(k)) return false;
+    if (SogStore.hasNotified(item.id, k)) { toast("قبلاً ثبت شده است؛ به‌محض مشخص شدن مراسم خبرتان می‌کنیم."); return true; }
+    SogStore.addNotify(item.id, k);
+    markNoticeMine(item.id);
+    toast("ثبت شد؛ به‌محض مشخص شدن مراسم خبرتان می‌کنیم.");
+    return true;
+  }
+  function notifyInviteHtml(item) {
+    return '<h3 class="ns-title">خبرم کنید</h3>' +
+      '<p class="ns-sub">به‌محض اینکه زمان و مکان مراسم‌های ' + esc(item.deceased_name) +
+        ' مشخص شد، به شما اطلاع می‌دهیم.</p>' +
+      '<p class="ns-invite">برای دریافت خبر، ابتدا حساب کاربری خود را در سوگ بسازید.</p>' +
+      '<div class="ns-actions">' +
+        '<button type="button" class="ns-cancel">بازگشت</button>' +
+        '<button type="button" class="ns-ok">ساخت حساب کاربری</button>' +
+      "</div>";
+  }
+  function goMakeAccount() { location.href = "account.html"; }
+
   function openNotifySheet(item, bell) {
+    if (notifyWithAccount(item)) {
+      bell.classList.add("is-saved");
+      bell.innerHTML = bellSvg(true);
+      return;
+    }
     var back = el("div", "sheet-backdrop");
     var sheet = el("div", "notify-sheet");
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-modal", "true");
-
-    sheet.innerHTML =
-      '<div class="sheet-handle"></div>' +
-      '<h3 class="ns-title">خبرم کنید</h3>' +
-      '<p class="ns-sub">به‌محض اینکه زمان و مکان مراسم‌های ' + esc(item.deceased_name) +
-        ' مشخص شد، با پیامک به شما اطلاع می‌دهیم.</p>' +
-      '<label class="ns-label">شماره موبایل</label>' +
-      '<input class="ns-input" type="tel" inputmode="numeric" placeholder="۰۹…" maxlength="13">' +
-      '<p class="ns-count"></p>' +
-      '<div class="ns-actions">' +
-        '<button type="button" class="ns-cancel">بی‌خیال</button>' +
-        '<button type="button" class="ns-ok">ثبت شماره</button>' +
-      '</div>';
-
-    var input = sheet.querySelector(".ns-input");
-    var countEl = sheet.querySelector(".ns-count");
-    function paintCount() {
-      var n = SogStore.getNotifyCount(item.id);
-      countEl.textContent = n ? faNum(n) + " نفر منتظر خبر این آگهی هستند." : "";
-    }
-    paintCount();
-
-    var user = (window.SogStore && SogStore.getUser && SogStore.getUser()) || {};
-    if (user.phone) input.value = user.phone;
-
+    sheet.innerHTML = '<div class="sheet-handle"></div>' + notifyInviteHtml(item);
     function done() {
       sheet.remove(); back.remove();
       document.body.style.overflow = "";
     }
     back.addEventListener("click", done);
     sheet.querySelector(".ns-cancel").addEventListener("click", done);
-    sheet.querySelector(".ns-ok").addEventListener("click", function () {
-      var k = SogStore.phoneKey(input.value);
-      if (!/^09\d{9}$/.test(k)) { toast("شماره موبایل را درست وارد کنید (مثلاً ۰۹۱۲۱۲۳۴۵۶۷)."); input.focus(); return; }
-      if (SogStore.hasNotified(item.id, k)) { toast("این شماره قبلاً ثبت شده است."); done(); return; }
-      SogStore.addNotify(item.id, k);
-      markNoticeMine(item.id);
-      bell.classList.add("is-saved");
-      bell.innerHTML = bellSvg(true);
-      done();
-      toast("ثبت شد؛ به‌محض مشخص شدن مراسم خبرتان می‌کنیم.");
-    });
-
+    sheet.querySelector(".ns-ok").addEventListener("click", goMakeAccount);
     document.body.appendChild(back); document.body.appendChild(sheet);
     document.body.style.overflow = "hidden";
     requestAnimationFrame(function () { sheet.classList.add("is-in"); back.classList.add("is-in"); });
@@ -1319,30 +1326,27 @@
   var fortyTab = null;
   var fortyExpanded = false;   /* نمای فهرستی: فقط ۵ مورد اول، بقیه با «نمایش بیشتر» */
   var FORTY_PREVIEW = 5;
-  /* نمای فهرستی یا کارتی؛ انتخاب کاربر روی همین دستگاه می‌ماند */
+  /* همیشه نمای فهرستی (دکمه‌های تغییر نما حذف شد) */
   var fortyView = "list";
-  try { fortyView = localStorage.getItem("sog:fortyView") === "cards" ? "cards" : "list"; } catch (e) {}
-  var VIEW_ICON = {
-    list: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
-    cards: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/></svg>'
-  };
 
   /* ردیف فهرستی: نام، زیر آن آخرین مراسم | طایفه | شهر */
-  function fortyRow(item) {
+  function fortyRow(item, opts) {
+    opts = opts || {};
     var c = el("article", "forty-row");
     var ph = el("div", "forty-row-photo");
     if (item.photo) ph.style.backgroundImage = 'url("' + item.photo + '")';
     var labels = item.ceremony_labels || [];
-    var last = labels[labels.length - 1] || "";
+    var last = opts.noCer ? "" : (labels[labels.length - 1] || "");
     var body = el("div", "forty-row-body");
     var top = el("div", "forty-row-top");
-    var nm = el("h3", "forty-row-name", '<span class="mq-inner">' + esc(item.deceased_name) + '</span>');
+    var nm = el("h3", "forty-row-name", '<span class="mq-inner">' + martyrTag(item) + esc(item.deceased_name) + '</span>');
     top.appendChild(nm);
     body.appendChild(top);
     /* فقط نام شهر (بدون روستا و «شهرستان») */
-    var place = String(item.city || "").replace(/^\s*شهرستان\s+/, "").trim();
+    var place = oneCitySelected() ? "" : String(item.city || "").replace(/^\s*شهرستان\s+/, "").trim();
     /* زیر نام: آخرین مراسم | طایفه | شهر */
-    var meta = [last ? '<span class="forty-row-cer">' + esc(last) + "</span>" : "", esc(item.tayefe || ""), esc(place)]
+    var meta = [last ? '<span class="forty-row-cer">' + esc(last) + "</span>" : "",
+      item.tayefe ? (opts.noCer ? '<span class="forty-row-cer">' + esc(item.tayefe) + "</span>" : esc(item.tayefe)) : "", esc(place)]
       .filter(Boolean).join('<span class="forty-row-dot" aria-hidden="true"></span>');
     if (meta) body.appendChild(el("p", "forty-row-meta", meta));
     var saved = SogStore.isSaved(item.id);
@@ -1372,7 +1376,7 @@
     var lbl = (item.ceremony_labels || []).join("/");
     var t = el("span", "forty-tag", esc(lbl));
     t.dataset.type = item.ceremony_type;
-    var nm = el("h3", "forty-name", '<span class="mq-inner">' + esc(item.deceased_name) + '</span>');
+    var nm = el("h3", "forty-name", '<span class="mq-inner">' + martyrTag(item) + esc(item.deceased_name) + '</span>');
     var b = el("div", "forty-body");
     b.appendChild(t); b.appendChild(nm);
     c.appendChild(ph); c.appendChild(b);
@@ -1400,21 +1404,6 @@
     var wrap = el("section", "forty-section");
     var head = el("div", "forty-head");
     head.appendChild(el("h2", "collection-title", "مراسمات برگزار شده چهل روز گذشته"));
-    /* انتخاب نما: فهرستی (همبرگری) یا کارتی */
-    var views = el("div", "forty-views");
-    ["cards", "list"].forEach(function (v) {
-      var b = el("button", "forty-view-btn", VIEW_ICON[v]);
-      b.type = "button";
-      b.dataset.view = v;
-      b.setAttribute("aria-label", v === "list" ? "نمایش فهرستی" : "نمایش کارتی");
-      b.addEventListener("click", function () {
-        fortyView = v;
-        try { localStorage.setItem("sog:fortyView", v); } catch (e) {}
-        paint();
-      });
-      views.appendChild(b);
-    });
-    head.appendChild(views);
     wrap.appendChild(head);
     /* زیر عنوان: تب مراسم‌ها با شمار هرکدام */
     var tabBar = el("div", "forty-tabs");
@@ -1427,21 +1416,16 @@
     }
     function paint() {
       tabBar.innerHTML = ""; track.innerHTML = "";
-      Array.prototype.forEach.call(views.children, function (b) {
-        var on = b.dataset.view === fortyView;
-        b.classList.toggle("is-on", on);
-        b.setAttribute("aria-pressed", on ? "true" : "false");
-      });
       track.className = "forty-track" + (fortyView === "list" ? " is-list" : "");
       /* «همه» اول و پیش‌فرض */
       var all = el("button", "forty-tab" + (!fortyTab ? " is-on" : ""),
-        'همه<span class="forty-count">' + toFa(items.length) + "</span>");
+        'همه<span class="forty-count">' + badgeNum(items.length) + "</span>");
       all.type = "button";
       all.addEventListener("click", function () { fortyTab = null; fortyExpanded = false; paint(); });
       tabBar.appendChild(all);
       tabs.forEach(function (l) {
         var b = el("button", "forty-tab" + (fortyTab === l ? " is-on" : ""),
-          esc(l) + '<span class="forty-count">' + toFa(countOf(l)) + "</span>");
+          esc(l) + '<span class="forty-count">' + badgeNum(countOf(l)) + "</span>");
         b.type = "button";
         b.addEventListener("click", function () { fortyTab = fortyTab === l ? null : l; fortyExpanded = false; paint(); });
         tabBar.appendChild(b);
@@ -1473,38 +1457,58 @@
     return wrap;
   }
 
-  /* ---------- کالکشن سال‌های گذشته (خودکار) ---------- */
+  /* ---------- کالکشن سال‌های گذشته (خودکار) ----------
+     مثل «مراسمات برگزار شده چهل روز گذشته»: تب سال‌ها با شمار هرکدام، زیرش فهرست با «نمایش بیشتر» */
+  var yearTab = null, yearExpanded = false;
   function buildYearCollection() {
-    /* فقط آگهی‌هایی که دوره‌شان تمام شده در کالکشن می‌آیند */
+    /* فقط آگهی‌هایی که دوره‌شان تمام شده؛ با شهرهای انتخاب‌شده */
+    var items = DATA.listings.filter(function (it) {
+      if (it.death_year == null || stageOf(it) !== "past") return false;
+      if (state.sel.length && !state.sel.some(function (sel) { return chipMatches(sel, it); })) return false;
+      return true;
+    }).sort(function (a, b) { return jalaliNum(b) - jalaliNum(a); });
+    if (!items.length) return null;
     var counts = {};
-    DATA.listings.forEach(function (it) {
-      if (it.death_year == null || stageOf(it) !== "past") return;
-      counts[it.death_year] = (counts[it.death_year] || 0) + 1;
-    });
-    var pastYears = Object.keys(counts).map(Number).sort(function (a, b) { return b - a; });
-    if (!pastYears.length) return null;
+    items.forEach(function (it) { counts[it.death_year] = (counts[it.death_year] || 0) + 1; });
+    var years = Object.keys(counts).map(Number).sort(function (a, b) { return b - a; });
+    /* پیش‌فرض: جدیدترین سال */
+    if (yearTab == null || years.indexOf(yearTab) === -1) yearTab = years[0];
 
-    var wrap = el("section", "year-collection");
-    wrap.appendChild(el("h2", "collection-title", "سوگ‌های سال‌های گذشته"));
-    var track = el("div", "year-track");
-    pastYears.forEach(function (y) {
-      var yc = el("button", "year-card");
-      yc.type = "button";
-      var yp = el("span", "year-photo");
-      yp.style.backgroundImage = 'url("assets/img/candles-year.jpg")';
-      yc.appendChild(yp);
-      yc.appendChild(el("span", "year-label", toFa(y)));
-      yc.addEventListener("click", function () {
-        state.year = (state.year === y ? null : y);
-        state.month = 0;   /* پیش‌فرض: «همه»ی آگهی‌های آن سال */
-        state.sel = []; state.city = "all";
-        renderCities();
-        renderFeed();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-      track.appendChild(yc);
-    });
+    var wrap = el("section", "forty-section year-collection");
+    var head = el("div", "forty-head");
+    head.appendChild(el("h2", "collection-title", "سوگ‌های سال‌های گذشته"));
+    wrap.appendChild(head);
+    var tabBar = el("div", "forty-tabs");
+    wrap.appendChild(tabBar);
+    var track = el("div", "forty-track is-list");
     wrap.appendChild(track);
+
+    function paint() {
+      tabBar.innerHTML = ""; track.innerHTML = "";
+      years.forEach(function (y) {
+        var b = el("button", "forty-tab" + (yearTab === y ? " is-on" : ""),
+          toFa(y) + '<span class="forty-count">' + badgeNum(counts[y]) + "</span>");
+        b.type = "button";
+        b.addEventListener("click", function () { yearTab = y; yearExpanded = false; paint(); });
+        tabBar.appendChild(b);
+      });
+      var shown = items.filter(function (it) { return it.death_year === yearTab; });
+      var cut = !yearExpanded && shown.length > FORTY_PREVIEW;
+      (cut ? shown.slice(0, FORTY_PREVIEW + 1) : shown).forEach(function (it, i) {
+        var row = fortyRow(it, { noCer: true });
+        if (cut && i === FORTY_PREVIEW) row.classList.add("is-faded");
+        track.appendChild(row);
+      });
+      if (cut) {
+        var more = el("button", "forty-more",
+          "<span>نمایش بیشتر (" + toFa(shown.length - FORTY_PREVIEW) + ")</span>" +
+          '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>');
+        more.type = "button";
+        more.addEventListener("click", function () { yearExpanded = true; paint(); });
+        track.appendChild(more);
+      }
+    }
+    paint();
     return wrap;
   }
 
@@ -1549,6 +1553,11 @@
     var p = toEn(item.event_date_jalali || "").split("/");
     var m = parseInt(p[1], 10);
     return m >= 1 && m <= 12 ? m : null;
+  }
+  /* ماه درگذشت: از تاریخ کامل درگذشت، وگرنه ماه مراسم */
+  function deathMonthOf(it) {
+    var dm = parseInt(toEn(it.death_date || "").split("/")[1], 10);
+    return dm >= 1 && dm <= 12 ? dm : monthOf(it);
   }
   function archiveItems() {
     return DATA.listings.filter(function (it) { return it.death_year != null && !isCurrent(it); });
@@ -1659,8 +1668,17 @@
       feed.appendChild(el("p", "arc-empty", "در " + (state.month === 0 ? "سال" : MONTHS[state.month - 1]) + " " + toFa(state.year) + " آگهی‌ای ثبت نشده است."));
       return;
     }
-    var box = el("div", "arc-list");
-    list.forEach(function (it) { box.appendChild(archiveCard(it)); });
+    /* گروه‌بندی بر اساس ماه درگذشت؛ عنوان ماه و سال بالای هر گروه */
+    var box = el("div", "arc-list"), lastKey = null;
+    list.forEach(function (it) {
+      var m = deathMonthOf(it), y = it.death_year;
+      var key = y + "-" + (m || 0);
+      if (key !== lastKey) {
+        lastKey = key;
+        if (m) box.appendChild(el("h4", "arc-month-head", MONTHS[m - 1] + " " + toFa(y)));
+      }
+      box.appendChild(archiveCard(it));
+    });
     feed.appendChild(box);
   }
   /* کشیدن افقی با لمس/ماوس: ردیف بالا سال را، ردیف پایین ماه را جابه‌جا می‌کند.
@@ -1716,12 +1734,10 @@
     if (it.photo) ph.style.backgroundImage = 'url("' + it.photo + '")';
     a.appendChild(ph);
     var body = el("span", "arc-body");
-    body.appendChild(el("span", "arc-name", esc(it.deceased_name || "")));
-    /* زیر نام: طایفه (نارنجی) | شهر | ماه درگذشت */
-    var dm = toEn(it.death_date || "").split("/")[1];
-    var mon = parseInt(dm, 10) >= 1 && parseInt(dm, 10) <= 12 ? +dm : monthOf(it);
-    var city = String(it.city || "").replace(/^\s*شهرستان\s+/, "").trim();
-    var parts = [it.tayefe ? '<span class="arc-tayefe">' + esc(it.tayefe) + "</span>" : "", esc(city), mon ? MONTHS[mon - 1] : ""]
+    body.appendChild(el("span", "arc-name", martyrTag(it) + esc(it.deceased_name || "")));
+    /* زیر نام: اول طایفه (نارنجی)، دوم شهر (با یک شهرِ انتخاب‌شده، شهر تکراری است و نمی‌آید) */
+    var city = oneCitySelected() ? "" : String(it.city || "").replace(/^\s*شهرستان\s+/, "").trim();
+    var parts = [it.tayefe ? '<span class="arc-tayefe">' + esc(it.tayefe) + "</span>" : "", esc(city)]
       .filter(Boolean);
     if (parts.length) body.appendChild(el("span", "arc-sub", parts.join('<i class="arc-sep" aria-hidden="true"></i>')));
     a.appendChild(body);
