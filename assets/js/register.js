@@ -1303,7 +1303,7 @@
       sp.textContent = "آگهی تکمیل شد و به " + faNum(lastNotified) +
         " نفر که منتظر خبر مراسم بودند پیامک اطلاع‌رسانی ارسال می‌شود.";
     } else if (sp) {
-      sp.textContent = "آگهی شما با موفقیت ثبت و در مرجع سوگ ایران منتشر شد.";
+      sp.innerHTML = "آگهی شما ثبت شد و<br>در سایت سوگ منتشر شد";
     }
     document.getElementById("regSuccess").classList.add("show");
   }
