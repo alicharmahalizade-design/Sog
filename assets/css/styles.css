@@ -473,19 +473,6 @@ option { direction: rtl; text-align: right; }
 }
 #sogSplash.is-out { opacity: 0; pointer-events: none; }
 
-/* ویدیوی پس‌زمینه‌ی اسپلش؛ اگر پخش نشود همان گرادیان پشتش دیده می‌شود */
-.splash-video {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; border: none; pointer-events: none;
-  opacity: 0; transition: opacity .6s ease;
-}
-#sogSplash.has-video .splash-video { opacity: 1; }
-/* لایه‌ی تیره‌کننده تا لوگو و متن روی ویدیو خوانا بماند */
-.splash-scrim {
-  position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(0,0,0,.38) 0%, rgba(0,0,0,.14) 42%, rgba(0,0,0,.55) 100%);
-}
-@media (prefers-reduced-motion: reduce) { .splash-video { display: none; } }
 
 .splash-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
 
