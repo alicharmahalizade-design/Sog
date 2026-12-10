@@ -1060,6 +1060,9 @@
   /* ساعت ثبت آگهی (HH:MM به وقت دستگاه)؛ اگر ثبت ساعت نداشت، خالی */
   function postedTime(item) {
     var v = item.posted_at || (/T\d/.test(item.created_at || "") ? item.created_at : "");
+    /* آگهی‌های قدیمیِ ثبت‌شده روی همین دستگاه: شناسه‌شان (draft-زمان) ساعت ثبت را دارد */
+    var m = !v && /^draft-(\d{12,})$/.exec(String(item.id || ""));
+    if (m) v = +m[1];
     if (!v) return "";
     var d = new Date(v);
     if (isNaN(d.getTime())) return "";
