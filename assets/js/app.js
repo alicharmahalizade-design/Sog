@@ -1951,7 +1951,43 @@
     });
     if (forty) feed.appendChild(forty);
     if (years) feed.appendChild(years);
+    fitAllTags();
   }
+
+  /* برچسب‌های مراسم کارت باید در یک ردیف کامل دیده شوند؛
+     اگر در صفحه‌ی باریک جا نشوند، اول فشرده‌تر و بعد بدون فاصله‌ی دور «/» نوشته می‌شوند */
+  function tagsOverflow(t) {
+    var box = t.getBoundingClientRect();
+    return Array.prototype.some.call(t.children, function (c) {
+      var r = c.getBoundingClientRect();
+      return r.left < box.left - 0.5 || r.right > box.right + 0.5;
+    });
+  }
+  function fitTags(t) {
+    t.classList.remove("is-tight", "is-tighter", "is-wrap");
+    Array.prototype.forEach.call(t.children, function (c) {
+      if (c.dataset.full) c.textContent = c.dataset.full;
+    });
+    if (!tagsOverflow(t)) return;
+    t.classList.add("is-tight");
+    if (!tagsOverflow(t)) return;
+    Array.prototype.forEach.call(t.children, function (c) {
+      if (/\s\/\s/.test(c.textContent)) { c.dataset.full = c.textContent; c.textContent = c.textContent.replace(/\s*\/\s*/g, "/"); }
+    });
+    if (!tagsOverflow(t)) return;
+    t.classList.add("is-tighter");
+    /* صفحه‌ی خیلی باریک: به‌جای بریده شدن، به خط بعد برود */
+    if (tagsOverflow(t)) t.classList.add("is-wrap");
+  }
+  function fitAllTags() {
+    requestAnimationFrame(function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".listing-card .tags"), function (t) {
+        if (t.children.length > 1) fitTags(t);
+      });
+    });
+  }
+  window.addEventListener("resize", fitAllTags);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAllTags);
 
   /* ---------- جستجو ---------- */
   function bindSearch() {

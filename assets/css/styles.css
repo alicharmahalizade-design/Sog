@@ -1474,3 +1474,8 @@ input:autofill, textarea:autofill, select:autofill {
   box-shadow: 0 0 0 1000px #171717 inset !important;
   -webkit-text-fill-color: var(--text, #f2f2f2) !important;
 }
+
+.tags.is-tight { gap: 4px; }
+.tags.is-tight .tag { padding: 4px 7px; font-size: 11.5px; }
+.tags.is-tighter .tag { padding: 4px 5px; font-size: 10.5px; }
+.tags.is-wrap { flex-wrap: wrap; }
