@@ -1069,6 +1069,7 @@
     var a = new Date(now.getFullYear(), now.getMonth(), now.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     var days = Math.max(1, Math.round((a - b) / 86400000));
     if (days === 1) return "دیروز";
+    if (days === 2) return "پریروز";
     if (days < 7) return faNum(days) + " روز پیش";
     if (days < 30) { var w = Math.floor(days / 7); return w === 1 ? "هفته پیش" : faNum(w) + " هفته پیش"; }
     if (days < 365) { var m = Math.floor(days / 30); return m === 1 ? "ماه پیش" : faNum(m) + " ماه پیش"; }
@@ -1274,7 +1275,7 @@
       if (dText || postedAt) {
         deathRow = '<ul class="pop-facts pop-facts-wide pop-death">' +
           (dText ? '<li><span class="pf-k">درگذشت</span> : ' + esc(dText) + "</li>" : "") +
-          (postedAt ? '<li class="pf-posted"><span class="pf-k">ثبت</span> : ' + esc(postedAt) + "</li>" : "") +
+          (postedAt ? '<li class="pf-posted">' + esc(postedAt) + "</li>" : "") +
           "</ul>";
       }
       sheet.innerHTML =

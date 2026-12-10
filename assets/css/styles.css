@@ -1497,3 +1497,5 @@ input:autofill, textarea:autofill, select:autofill {
 /* اطلاعیه: درگذشت سمت راست، ساعت ثبت آگهی روبرویش سمت چپ */
 .pop-facts.pop-death { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
 .pop-facts.pop-death .pf-posted { margin-right: auto; }
+/* جداکننده‌ی میان «درگذشت» و زمان ثبت */
+.pop-facts.pop-death .pf-posted { color: #9a9a9a; padding-right: 12px; border-right: 1px solid #4a4a4a; }
