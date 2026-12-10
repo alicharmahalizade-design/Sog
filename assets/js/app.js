@@ -1057,6 +1057,15 @@
     }).join("");
     return li ? '<ul class="pop-facts">' + li + "</ul>" : "";
   }
+  /* ساعت ثبت آگهی (HH:MM به وقت دستگاه)؛ اگر ثبت ساعت نداشت، خالی */
+  function postedTime(item) {
+    var v = item.posted_at || (/T\d/.test(item.created_at || "") ? item.created_at : "");
+    if (!v) return "";
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return "";
+    var hh = String(d.getHours()), mm = String(d.getMinutes());
+    return faNum((hh.length < 2 ? "0" + hh : hh) + ":" + (mm.length < 2 ? "0" + mm : mm));
+  }
   /* دکمه‌ی «بستن» پاپ‌آپ‌ها: فقط کلمه، بدون ضربدر */
   var CLOSE_HTML = '<span>بستن</span>';
   function popPhoto(item) {
@@ -1240,7 +1249,15 @@
       var dq = toEn(dDate).split("/");
       var dWeek = dq.length === 3 && window.SogUtil ? SogUtil.jalaliWeekday(+dq[0], +dq[1], +dq[2]) : (item.event_weekday || "");
       var dText = dDate ? (dWeek ? dWeek + " " : "") + dDate + (item.death_time ? " ـ ساعت " + faNum(item.death_time) : "") : "";
-      var deathRow = dText ? popFacts([["درگذشت", dText]]).replace('class="pop-facts"', 'class="pop-facts pop-facts-wide"') : "";
+      /* ساعت ثبت آگهی، روبروی درگذشت (سمت چپ همان ردیف) */
+      var postedAt = postedTime(item);
+      var deathRow = "";
+      if (dText || postedAt) {
+        deathRow = '<ul class="pop-facts pop-facts-wide pop-death">' +
+          (dText ? '<li><span class="pf-k">درگذشت</span> : ' + esc(dText) + "</li>" : "") +
+          (postedAt ? '<li class="pf-posted"><span class="pf-k">ساعت ثبت</span> : ' + esc(postedAt) + "</li>" : "") +
+          "</ul>";
+      }
       sheet.innerHTML =
         '<div class="pop-handle"></div>' +
         '<div class="pop-panel">' +

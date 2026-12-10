@@ -1494,3 +1494,6 @@ input:autofill, textarea:autofill, select:autofill {
 .arc-sticky .as-ico { flex: 0 0 40px; margin: 0; }
 .arc-sticky .as-text b { font-size: 15px; line-height: 22px; }
 .arc-sticky .as-text small { font-size: 12px; line-height: 16px; }
+/* اطلاعیه: درگذشت سمت راست، ساعت ثبت آگهی روبرویش سمت چپ */
+.pop-facts.pop-death { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.pop-facts.pop-death .pf-posted { margin-right: auto; }

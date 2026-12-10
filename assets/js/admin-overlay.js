@@ -67,7 +67,7 @@
   function dbRows(table) {
     if (!DB) return Promise.resolve([]);
     return DB.select(table, "select=id,data,created_at&status=eq.published&order=created_at.desc&limit=1000")
-      .then(function (rows) { return (rows || []).map(function (r) { return Object.assign({}, r.data, { id: r.id }); }); })
+      .then(function (rows) { return (rows || []).map(function (r) { return Object.assign({ posted_at: r.created_at }, r.data, { id: r.id }); }); })
       .catch(function () { return []; });
   }
 

@@ -1171,7 +1171,8 @@
       is_mine: true,
       /* ربات بررسی: آگهی و اطلاعیه‌ی سالم بلافاصله منتشر می‌شود؛ فقط موارد مشکوک منتظر کارشناس می‌مانند */
       pending: botFlags().length > 0,
-      created_at: new Date().toISOString().slice(0, 10)
+      created_at: new Date().toISOString().slice(0, 10),
+      posted_at: new Date().toISOString()
     };
   }
 
