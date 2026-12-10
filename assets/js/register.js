@@ -851,7 +851,6 @@
           dl.appendChild(b);
         });
         when.appendChild(dl);
-        when.appendChild(el("p", "field-hint", "پایان مراسم، دو ساعت پس از ساعت شروعِ ختم در نظر گرفته می‌شود."));
       }
       thanksBox.appendChild(when);
 
