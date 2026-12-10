@@ -1217,10 +1217,12 @@
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-modal", "true");
 
+    var needRender = false;
     function done() {
       document.removeEventListener("keydown", onKey);
       sheet.classList.remove("is-in"); back.classList.remove("is-in");
       setTimeout(function () { sheet.remove(); back.remove(); document.body.style.overflow = ""; }, 200);
+      if (needRender) renderFeed();
     }
 
     function paintInfo() {
@@ -1266,7 +1268,17 @@
       });
       acts.appendChild(story);
       var bell = popAct(SogIcon("bell", 24), "به من اطلاع بده");
-      bell.addEventListener("click", paintPhone);
+      function bellOn() {
+        bell.classList.add("is-on");
+        bell.querySelector(".pa-ic").innerHTML = SogIcon("bell", 24).replace('fill="none"', 'fill="currentColor"');
+        bell.querySelector(".pa-lbl").textContent = "خبرتان می‌کنیم ✓";
+      }
+      if (alreadyNotified(item)) bellOn();
+      bell.addEventListener("click", function () {
+        /* با حساب کاربری: همین‌جا ثبت می‌شود و پاپ‌آپ باز می‌ماند */
+        if (notifyWithAccount(item)) { bellOn(); needRender = true; return; }
+        paintPhone();
+      });
       acts.appendChild(bell);
 
       var close = el("button", "pop-close", CLOSE_HTML);
@@ -1305,6 +1317,12 @@
     document.body.appendChild(back); document.body.appendChild(sheet);
     document.body.style.overflow = "hidden";
     requestAnimationFrame(function () { sheet.classList.add("is-in"); back.classList.add("is-in"); });
+  }
+
+  function alreadyNotified(item) {
+    var user = (window.SogStore && SogStore.getUser && SogStore.getUser()) || null;
+    var k = user && user.phone ? SogStore.phoneKey(user.phone) : "";
+    return /^09\d{9}$/.test(k) && SogStore.hasNotified(item.id, k);
   }
 
   /* «خبرم کنید»: با شماره‌ی حساب کاربری ثبت می‌شود؛ بدون حساب، دعوت به ساخت حساب */
