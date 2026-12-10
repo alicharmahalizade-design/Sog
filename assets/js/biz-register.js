@@ -121,7 +121,7 @@
     desc.placeholder = "کسب‌وکار خود را معرفی کنید: سابقه، کیفیت کار، شرایط…";
     s4.appendChild(field("درباره‌ی کسب‌وکار", desc, { req: true, hint: "حداقل ۲۰ حرف" }));
     s4.appendChild(servicesField());
-    s4.appendChild(field("شروع قیمت", input("price_from", "مثال: از ۱٬۲۰۰٬۰۰۰ تومان")));
+    s4.appendChild(priceField());
 
     var s5 = section("تصاویر");
     s5.appendChild(singleImage("logo", "لوگو", "مربعی، حداقل ۲۰۰×۲۰۰"));
@@ -146,6 +146,58 @@
 
     if (editing) fill(editing);
     syncAudio();
+  }
+
+  /* شروع قیمت: با تایپ عدد، چند مبلغ پیشنهادی (هزار، میلیون…) زیر کادر می‌آید */
+  function priceWords(n) {
+    var units = [[1e9, "میلیارد"], [1e6, "میلیون"], [1e3, "هزار"]];
+    for (var k = 0; k < units.length; k++) {
+      if (n >= units[k][0]) {
+        var q = n / units[k][0];
+        var t = Math.round(q * 10) / 10;
+        return faNum(String(t).replace(".", "٫")) + " " + units[k][1] + " تومان";
+      }
+    }
+    return faNum(n) + " تومان";
+  }
+  function priceGroup(n) { return faNum(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "٬")); }
+  function priceField() {
+    var i = input("price_from", "مثال: ۲۰۰ یا ۲ (عدد بنویسید)");
+    i.inputMode = "numeric";
+    i.autocomplete = "off";
+    var box = el("div", "br-price-sugs");
+    box.hidden = true;
+    function paint() {
+      var digits = toEn(i.value).replace(/[^0-9]/g, "");
+      box.innerHTML = "";
+      /* اگر قبلاً یکی انتخاب شده («از … تومان»)، پیشنهادی لازم نیست */
+      if (!digits || /تومان/.test(i.value) || digits.length > 10) { box.hidden = true; return; }
+      var base = +digits, seen = {}, out = [];
+      [1, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9].forEach(function (m) {
+        var n = base * m;
+        if (n < 10000 || n > 1e11 || seen[n]) return;
+        seen[n] = 1; out.push(n);
+      });
+      out.slice(0, 5).forEach(function (n) {
+        var b = el("button", "br-price-sug",
+          '<b>' + priceWords(n) + '</b><span>' + priceGroup(n) + ' تومان</span>');
+        b.type = "button";
+        /* mousedown: قبل از blur ورودی، تا کیبورد بسته نشود و کلیک گم نشود */
+        b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        b.addEventListener("click", function () {
+          i.value = "از " + priceGroup(n) + " تومان";
+          box.hidden = true;
+          i.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        box.appendChild(b);
+      });
+      box.hidden = !out.length;
+    }
+    i.addEventListener("input", paint);
+    i.addEventListener("focus", paint);
+    var wrap = el("div", "br-price");
+    wrap.appendChild(i); wrap.appendChild(box);
+    return field("شروع قیمت", wrap);
   }
 
   /* خدمات: تایپ و Enter یا دکمه‌ی افزودن */
