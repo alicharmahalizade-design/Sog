@@ -1718,7 +1718,7 @@
     var hb = head ? head.getBoundingClientRect().bottom : 62;
     var show = !!(arcPickerEl && document.body.contains(arcPickerEl) &&
       arcPickerEl.getBoundingClientRect().bottom < hb);
-    arcSticky.style.top = Math.max(0, hb) + "px";
+
     arcSticky.classList.toggle("is-in", show);
   }
   /* نوار ثابت بخش‌های صفحه اول («چهل روز گذشته» و «سال‌های گذشته»):
@@ -1783,7 +1783,7 @@
             (tab ? '<small><span class="as-when">' + esc(tab) + "</span></small>" : "") + "</span>" +
           '<span class="as-up" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span>';
       }
-      secSticky.style.top = Math.max(0, hb) + "px";
+
     }
     secStickyFor = found;
     secSticky.classList.toggle("is-in", !!found);

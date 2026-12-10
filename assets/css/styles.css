@@ -1479,3 +1479,18 @@ input:autofill, textarea:autofill, select:autofill {
 .tags.is-tight .tag { padding: 4px 7px; font-size: 11.5px; }
 .tags.is-tighter .tag { padding: 4px 5px; font-size: 10.5px; }
 .tags.is-wrap { flex-wrap: wrap; }
+
+/* نوار ثابت بخش‌ها و آرشیو مثل نوار نام در صفحه‌ی آگهی: بالای صفحه، روی نوار جستجو */
+.arc-sticky {
+  top: 0 !important; z-index: 60;
+  height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0;
+  gap: 12px;
+  background: rgba(20,20,20,.94);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.55);
+  transform: translate(-50%, -100%);
+  transition: transform .22s ease, opacity .22s ease;
+}
+.arc-sticky .as-ico { flex: 0 0 40px; margin: 0; }
+.arc-sticky .as-text b { font-size: 15px; line-height: 22px; }
+.arc-sticky .as-text small { font-size: 12px; line-height: 16px; }
