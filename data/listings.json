@@ -6,7 +6,6 @@
       "photo": "assets/img/farshchian-1.jpg",
       "ceremony_type": "khaksepari",
       "ceremony_labels": [
-        "تشییع",
         "خاکسپاری"
       ],
       "death_year": 1405,
@@ -25,7 +24,7 @@
       "photo": "assets/img/farshchian-1.jpg",
       "ceremony_type": "salgard",
       "ceremony_labels": [
-        "سالگرد"
+        "خاکسپاری"
       ],
       "death_year": 1404,
       "event_date_jalali": "۱۴۰۴/۱۲/۱۵",
@@ -43,7 +42,6 @@
       "photo": "assets/img/farshchian-1.jpg",
       "ceremony_type": "khaksepari",
       "ceremony_labels": [
-        "تشییع",
         "خاکسپاری"
       ],
       "death_year": 1404,
@@ -134,7 +132,6 @@
       "photo": "assets/img/portrait-2.svg",
       "ceremony_type": "khaksepari",
       "ceremony_labels": [
-        "تشییع",
         "خاکسپاری"
       ],
       "death_year": 1405,
@@ -170,9 +167,7 @@
       "deceased_name": "کربلایی حسن دهقان",
       "photo": "assets/img/portrait-5.svg",
       "ceremony_type": "khaksepari",
-      "ceremony_labels": [
-        "تشییع"
-      ],
+      "ceremony_labels": [],
       "death_year": 1405,
       "event_date_jalali": "۱۴۰۵/۱۱/۱۵",
       "event_weekday": "پنجشنبه",
@@ -181,7 +176,10 @@
       "tayefe": "دهقان",
       "il": "بهبهانی",
       "location": "بهبهان",
-      "created_at": "2026-02-04"
+      "created_at": "2026-02-04",
+      "is_notice": true,
+      "father": "غلامرضا",
+      "notice_text": "با نهایت تأسف و تأثر، درگذشت این عزیز را اطلاع می‌دهیم. زمان و مکان مراسم خاکسپاری و بزرگداشت متعاقباً اعلام می‌گردد."
     },
     {
       "id": 111,
@@ -199,7 +197,8 @@
       "tayefe": "مشکات",
       "il": "نیشابوری",
       "location": "رامهرمز",
-      "created_at": "2026-03-13"
+      "created_at": "2026-03-13",
+      "thanks": "از تمامی عزیزانی که در این مصیبت ما را تنها نگذاشتند و با حضور یا پیام خود موجب تسلی خاطر خانواده شدند، صمیمانه سپاسگزاریم."
     },
     {
       "id": 112,
@@ -235,7 +234,8 @@
         "سپاسگزاری"
       ],
       "event_date_jalali": "۱۴۰۵/۰۸/۰۱",
-      "event_weekday": "پنجشنبه"
+      "event_weekday": "پنجشنبه",
+      "thanks": "بدین‌وسیله از همه‌ی سروران گرامی، اقوام، دوستان و همشهریان عزیز که در مراسم تشییع و ترحیم شرکت فرمودند، کمال تشکر و قدردانی را داریم."
     },
     {
       "death_year": 1401,
@@ -250,10 +250,11 @@
       "photo": "assets/img/portrait-3.svg",
       "ceremony_type": "salgard",
       "ceremony_labels": [
-        "چهارمین سالگرد"
+        "سالگرد"
       ],
       "event_date_jalali": "۱۴۰۵/۰۷/۲۸",
-      "event_weekday": "دوشنبه"
+      "event_weekday": "دوشنبه",
+      "thanks": "از لطف و محبت شما بزرگواران که در این ایام سخت همراه ما بودید، صمیمانه سپاسگزاریم. اجرکم عندالله."
     },
     {
       "death_year": 1405,
@@ -271,7 +272,198 @@
         "ختم"
       ],
       "event_date_jalali": "۱۴۰۵/۰۷/۲۵",
-      "event_weekday": "جمعه"
+      "event_weekday": "جمعه",
+      "thanks": "حضور گرم و همدلی شما عزیزان، تسلی‌بخش دل‌های داغدار ما بود. از یکایک شما که با حضور، تماس و پیام، غم ما را کاستید، سپاسگزاریم."
+    },
+    {
+      "id": 116,
+      "deceased_name": "سید امان‌الله آسترکی",
+      "photo": "assets/img/portrait-2.svg",
+      "ceremony_type": "khaksepari",
+      "ceremony_labels": [
+        "خاکسپاری"
+      ],
+      "death_year": 1405,
+      "event_date_jalali": "۱۴۰۵/۰۸/۱۵",
+      "event_weekday": "پنجشنبه",
+      "city": "رامهرمز",
+      "city_slug": "ramhormoz",
+      "tayefe": "",
+      "il": "",
+      "location": "رامهرمز",
+      "created_at": "2026-10-28",
+      "thanks": "از همه‌ی عزیزانی که در مراسم شرکت کردند و با ارسال پیام و گل ابراز همدردی نمودند، صمیمانه تشکر می‌کنیم. خداوند سایه‌ی شما را بر سر خانواده‌هایتان مستدام بدارد."
+    },
+    {
+      "id": 117,
+      "deceased_name": "سیده صنوبر آسترکی",
+      "photo": "assets/img/portrait-3.svg",
+      "ceremony_type": "bozorgdasht",
+      "ceremony_labels": [
+        "بزرگداشت"
+      ],
+      "death_year": 1405,
+      "event_date_jalali": "۱۴۰۵/۰۸/۱۴",
+      "event_weekday": "چهارشنبه",
+      "city": "رامهرمز",
+      "city_slug": "ramhormoz",
+      "tayefe": "",
+      "il": "",
+      "location": "رامهرمز",
+      "created_at": "2026-10-28",
+      "thanks": "خانواده‌ی سوگوار از همه‌ی دوستان، همکاران و آشنایان که در این مصیبت یار و همراه ما بودند، قدردانی می‌کند و برای همگان سلامتی و عزت آرزومند است."
+    },
+    {
+      "id": 118,
+      "deceased_name": "حاج علی‌اکبر نوروزی",
+      "photo": "assets/img/portrait-4.svg",
+      "ceremony_type": "chehelom",
+      "ceremony_labels": [
+        "چهلم"
+      ],
+      "death_year": 1405,
+      "event_date_jalali": "۱۴۰۵/۰۸/۱۲",
+      "event_weekday": "دوشنبه",
+      "city": "اصفهان",
+      "city_slug": "isfahan",
+      "tayefe": "",
+      "il": "",
+      "location": "اصفهان",
+      "created_at": "2026-10-28",
+      "thanks": "از تمامی عزیزانی که در این مصیبت ما را تنها نگذاشتند و با حضور یا پیام خود موجب تسلی خاطر خانواده شدند، صمیمانه سپاسگزاریم."
+    },
+    {
+      "id": 119,
+      "deceased_name": "مرحومه فاطمه کریمی",
+      "photo": "assets/img/portrait-5.svg",
+      "ceremony_type": "khatm",
+      "ceremony_labels": [
+        "ختم"
+      ],
+      "death_year": 1405,
+      "event_date_jalali": "۱۴۰۵/۰۸/۱۱",
+      "event_weekday": "یکشنبه",
+      "city": "تهران",
+      "city_slug": "tehran",
+      "tayefe": "",
+      "il": "",
+      "location": "تهران",
+      "created_at": "2026-10-28",
+      "thanks": "بدین‌وسیله از همه‌ی سروران گرامی، اقوام، دوستان و همشهریان عزیز که در مراسم تشییع و ترحیم شرکت فرمودند، کمال تشکر و قدردانی را داریم."
+    },
+    {
+      "id": 120,
+      "deceased_name": "کربلایی رضا موسوی",
+      "photo": "assets/img/portrait-6.svg",
+      "ceremony_type": "khaksepari",
+      "ceremony_labels": [
+        "خاکسپاری"
+      ],
+      "death_year": 1405,
+      "event_date_jalali": "۱۴۰۵/۰۸/۱۰",
+      "event_weekday": "شنبه",
+      "city": "اهواز",
+      "city_slug": "ahvaz",
+      "tayefe": "",
+      "il": "",
+      "location": "اهواز",
+      "created_at": "2026-10-28",
+      "thanks": "از لطف و محبت شما بزرگواران که در این ایام سخت همراه ما بودید، صمیمانه سپاسگزاریم. اجرکم عندالله."
+    },
+    {
+      "id": 121,
+      "deceased_name": "استاد حسین شریفی",
+      "photo": "assets/img/portrait-2.svg",
+      "ceremony_type": "bozorgdasht",
+      "ceremony_labels": [
+        "بزرگداشت"
+      ],
+      "death_year": 1405,
+      "event_date_jalali": "۱۴۰۵/۰۸/۰۹",
+      "event_weekday": "جمعه",
+      "city": "شیراز",
+      "city_slug": "shiraz",
+      "tayefe": "",
+      "il": "",
+      "location": "شیراز",
+      "created_at": "2026-10-28",
+      "thanks": "حضور گرم و همدلی شما عزیزان، تسلی‌بخش دل‌های داغدار ما بود. از یکایک شما که با حضور، تماس و پیام، غم ما را کاستید، سپاسگزاریم."
+    },
+    {
+      "id": 122,
+      "deceased_name": "حاج قاسم جعفری",
+      "photo": "assets/img/portrait-3.svg",
+      "ceremony_type": "chehelom",
+      "ceremony_labels": [
+        "چهلم"
+      ],
+      "death_year": 1405,
+      "event_date_jalali": "۱۴۰۵/۰۸/۰۸",
+      "event_weekday": "پنجشنبه",
+      "city": "اصفهان",
+      "city_slug": "isfahan",
+      "tayefe": "",
+      "il": "",
+      "location": "اصفهان",
+      "created_at": "2026-10-28",
+      "thanks": "از همه‌ی عزیزانی که در مراسم شرکت کردند و با ارسال پیام و گل ابراز همدردی نمودند، صمیمانه تشکر می‌کنیم. خداوند سایه‌ی شما را بر سر خانواده‌هایتان مستدام بدارد."
+    },
+    {
+      "id": 123,
+      "deceased_name": "بانو مریم احمدی",
+      "photo": "assets/img/portrait-4.svg",
+      "ceremony_type": "khatm",
+      "ceremony_labels": [
+        "ختم"
+      ],
+      "death_year": 1405,
+      "event_date_jalali": "۱۴۰۵/۰۸/۰۷",
+      "event_weekday": "چهارشنبه",
+      "city": "تهران",
+      "city_slug": "tehran",
+      "tayefe": "",
+      "il": "",
+      "location": "تهران",
+      "created_at": "2026-10-28",
+      "thanks": "خانواده‌ی سوگوار از همه‌ی دوستان، همکاران و آشنایان که در این مصیبت یار و همراه ما بودند، قدردانی می‌کند و برای همگان سلامتی و عزت آرزومند است."
+    },
+    {
+      "id": 124,
+      "deceased_name": "مشهدی عباس رحیمی",
+      "photo": "assets/img/portrait-5.svg",
+      "ceremony_type": "khaksepari",
+      "ceremony_labels": [
+        "خاکسپاری"
+      ],
+      "death_year": 1405,
+      "event_date_jalali": "۱۴۰۵/۰۸/۰۶",
+      "event_weekday": "سه‌شنبه",
+      "city": "بهبهان",
+      "city_slug": "behbahan",
+      "tayefe": "",
+      "il": "",
+      "location": "بهبهان",
+      "created_at": "2026-10-28",
+      "thanks": "از تمامی عزیزانی که در این مصیبت ما را تنها نگذاشتند و با حضور یا پیام خود موجب تسلی خاطر خانواده شدند، صمیمانه سپاسگزاریم."
+    },
+    {
+      "id": 125,
+      "deceased_name": "حاج مهدی صالحی",
+      "photo": "assets/img/portrait-6.svg",
+      "ceremony_type": "bozorgdasht",
+      "ceremony_labels": [
+        "بزرگداشت"
+      ],
+      "death_year": 1405,
+      "event_date_jalali": "۱۴۰۵/۰۸/۰۵",
+      "event_weekday": "دوشنبه",
+      "city": "اهواز",
+      "city_slug": "ahvaz",
+      "tayefe": "",
+      "il": "",
+      "location": "اهواز",
+      "created_at": "2026-10-28",
+      "thanks": "بدین‌وسیله از همه‌ی سروران گرامی، اقوام، دوستان و همشهریان عزیز که در مراسم تشییع و ترحیم شرکت فرمودند، کمال تشکر و قدردانی را داریم."
     }
   ]
 }

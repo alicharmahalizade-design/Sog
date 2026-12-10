@@ -9,28 +9,129 @@
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-  var IC = {
-    listing: 'M4 5h16v14H4zM4 9h16M8 13h8M8 16h5',
-    saved: 'M6 3h12v18l-6-4-6 4V3z',
-    follow: 'M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z',
-    order: 'M6 6h15l-1.5 9h-12zM6 6L5 3H2',
-    candle: 'M12 3c1.6 2 1.4 3.4 0 4.4M9.5 8.5h5v11h-5z',
-    biz: 'M4 9l1-4h14l1 4M5 9v10h14V9',
-    bell: 'M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6M10 21h4',
-    lock: 'M6 10V8a6 6 0 1112 0v2M5 10h14v11H5z',
-    support: 'M12 3a9 9 0 00-9 9v5a2 2 0 002 2h1v-6H5a7 7 0 0114 0h-1v6h1a2 2 0 002-2v-5a9 9 0 00-9-9z',
-    edit: 'M4 20l4-1 11-11-3-3L5 16z',
-    logout: 'M15 4h4v16h-4M11 8l-4 4 4 4M7 12h10',
-    chev: 'M15 5l-7 7 7 7',
-    check: 'M20 6L9 17l-5-5'
-  };
-  function svg(path, w) { w = w || 20; return '<svg viewBox="0 0 24 24" width="' + w + '" height="' + w + '"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
 
-  fetch("data/listings.json").then(function (r) { return r.json(); }).then(function (d) {
-    LISTINGS = d.listings || [];
-  }).catch(function () {}).then(render);
 
+  /* ---------- صندوق پیام و گزارش‌های آگهی‌های من ---------- */
+  var INBOX = [], MYREPORTS = [];
+  var DB = window.SogDB && SogDB.enabled ? SogDB : null;
+  function owned() { return SogStore.ownedItems ? SogStore.ownedItems() : []; }
+  function ownedIds() {
+    var ids = owned().map(function (x) { return String(x.id); });
+    myListings().forEach(function (id) { if (ids.indexOf(String(id)) === -1) ids.push(String(id)); });
+    return ids;
+  }
+  function loadInbox() {
+    if (DB) {
+      var items = owned();
+      return Promise.all([
+        DB.rpc("my_inbox", { p_items: items }).catch(function () { return []; }),
+        items.length ? DB.rpc("my_listing_reports", { p_items: items }).catch(function () { return []; }) : []
+      ]).then(function (r) {
+        INBOX = (r[0] || []).map(function (m) { return { id: "db" + m.id, title: m.title, body: m.body, kind: m.kind, at: m.created_at, listing: m.target_listing }; });
+        MYREPORTS = (r[1] || []).map(function (x) { return { id: x.target_id, name: x.target_name, kind: x.kind, type: x.type, note: x.note, at: x.created_at, status: x.status }; });
+      });
+    }
+    /* بدون Supabase: پیام‌های پنل و گزارش‌های همین مرورگر */
+    var st = window.SogAdmin ? SogAdmin.read() : { messages: [] };
+    var mine = ownedIds();
+    INBOX = (st.messages || []).filter(function (m) { return !m.target || mine.indexOf(String(m.target)) !== -1; })
+      .map(function (m) { return { id: m.id, title: m.title, body: m.body, kind: m.kind, at: m.at, listing: m.target }; });
+    var reps = [];
+    try { reps = JSON.parse(localStorage.getItem("sog:reports")) || []; } catch (e) {}
+    MYREPORTS = reps.filter(function (x) { return x.kind !== "business" && mine.indexOf(String(x.id)) !== -1; })
+      .reverse().map(function (x) { return { id: x.id, name: x.listing, kind: x.condolence ? "condolence" : "listing", type: x.type, note: x.note, at: x.at }; });
+    /* نسخه‌ی پیش‌نمایش (بدون Supabase): اگر خالی بود، نمونه نشان داده می‌شود تا ظاهر بخش دیده شود */
+    var day = 86400000, now = Date.now();
+    if (!INBOX.length) INBOX = [
+      { id: "demo-1", kind: "admin", at: now - 2 * 3600000, listing: "101", title: "آگهی «استاد محمود فرشچیان» منتشر شد",
+        body: "آگهی شما بررسی و برای همه منتشر شد. از «آگهی‌های من» می‌توانید آن را ببینید." },
+      { id: "demo-2", kind: "news", at: now - day, title: "امکان ثبت همدردی با عکس پروفایل",
+        body: "از این پس عکس پروفایل شما کنار همدردی‌هایتان نمایش داده می‌شود. عکس را از همین صفحه تغییر دهید." },
+      { id: "demo-3", kind: "admin", at: now - 3 * day, listing: "103", title: "یک گزارش خطا برای آگهی شما ثبت شد",
+        body: "کاربری اطلاعات تاریخ مراسم را نادرست گزارش کرده است. لطفاً آگهی را بررسی و در صورت نیاز اصلاح کنید." },
+      { id: "demo-4", kind: "news", at: now - 7 * day, title: "به سایت سوگ خوش آمدید",
+        body: "مرجع آگهی‌های سوگ ایران. برای ثبت آگهی، دکمه‌ی «ثبت سوگ» در پایین صفحه را بزنید." }
+    ];
+    if (!MYREPORTS.length) MYREPORTS = [
+      { id: "101", name: "استاد محمود فرشچیان", kind: "listing", type: "اطلاعات نادرست", note: "تاریخ تشییع اشتباه درج شده است", at: now - 5 * 3600000 },
+      { id: "101", name: "استاد محمود فرشچیان", kind: "condolence", type: "محتوای توهین‌آمیز یا نامناسب", note: "", at: now - day },
+      { id: "103", name: "استاد محمود فرشچیان", kind: "listing", type: "این آگهی تکراری است", note: "همین آگهی دو بار ثبت شده", at: now - 2 * day },
+      { id: "105", name: "علی انصاریان", kind: "listing", type: "عکس نامرتبط", note: "عکس متعلق به شخص دیگری است", at: now - 4 * day }
+    ];
+    return Promise.resolve();
+  }
+  function readIds() { try { return JSON.parse(localStorage.getItem("sog:inboxRead")) || []; } catch (e) { return []; } }
+  function markRead(id) {
+    var r = readIds(); if (r.indexOf(id) === -1) { r.push(id); try { localStorage.setItem("sog:inboxRead", JSON.stringify(r)); } catch (e) {} }
+  }
+  function faDate(ts) { try { return new Date(ts).toLocaleDateString("fa-IR"); } catch (e) { return ""; } }
+  function openMessage(m) {
+    markRead(m.id);
+    var box = el("div");
+    box.appendChild(el("div", "login-title", esc(m.title)));
+    box.appendChild(el("p", "login-hint", esc(faDate(m.at)) + (m.kind === "admin" ? " · پیام مدیریت" : " · خبر")));
+    if (m.body) box.appendChild(el("p", "inbox-body", esc(m.body).replace(/\n/g, "<br>")));
+    if (m.listing) {
+      var a = el("a", "login-btn inbox-go", "مشاهده‌ی آگهی"); a.href = "listing.html?id=" + encodeURIComponent(m.listing);
+      box.appendChild(a);
+    }
+    var ok = el("button", "login-back", "بازگشت به صندوق پیام"); ok.type = "button";
+    ok.addEventListener("click", function () { render(); openMailbox("inbox"); });
+    box.appendChild(ok);
+    openSheet(box);
+  }
+
+  Promise.all([
+    fetch("data/listings.json").then(function (r) { return r.json(); }).then(function (d) { LISTINGS = d.listings || []; }).catch(function () {}),
+    loadInbox().catch(function () {})
+  ]).then(function () {
+    render();
+    /* از تب «ذخیره‌ها»ی نوار پایین: آکاردئون ذخیره‌شده‌ها باز و در دید */
+    if (/[?&]open=saved\b/.test(location.search)) openSaved();
+    /* اگر از نوار پایینِ صفحه‌ی دیگری با نگه‌داشتن آمده‌ایم، فهرست حساب‌ها باز شود */
+    if (location.hash === "#accounts") {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      if (SogStore.getUser()) openAccounts();
+    }
+  });
+
+  function openSaved() {
+    closeSheet();
+    Array.prototype.forEach.call(root.querySelectorAll(".acc-item"), function (it) {
+      var lbl = it.querySelector(".ar-label");
+      if (lbl && lbl.textContent === "ذخیره‌شده‌ها") {
+        it.classList.add("is-open");
+        var h = it.querySelector(".acc-row"); if (h) h.setAttribute("aria-expanded", "true");
+        setTimeout(function () { it.scrollIntoView({ block: "center", behavior: "smooth" }); }, 150);
+      }
+    });
+    /* تب «ذخیره‌ها» در نوار پایین روشن شود */
+    Array.prototype.forEach.call(document.querySelectorAll(".bottom-nav .bn-item"), function (a) {
+      a.classList.toggle("is-active", /open=saved/.test(a.getAttribute("href") || ""));
+    });
+  }
+  window.SogOpenSaved = openSaved;
+
+  /* بخش‌های باز و محل اسکرول پس از هر به‌روزرسانی حفظ می‌شوند (مثلاً حذف یک ذخیره‌شده) */
+  var OPEN_ROWS = [];
   function render() {
+    var y = window.pageYOffset;
+    if (root.children.length) {
+      OPEN_ROWS = Array.prototype.map.call(root.querySelectorAll(".acc-item.is-open .ar-label"), function (n) { return n.textContent; });
+    }
+    renderPage();
+    if (OPEN_ROWS.length) {
+      Array.prototype.forEach.call(root.querySelectorAll(".acc-item"), function (it) {
+        var lbl = it.querySelector(".ar-label");
+        if (lbl && OPEN_ROWS.indexOf(lbl.textContent) !== -1) {
+          it.classList.add("is-open");
+          var h = it.querySelector(".acc-row"); if (h) h.setAttribute("aria-expanded", "true");
+        }
+      });
+      window.scrollTo(0, y);
+    }
+  }
+  function renderPage() {
     root.innerHTML = "";
     var user = SogStore.getUser();
     root.appendChild(profileCard(user));
@@ -58,10 +159,28 @@
       return { title: c.name, sub: bits.join(" • "), photo: c.photo, href: "listing.html?id=" + c.id };
     }, "هنوز در آگهی‌ای همدردی ثبت نکرده‌اید."));
 
-    box.appendChild(accRow("آگهی‌های من", myListingItems(), function (it) {
+    var mine = myListingItems();
+    var orphans = mine.filter(function (it) { return it._orphan; });
+    var myRow = accRow("آگهی‌های من", mine, function (it) {
+      var canEdit = it._rawId && SogStore.getMyAdForm && SogStore.getMyAdForm(it._rawId);
+      var acts = [];
+      if (canEdit) acts.push({ label: "ویرایش", fn: function () { location.href = "register.html?edit=" + encodeURIComponent(it._rawId); } });
+      acts.push({ label: "حذف", danger: true, fn: function () { removeMyListing(it); } });
       return { title: it.deceased_name, sub: it.city, photo: it.photo,
-        href: it.id ? "listing.html?id=" + it.id : null };
-    }, "هنوز آگهی ثبت نکرده‌اید."));
+        href: it.id ? "listing.html?id=" + it.id : null, actions: acts };
+    }, "هنوز آگهی ثبت نکرده‌اید.");
+    if (orphans.length) {
+      var clean = el("button", "acc-clean", "حذف همه‌ی آگهی‌های ناقص (" + faNum(orphans.length) + ")");
+      clean.type = "button";
+      clean.addEventListener("click", function () {
+        if (!confirm(faNum(orphans.length) + " آگهی ناقص حذف شود؟ آگهی‌های کامل دست نمی‌خورند.")) return;
+        orphans.forEach(function (it) { SogStore.forgetMyAd(it._rawId); });
+        render();
+        toast(faNum(orphans.length) + " آگهی ناقص حذف شد.");
+      });
+      myRow.querySelector(".acc-body").insertBefore(clean, myRow.querySelector(".acc-body").firstChild);
+    }
+    box.appendChild(myRow);
 
     box.appendChild(accRow("سفارش‌های من", myOrders(), function (o) {
       return { title: o.business, sub: (o.service || "") + (o.date ? " • " + o.date : ""), photo: o.logo,
@@ -72,14 +191,14 @@
   }
 
   /* یک ردیف آکاردئونی با شمارنده و فهرست بازشو */
-  function accRow(label, items, mapItem, emptyText) {
+  function accRow(label, items, mapItem, emptyText, badge) {
     var wrap = el("div", "acc-item");
 
     var head = el("button", "acc-row"); head.type = "button";
     head.setAttribute("aria-expanded", "false");
     head.innerHTML = '<span class="ar-label">' + esc(label) + '</span>' +
-      '<span class="ar-count">' + faNum(items.length) + '</span>' +
-      '<span class="ar-chev">' + svg("M6 9l6 6 6-6", 20) + '</span>';
+      '<span class="ar-count' + (badge ? " is-new" : "") + '">' + faNum(badge || items.length) + '</span>' +
+      '<span class="ar-chev">' + SogIcon("chevron", 20) + '</span>';
 
     var body = el("div", "acc-body");
 
@@ -88,11 +207,13 @@
     } else {
       items.forEach(function (raw) {
         var it = mapItem(raw);
-        var row = it.href ? el("a", "acc-sub") : el("div", "acc-sub");
+        var row = it.href ? el("a", "acc-sub") : el(it.onClick ? "button" : "div", "acc-sub");
         if (it.href) row.href = it.href;
+        if (it.onClick) { row.type = "button"; row.addEventListener("click", it.onClick); }
 
-        var ph = el("span", "acc-sub-photo");
+        var ph = el("span", "acc-sub-photo" + (it.icon ? " is-icon" : ""));
         if (it.photo) ph.style.backgroundImage = 'url("' + it.photo + '")';
+        else if (it.icon && window.SogIcon) ph.innerHTML = SogIcon(it.icon, 18);
         row.appendChild(ph);
 
         var info = el("span", "acc-sub-info");
@@ -100,6 +221,15 @@
         if (it.sub) info.appendChild(el("span", "acc-sub-meta", esc(it.sub)));
         row.appendChild(info);
 
+        if (it.actions) {
+          var ab = el("span", "acc-sub-acts");
+          it.actions.forEach(function (ac) {
+            var bt = el("button", "acc-sub-btn" + (ac.danger ? " is-danger" : ""), esc(ac.label)); bt.type = "button";
+            bt.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); ac.fn(); });
+            ab.appendChild(bt);
+          });
+          row.appendChild(ab);
+        }
         if (it.onRemove) {
           var x = el("button", "acc-sub-x", "×"); x.type = "button";
           x.setAttribute("aria-label", "حذف");
@@ -132,8 +262,24 @@
   function myListingItems() {
     return myListings().map(function (rawId) {
       var item = LISTINGS.filter(function (l) { return String(l.id) === String(rawId); })[0];
-      return item || { id: null, deceased_name: "آگهی ثبت‌شده", city: "در انتظار انتشار", photo: "" };
+      /* آگهی‌هایی که روی همین دستگاه ثبت شده‌اند هنوز در فهرست سرور نیستند */
+      if (!item && SogStore.getMyAd) item = SogStore.getMyAd(rawId);
+      /* «ناقص»: نه روی سرور هست نه اطلاعاتش روی این دستگاه */
+      item = item ? Object.assign({}, item) : { id: null, deceased_name: "آگهی ثبت‌شده", city: "در انتظار انتشار", photo: "", _orphan: true };
+      item._rawId = rawId;
+      return item;
     });
+  }
+
+  /* حذف آگهی از «آگهی‌های من»؛ با Supabase نسخه‌ی منتشرشده هم برای همه پنهان می‌شود */
+  function removeMyListing(it) {
+    if (!confirm("آگهی «" + (it.deceased_name || "") + "» حذف شود؟")) return;
+    var id = it._rawId, token = SogStore.ownerToken ? SogStore.ownerToken(id) : "";
+    var gone = function () { SogStore.forgetMyAd(id); render(); toast("آگهی حذف شد."); };
+    if (DB && token) {
+      DB.rpc("owner_remove_listing", { p_id: String(id), p_token: token }).then(gone)
+        .catch(function () { toast("حذف نشد؛ اتصال اینترنت را بررسی کنید."); });
+    } else gone();
   }
 
   function myOrders() {
@@ -156,16 +302,20 @@
     list.appendChild(notifyRow(prefs.notify));
 
     var sup = el("button", "acc-row"); sup.type = "button";
-    sup.innerHTML = '<span class="ar-ic">' + svg(IC.support) + '</span>' +
-      '<span class="ar-label">پشتیبانی</span><span class="ar-chev">' + svg(IC.chev, 18) + '</span>';
+    sup.innerHTML = '<span class="ar-ic">' + SogIcon("support", 20) + '</span>' +
+      '<span class="ar-label">پشتیبانی</span><span class="ar-chev">' + SogIcon("chev", 18) + '</span>';
     sup.addEventListener("click", contactSupport);
     list.appendChild(sup);
 
     var out = el("button", "acc-row is-danger"); out.type = "button";
-    out.innerHTML = '<span class="ar-ic">' + svg(IC.logout) + '</span>' +
-      '<span class="ar-label">خروج از حساب</span><span class="ar-chev">' + svg(IC.chev, 18) + '</span>';
+    out.innerHTML = '<span class="ar-ic">' + SogIcon("logout", 20) + '</span>' +
+      '<span class="ar-label">' + (SogStore.getAccounts().length > 1 ? "خروج از این حساب" : "خروج از حساب") +
+      '</span><span class="ar-chev">' + SogIcon("chev", 18) + '</span>';
     out.addEventListener("click", function () {
-      confirmDialog("خروج از حساب", "می‌خواهید از حساب کاربری خارج شوید؟", function () {
+      var rest = SogStore.getAccounts().length - 1;
+      confirmDialog("خروج از حساب", rest > 0
+        ? "از این حساب خارج می‌شوید؛ " + faNum(rest) + " حساب دیگر روی این دستگاه باقی می‌ماند."
+        : "می‌خواهید از حساب کاربری خارج شوید؟", function () {
         SogStore.clearUser(); render(); toast("از حساب خارج شدید.");
       });
     });
@@ -175,9 +325,13 @@
   }
 
   /* پروفایل */
+  /* نگه‌داشتن روی پروفایل (حدود ۰٫۶ ثانیه) = باز شدن تعویض حساب.
+     بعد از آن کلیکِ همان لمس خنثی می‌شود تا مثلاً گالری باز نشود. */
+  function longPress(node, fn) { SogUtil.longPress(node, fn); }
+
   /* عکس پروفایل: انتخاب از گالری و ذخیره روی همین دستگاه */
   function avatarPicker(user) {
-    var AV_KEY = "sog:avatar";
+    var AV_KEY = "sog:avatar:" + (SogStore.getActiveId() || "guest");
     function read() { try { return localStorage.getItem(AV_KEY) || ""; } catch (e) { return ""; } }
     function write(v) { try { if (v) localStorage.setItem(AV_KEY, v); else localStorage.removeItem(AV_KEY); } catch (e) {} }
 
@@ -193,9 +347,9 @@
         var img = el("img", "avatar-img"); img.src = src; img.alt = "";
         box.appendChild(img);
       } else {
-        box.insertAdjacentHTML("beforeend", svg("M12 8m-4 0a4 4 0 108 0a4 4 0 10-8 0M4 21c0-4 3.5-7 8-7s8 3 8 7", 40));
+        box.insertAdjacentHTML("beforeend", SogIcon("user", 40));
       }
-      box.appendChild(el("span", "avatar-cam", svg("M3 7h4l1.5-2.5h7L17 7h4v13H3zM12 12.5m-3.2 0a3.2 3.2 0 106.4 0a3.2 3.2 0 10-6.4 0", 14)));
+      box.appendChild(el("span", "avatar-cam", SogIcon("camera", 14)));
       box.appendChild(input);
     }
 
@@ -230,21 +384,23 @@
   function profileCard(user) {
     var card = el("div", "profile-card");
     var avatar = avatarPicker(user);
+    if (user) { longPress(avatar, openAccounts); longPress(card, openAccounts); }
     var info = el("div", "profile-info");
     if (user) {
-      var nm = el("button", "profile-name is-editable", esc(user.name || "کاربر سوگ"));
+      var nm = el("button", "profile-name is-switch",
+        esc(user.name || "کاربر سوگ") + '<span class="pn-chev">' + SogIcon("chev", 16) + "</span>");
       nm.type = "button";
-      nm.setAttribute("aria-label", "ویرایش نام و نام خانوادگی");
-      nm.addEventListener("click", function () { openLogin(true); });
+      nm.setAttribute("aria-label", "تغییر حساب کاربری");
+      nm.addEventListener("click", openAccounts);
       info.appendChild(nm);
       info.appendChild(el("div", "profile-phone", esc(faNum(user.phone || ""))));
       /* نشان تأیید هویت و دکمه‌ی ویرایش در یک خط و هم‌تراز */
       var foot = el("div", "profile-foot");
       if (user.verified && validMelli(user.melli)) {
         foot.appendChild(el("span", "profile-verified",
-          '<span class="pv-tick">' + svg(IC.check, 13) + '</span><span>تأیید هویت شده</span>'));
+          '<span class="pv-tick">' + SogIcon("check", 13) + '</span><span>تأیید هویت شده</span>'));
       }
-      var edit = el("button", "profile-edit", svg(IC.edit, 16) + " ویرایش");
+      var edit = el("button", "profile-edit", SogIcon("edit", 16) + " ویرایش");
       edit.addEventListener("click", function () { openLogin(true); });
       foot.appendChild(edit);
       info.appendChild(foot);
@@ -256,7 +412,65 @@
       info.appendChild(login);
     }
     card.appendChild(avatar); card.appendChild(info);
+    card.appendChild(mailButton());
     return card;
+  }
+
+  /* ---------- پاکت نامه: صندوق پیام + گزارش‌های آگهی‌های من (گوشه‌ی بالا-چپ کارت پروفایل) ---------- */
+  function mailButton() {
+    var read = readIds();
+    var unread = INBOX.filter(function (m) { return read.indexOf(m.id) === -1; }).length;
+    var b = el("button", "profile-mail", SogIcon("mail", 22) +
+      (unread ? '<span class="pm-badge">' + faNum(unread) + "</span>" : ""));
+    b.type = "button";
+    b.setAttribute("aria-label", "صندوق پیام و گزارش‌ها" + (unread ? " (" + unread + " پیام تازه)" : ""));
+    b.addEventListener("click", function (e) { e.stopPropagation(); openMailbox("inbox"); });
+    return b;
+  }
+  function openMailbox(tab) {
+    var read = readIds();
+    var box = el("div", "mailbox");
+    box.appendChild(el("div", "login-title", "صندوق پیام"));
+    var tabs = el("div", "mb-tabs");
+    var unread = INBOX.filter(function (m) { return read.indexOf(m.id) === -1; }).length;
+    [["inbox", "پیام‌ها", unread || INBOX.length, !!unread], ["reports", "گزارش آگهی‌ها", MYREPORTS.length, false]].forEach(function (t) {
+      var tb = el("button", "mb-tab" + (tab === t[0] ? " is-on" : ""),
+        esc(t[1]) + ' <span class="mb-count' + (t[3] ? " is-new" : "") + '">' + faNum(t[2]) + "</span>");
+      tb.type = "button";
+      tb.addEventListener("click", function () { openMailbox(t[0]); });
+      tabs.appendChild(tb);
+    });
+    box.appendChild(tabs);
+    var list = el("div", "mb-list");
+    function row(it) {
+      var r = it.href ? el("a", "acc-sub") : el("button", "acc-sub");
+      if (it.href) r.href = it.href; else { r.type = "button"; r.addEventListener("click", it.onClick); }
+      var ph = el("span", "acc-sub-photo is-icon"); ph.innerHTML = SogIcon(it.icon, 18); r.appendChild(ph);
+      var info = el("span", "acc-sub-info");
+      info.appendChild(el("span", "acc-sub-title", esc(it.title)));
+      if (it.sub) info.appendChild(el("span", "acc-sub-meta", esc(it.sub)));
+      r.appendChild(info);
+      return r;
+    }
+    if (tab === "inbox") {
+      if (!INBOX.length) list.appendChild(el("p", "acc-empty-row", "پیامی ندارید."));
+      INBOX.forEach(function (m) {
+        var isNew = read.indexOf(m.id) === -1;
+        list.appendChild(row({ title: (isNew ? "● " : "") + m.title, sub: faDate(m.at) + (m.body ? " • " + m.body.slice(0, 50) : ""),
+          icon: m.kind === "admin" ? "bell" : "sms", onClick: function () { openMessage(m); } }));
+      });
+    } else {
+      if (!MYREPORTS.length) list.appendChild(el("p", "acc-empty-row", "برای آگهی‌های شما گزارش خطایی ثبت نشده است."));
+      MYREPORTS.forEach(function (r) {
+        list.appendChild(row({ title: r.name || "آگهی", sub: (r.kind === "condolence" ? "همدردی: " : "") + (r.type || "گزارش خطا") +
+          (r.note ? " — " + r.note : "") + " • " + faDate(r.at), icon: "report", href: "listing.html?id=" + encodeURIComponent(r.id) }));
+      });
+    }
+    box.appendChild(list);
+    var ok = el("button", "login-back", "بستن"); ok.type = "button";
+    ok.addEventListener("click", function () { closeSheet(); render(); });
+    box.appendChild(ok);
+    openSheet(box);
   }
 
   /* آمار */
@@ -333,7 +547,7 @@
       if (c.city) bits.push(esc(c.city));
       info.appendChild(el("span", "cond-meta", bits.join(" • ")));
       a.appendChild(ph); a.appendChild(info);
-      a.appendChild(el("span", "cond-chev", svg(IC.chev, 18)));
+      a.appendChild(el("span", "cond-chev", SogIcon("chev", 18)));
       wrap.appendChild(a);
     });
     return wrap;
@@ -342,10 +556,10 @@
   /* اکشن سریع */
   function quickActions() {
     var wrap = el("div", "quick-actions");
-    var reg = el("a", "qa-btn qa-primary", '<span class="qa-ic">' + svg("M12 5v14M5 12h14", 22) + '</span><span>ثبت سوگ جدید</span>');
+    var reg = el("a", "qa-btn qa-primary", '<span class="qa-ic">' + SogIcon("plus", 22) + '</span><span>ثبت سوگ جدید</span>');
     reg.href = "register.html";
-    var biz = el("a", "qa-btn", '<span class="qa-ic">' + svg(IC.biz, 22) + '</span><span>ثبت کسب‌وکار</span>');
-    biz.href = "business.html";
+    var biz = el("a", "qa-btn", '<span class="qa-ic">' + SogIcon("biz", 22) + '</span><span>ثبت کسب‌وکار</span>');
+    biz.href = "biz-register.html";
     wrap.appendChild(reg); wrap.appendChild(biz);
     return wrap;
   }
@@ -357,9 +571,9 @@
     items.forEach(function (it) {
       var row = it.href ? el("a", "acc-row") : el("button", "acc-row");
       if (it.href) row.href = it.href; else row.type = "button";
-      row.innerHTML = '<span class="ar-ic">' + svg(it.icon) + '</span><span class="ar-label">' + esc(it.label) + '</span>' +
+      row.innerHTML = '<span class="ar-ic">' + it.icon + '</span><span class="ar-label">' + esc(it.label) + '</span>' +
         (it.badge != null ? '<span class="ar-badge">' + esc(it.badge) + '</span>' : '') +
-        '<span class="ar-go">' + svg(IC.chev, 18) + '</span>';
+        '<span class="ar-go">' + SogIcon("chev", 18) + '</span>';
       if (it.onClick) row.addEventListener("click", it.onClick);
       list.appendChild(row);
     });
@@ -370,12 +584,12 @@
   function prefsList() {
     var prefs = SogStore.getPrefs();
     var list = el("div", "acc-menu");
-    list.appendChild(toggleRow(IC.bell, "اعلان مراسم‌ها و یادآوری‌ها", "notify", prefs.notify));
-    list.appendChild(toggleRow(IC.lock, "حالت حریم خصوصی (پنهان‌کردن شماره)", "privacy", prefs.privacy));
+    list.appendChild(toggleRow(SogIcon("bell"), "اعلان مراسم‌ها و یادآوری‌ها", "notify", prefs.notify));
+    list.appendChild(toggleRow(SogIcon("lock"), "حالت حریم خصوصی (پنهان‌کردن شماره)", "privacy", prefs.privacy));
     /* پشتیبانی در همین کادر تا کادر جداگانه‌ی خالی نداشته باشیم */
     var sup = el("button", "acc-row");
     sup.type = "button";
-    sup.innerHTML = '<span class="ar-ic">' + svg(IC.support) + '</span><span class="ar-label">پشتیبانی</span><span class="ar-chev">' + svg(IC.chev, 18) + '</span>';
+    sup.innerHTML = '<span class="ar-ic">' + SogIcon("support", 20) + '</span><span class="ar-label">پشتیبانی</span><span class="ar-chev">' + SogIcon("chev", 18) + '</span>';
     sup.addEventListener("click", contactSupport);
     list.appendChild(sup);
     return list;
@@ -387,7 +601,7 @@
 
     var head = el("div", "acc-row"); head.setAttribute("role", "button");
     head.setAttribute("aria-expanded", "false"); head.tabIndex = 0;
-    head.innerHTML = '<span class="ar-ic">' + svg(IC.bell) + '</span>' +
+    head.innerHTML = '<span class="ar-ic">' + SogIcon("bell", 20) + '</span>' +
       '<span class="ar-label">اعلان و یادآوری‌های مراسمات</span>' +
       '<span class="ar-count">' + faNum(rems.length) + '</span>';
 
@@ -403,7 +617,7 @@
       toast(on ? "اعلان‌ها روشن شد." : "همه‌ی اعلان‌ها خاموش شد.");
     });
     head.appendChild(sw);
-    head.insertAdjacentHTML("beforeend", '<span class="ar-chev">' + svg("M6 9l6 6 6-6", 20) + '</span>');
+    head.insertAdjacentHTML("beforeend", '<span class="ar-chev">' + SogIcon("chevron", 20) + '</span>');
 
     var body = el("div", "acc-body");
     if (!rems.length) {
@@ -510,7 +724,7 @@
 
   function toggleRow(icon, label, key, on) {
     var row = el("div", "acc-row");
-    row.innerHTML = '<span class="ar-ic">' + svg(icon) + '</span><span class="ar-label">' + esc(label) + '</span>';
+    row.innerHTML = '<span class="ar-ic">' + icon + '</span><span class="ar-label">' + esc(label) + '</span>';
     var sw = el("button", "switch" + (on ? " on" : ""));
     sw.type = "button"; sw.setAttribute("aria-pressed", on ? "true" : "false");
     sw.innerHTML = '<span class="knob"></span>';
@@ -523,7 +737,7 @@
   }
 
   function logoutBtn() {
-    var b = el("button", "acc-logout", svg(IC.logout) + " خروج از حساب");
+    var b = el("button", "acc-logout", SogIcon("logout", 20) + " خروج از حساب");
     b.addEventListener("click", function () { SogStore.clearUser(); render(); toast("از حساب خارج شدید."); });
     return b;
   }
@@ -577,20 +791,81 @@
     openSheet(body);
   }
 
+  /* نام و نام خانوادگی: هر دو بخش الزامی است */
+  function fullNameOf(v) {
+    var n = String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+    if (/[0-9\u06F0-\u06F9]/.test(n)) return "";
+    var parts = n.split(" ").filter(function (x) { return x.length >= 2; });
+    return parts.length >= 2 ? parts.join(" ") : "";
+  }
+
+  /* ---------- سوییچر حساب‌ها (مثل تلگرام) ---------- */
+  function accountAvatar(id, name) {
+    var box = el("span", "ai-av");
+    var src = "";
+    try { src = localStorage.getItem("sog:avatar:" + id) || ""; } catch (e) {}
+    if (src) {
+      var img = el("img"); img.src = src; img.alt = ""; box.appendChild(img);
+    } else {
+      box.textContent = String(name || "؟").trim().charAt(0) || "؟";
+      box.classList.add("is-letter");
+    }
+    return box;
+  }
+
+  window.SogOpenAccounts = function () { openAccounts(); };
+  function openAccounts() {
+    var body = el("div", "acc-sheet");
+    body.appendChild(el("div", "login-title", "حساب‌های کاربری"));
+    var all = SogStore.getAccounts(), active = SogStore.getActiveId();
+
+    var list = el("div", "acc-switch");
+    all.forEach(function (a) {
+      var row = el("button", "acc-switch-row" + (a.id === active ? " is-active" : ""));
+      row.type = "button";
+      row.appendChild(accountAvatar(a.id, a.name));
+      var txt = el("span", "ai-txt");
+      txt.appendChild(el("span", "ai-name", esc(a.name || "کاربر سوگ")));
+      txt.appendChild(el("span", "ai-phone", esc(faNum(a.phone || ""))));
+      row.appendChild(txt);
+      if (a.id === active) row.insertAdjacentHTML("beforeend", '<span class="ai-tick">' + SogIcon("check", 17) + "</span>");
+      row.addEventListener("click", function () {
+        if (a.id !== active) { SogStore.switchAccount(a.id); toast("به حساب " + (a.name || "") + " تغییر کرد."); }
+        closeSheet(); render();
+      });
+      list.appendChild(row);
+    });
+    body.appendChild(list);
+
+    if (SogStore.canAddAccount()) {
+      var add = el("button", "acc-add");
+      add.type = "button";
+      add.innerHTML = '<span class="aa-plus">+</span><span>افزودن حساب</span>';
+      add.addEventListener("click", function () { closeSheet(); openLogin(false, true); });
+      body.appendChild(add);
+    } else {
+      body.appendChild(el("p", "login-hint",
+        "تا " + faNum(SogStore.MAX_ACCOUNTS) + " حساب هم‌زمان می‌توانید داشته باشید. برای افزودن حساب تازه، از یکی خارج شوید."));
+    }
+    openSheet(body);
+  }
+
   /* ورود (OTP نمونه) */
-  function openLogin(editing) {
+  function openLogin(editing, adding) {
     var body = document.getElementById("loginBody");
     var step = 1, phoneVal = "";
-    var u = SogStore.getUser() || {};
+    var u = (editing && SogStore.getUser()) || {};
+    if (adding) u = {};
     function paintPhone() {
       body.innerHTML = "";
-      body.appendChild(el("div", "login-title", editing ? "ویرایش پروفایل" : "ورود / ثبت‌نام"));
-      body.appendChild(el("p", "login-hint", editing ? "نام و شماره‌ی خود را ویرایش کنید." : "شماره موبایل خود را وارد کنید تا کد تأیید ارسال شود."));
-      var name = el("input", "login-input"); name.placeholder = "مثال: علی چرم‌حلی‌زاده"; name.value = u.name || ""; name.id = "lgName";
+      body.appendChild(el("div", "login-title", editing ? "ویرایش پروفایل" : (adding ? "افزودن حساب" : "ورود / ثبت‌نام")));
+      body.appendChild(el("p", "login-hint", editing ? "نام و شماره‌ی خود را ویرایش کنید."
+        : (adding ? "شماره‌ی موبایل حساب تازه را وارد کنید؛ باید با حساب‌های فعلی متفاوت باشد." : "شماره موبایل خود را وارد کنید تا کد تأیید ارسال شود.")));
+      var name = el("input", "login-input"); name.placeholder = "مثال: علی رضایی"; name.value = u.name || ""; name.id = "lgName";
       var phone = el("input", "login-input"); phone.placeholder = "۰۹…"; phone.type = "tel"; phone.value = u.phone || ""; phone.id = "lgPhone";
       var melli = el("input", "login-input"); melli.placeholder = "کد ملی ۱۰ رقمی (برای تأیید هویت)";
       melli.type = "tel"; melli.inputMode = "numeric"; melli.maxLength = 10; melli.value = u.melli || ""; melli.id = "lgMelli";
-      body.appendChild(el("label", "login-label", "نام و نام خانوادگی"));
+      body.appendChild(el("label", "login-label", 'نام و نام خانوادگی <span class="req">*</span>'));
       body.appendChild(name);
       body.appendChild(el("label", "login-label", "شماره موبایل"));
       body.appendChild(phone);
@@ -598,8 +873,13 @@
       body.appendChild(melli);
       var btn = el("button", "login-btn", editing ? "ذخیره" : "دریافت کد تأیید");
       btn.addEventListener("click", function () {
-        if (!name.value.trim()) { toast("نام و نام خانوادگی را وارد کنید."); return; }
-        phoneVal = phone.value; u.name = name.value.trim(); u.phone = phone.value;
+        var fullName = fullNameOf(name.value);
+        if (!fullName) { toast("نام و نام خانوادگی را کامل وارد کنید (مثلاً: علی رضایی)."); name.focus(); return; }
+        var pk = SogStore.phoneKey(phone.value);
+        if (!/^09\d{9}$/.test(pk)) { toast("شماره موبایل را درست وارد کنید (مثلاً ۰۹۱۲۱۲۳۴۵۶۷)."); phone.focus(); return; }
+        var dup = SogStore.findByPhone(pk);
+        if (dup && dup.id !== (u.id || SogStore.getActiveId())) { toast("این شماره قبلاً روی این دستگاه اضافه شده است."); phone.focus(); return; }
+        phoneVal = phone.value; u.name = fullName; u.phone = pk;
         var mv = SogUtil ? SogUtil.toEn(melli.value).replace(/[^0-9]/g, "") : melli.value;
         if (mv) {
           if (!validMelli(mv)) { toast("کد ملی معتبر نیست؛ لطفاً دوباره بررسی کنید."); return; }
@@ -618,7 +898,9 @@
       body.appendChild(code);
       var btn = el("button", "login-btn", "ورود");
       btn.addEventListener("click", function () {
-        SogStore.setUser({ name: u.name || "کاربر سوگ", phone: u.phone || phoneVal, melli: u.melli || "", verified: !!u.verified });
+        var saved = SogStore.setUser({ id: u.id, name: u.name, phone: u.phone || phoneVal,
+                                       melli: u.melli || "", verified: !!u.verified });
+        if (!saved) { toast("حداکثر " + faNum(SogStore.MAX_ACCOUNTS) + " حساب می‌توانید داشته باشید."); return; }
         closeSheet(); render(); toast("خوش آمدید 🌿");
       });
       body.appendChild(btn);

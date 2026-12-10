@@ -12,13 +12,13 @@
 
   /* مراسم‌های قابل انتخاب — هرکدام می‌تواند بیش از یک نوبت داشته باشد */
   var CEREMONIES = [
-    { key: "tashi", name: "تشییع / خاکسپاری", on: true },
+    { key: "tashi", name: "خاکسپاری", on: true },
     { key: "shame-ghariban", name: "شام غریبان" },
     { key: "sevom", name: "سوم" },
     { key: "haftom", name: "هفتم" },
-    { key: "sevom-haftom", name: "سوم/هفتم" },
+    { key: "sevom-haftom", name: "سوم / هفتم", note: "برگزاری در یک روز" },
     { key: "khatm", name: "ختم" },
-    { key: "sevom-haftom-khatm", name: "سوم/هفتم/ختم" },
+    { key: "sevom-haftom-khatm", name: "سوم / هفتم / ختم", note: "برگزاری در یک روز" },
     { key: "bozorgdasht", name: "بزرگداشت", on: true, multi: true },
     { key: "chehelom", name: "چهلم" },
     { key: "salgard", name: "سالگرد" },
@@ -32,6 +32,14 @@
     "از لطف و محبت شما بزرگواران که در این ایام سخت همراه ما بودید، صمیمانه سپاسگزاریم. اجرکم عندالله."
   ];
 
+  /* متن‌های آماده‌ی سوگ سریع: وقتی هنوز زمان مراسم مشخص نیست */
+  var READY_QUICK = [
+    "با نهایت تأسف و تأثر، درگذشت این عزیز را اطلاع می‌دهیم. زمان و مکان مراسم خاکسپاری و بزرگداشت متعاقباً اعلام می‌گردد.",
+    "انا لله و انا الیه راجعون. خبر درگذشت ایشان را به اطلاع آشنایان می‌رسانیم؛ جزئیات مراسم پس از هماهنگی اعلام خواهد شد.",
+    "با قلبی آکنده از اندوه، درگذشت عزیزمان را اعلام می‌داریم. اطلاعات تکمیلی مراسم به‌زودی در همین صفحه منتشر می‌شود.",
+    "درگذشت این عزیز را به اطلاع می‌رسانیم. زمان خاکسپاری متعاقباً از همین صفحه اعلام می‌گردد."
+  ];
+
   /* داده‌ی فرم */
   var data = {
     photos: [null, null, null],      /* اولی تصویر اصلی */
@@ -42,17 +50,39 @@
     picked: {},                      /* key → تعداد نوبت */
     events: {},                      /* key#i → {date,time,address,lat,lng,map_link,desc,notes[],photos[]} */
     bio: "", bio_photos: [], bio_layout: "one", bio_instagram: "", music: null,
-    phone: "", melli: "", messengers: [], messenger_links: {}, relation: "", thanks: ""
+    phone: "", melli: "", messengers: [], messenger_links: {}, relation: "", thanks: "", thanks_delay: 1,
+    mode: "", quick_note: "",       /* mode: "" تا وقتی نوع ثبت انتخاب نشده */
+    martyr: ""                       /* «شهید» | «شهیده» | "" */
   };
   CEREMONIES.forEach(function (c) { if (c.on) data.picked[c.key] = 1; });
 
+  var MELLI_DONE = false;
+  /* نام و موبایل ثبت‌کننده از حساب کاربری پر می‌شود (قابل ویرایش) */
+  (function () {
+    var u = {};
+    try { u = (window.SogStore && SogStore.getUser && SogStore.getUser()) || {}; } catch (e) {}
+    data.applicant_name = String(u.name || "").trim();
+    if (u.phone) data.phone = String(u.phone);
+    /* کاربرِ احراز هویت‌شده دوباره کد ملی نمی‌دهد؛ همان کد ملی حسابش استفاده می‌شود */
+    if (u.verified && u.melli && validMelli(u.melli)) { data.melli = String(u.melli); MELLI_DONE = true; }
+  })();
+
   /* ویرایشگر برش: جابه‌جایی با کشیدن، بزرگ‌نمایی با اسلایدر، نسبت ۴:۵ */
-  function openCropper(file, onDone) {
-    openCropperSrc(URL.createObjectURL(file), onDone, true);
+  function openCropper(file, onDone, onClose) {
+    openCropperSrc(URL.createObjectURL(file), onDone, true, onClose);
+  }
+
+  /* چند فایل را یکی‌یکی به ویرایشگر برش می‌فرستد؛ canAdd اجازه‌ی افزودن بعدی را می‌دهد */
+  function cropQueue(files, onEach, canAdd) {
+    var list = Array.prototype.slice.call(files || []);
+    (function next() {
+      if (!list.length || (canAdd && !canAdd())) return;
+      openCropper(list.shift(), onEach, next);
+    })();
   }
 
   /* برش تصویر از روی آدرس (برای ویرایش دوباره‌ی تصویرِ ثبت‌شده) */
-  function openCropperSrc(url, onDone, revoke) {
+  function openCropperSrc(url, onDone, revoke, onClose) {
     var img = new Image();
     img.onload = function () {
       var back = el("div", "crop-backdrop");
@@ -131,6 +161,7 @@
         modal.remove(); back.remove();
         document.body.style.overflow = "";
         if (revoke) URL.revokeObjectURL(url);
+        if (onClose) onClose();
       }
       cancel.addEventListener("click", close);
       back.addEventListener("click", close);
@@ -147,7 +178,7 @@
         close();
       });
     };
-    img.onerror = function () { if (revoke) URL.revokeObjectURL(url); };
+    img.onerror = function () { if (revoke) URL.revokeObjectURL(url); if (onClose) onClose(); };
     img.src = url;
   }
 
@@ -194,6 +225,83 @@
     return f;
   }
 
+  /* ---------- انتخاب موزیک از قطعه‌های آماده (data/music.json) با پیش‌شنود ---------- */
+  var MUSIC = null, preview = null, previewBtn = null;
+  function stopPreview() {
+    if (preview) { preview.pause(); preview = null; }
+    if (previewBtn) { previewBtn.classList.remove("is-playing"); previewBtn.innerHTML = SogIcon("play", 18); previewBtn = null; }
+  }
+  function musicPicker() {
+    var box = el("div", "music-list");
+    var paint = function () {
+      box.innerHTML = "";
+      var tracks = MUSIC || [];
+      /* داده‌ی قدیمی (نام فایل بارگذاری‌شده) معتبر نیست؛ پیش‌فرض قطعه‌ی اول */
+      var known = tracks.some(function (t) { return t.src === data.music; }) || data.music === "none";
+      if (!known) data.music = tracks.length ? tracks[0].src : null;
+      tracks.concat([{ id: "none", name: "بدون موزیک", mood: "صفحه‌ی آگهی بی‌صدا باز می‌شود", src: "none" }]).forEach(function (t) {
+        var row = el("div", "music-row" + (data.music === t.src ? " is-on" : ""));
+        var play = el("button", "music-play", t.src === "none" ? SogIcon("soundOff", 18) : SogIcon("play", 18));
+        play.type = "button";
+        if (t.src === "none") play.disabled = true;
+        play.setAttribute("aria-label", "پخش " + t.name);
+        play.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var same = previewBtn === play;
+          stopPreview();
+          if (same) return;
+          preview = new Audio(t.src); preview.volume = 0.8;
+          preview.play().catch(function () {});
+          preview.addEventListener("ended", stopPreview);
+          previewBtn = play; play.classList.add("is-playing"); play.innerHTML = '<span class="sog-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+          play.setAttribute("aria-label", "توقف " + t.name);
+        });
+        var info = el("div", "music-info", "<b>" + esc(t.name) + "</b><small>" + esc(t.mood) + "</small>");
+        var pick = el("span", "music-radio");
+        row.appendChild(play); row.appendChild(info); row.appendChild(pick);
+        row.addEventListener("click", function () {
+          data.music = t.src;
+          Array.prototype.forEach.call(box.children, function (n) { n.classList.toggle("is-on", n === row); });
+        });
+        box.appendChild(row);
+      });
+    };
+    if (MUSIC) paint();
+    else {
+      box.appendChild(el("p", "field-hint", "در حال بارگذاری…"));
+      fetch("data/music.json").then(function (r) { return r.json(); }).then(function (j) { MUSIC = j.tracks || []; paint(); })
+        .catch(function () { box.innerHTML = '<p class="field-hint">فهرست موزیک بارگذاری نشد.</p>'; });
+    }
+    return box;
+  }
+
+  /* شهر یا روستا: انتخاب از تقسیمات کشوری (place-picker.js).
+     data.city همیشه نام شهر (یا شهرستانِ روستا) است تا فیلتر شهرها در صفحه‌ی اصلی کار کند. */
+  /* opts.get/opts.set: برای فیلدهای دیگر مثل زادگاه؛ بدون آن، شهر محل سکونت */
+  function placeInput(opts) {
+    opts = opts || {};
+    var b = el("button", "place-btn"); b.type = "button";
+    function paint() {
+      var lbl = opts.get ? opts.get()
+        : (data.place && window.SogPlacePicker ? SogPlacePicker.label(data.place) : (data.city || ""));
+      b.innerHTML = '<span class="pb-ico">' + SogIcon("pin", 18) + "</span>" +
+        '<span class="pb-text' + (lbl ? "" : " is-empty") + '">' + esc(lbl || "انتخاب شهر یا روستا") + "</span>" +
+        '<span class="pb-chev">' + SogIcon("chevron", 18) + "</span>";
+    }
+    b.addEventListener("click", function () {
+      if (!window.SogPlacePicker) return;
+      SogPlacePicker.open({ onPick: function (pl) {
+        if (opts.set) { opts.set(pl); paint(); return; }
+        data.place = pl;
+        data.city = pl.type === "city" ? pl.name : pl.county;
+        data.province = pl.province;
+        paint();
+      } });
+    });
+    paint();
+    return b;
+  }
+
   /* دو فیلد کنار هم در یک ردیف */
   function fieldRow(a, b) {
     var row = el("div", "field-row");
@@ -223,6 +331,22 @@
     wrap.appendChild(i);
     wrap.appendChild(el("span", "char-count", faNum(opts.max - (i.value.length || 0))));
     return wrap;
+  }
+
+  /* سن کامل بین دو تاریخ شمسی: «۸۵ سال»، برای کمتر از یک سال «۷ ماه» یا «۱۲ روز».
+     null = هنوز قابل محاسبه نیست (تولد همان روز درگذشت/پیش‌فرض)، false = تولد بعد از درگذشت */
+  function calcAge(b, d) {
+    if (!b || !d || !b.y || !d.y) return null;
+    var bn = b.y * 10000 + b.m * 100 + b.d, dn = d.y * 10000 + d.m * 100 + d.d;
+    if (bn > dn) return false;
+    if (bn === dn) return null;
+    var years = d.y - b.y - ((d.m * 100 + d.d) < (b.m * 100 + b.d) ? 1 : 0);
+    if (years >= 1) return faNum(years) + " سال";
+    var months = (d.y - b.y) * 12 + (d.m - b.m) - (d.d < b.d ? 1 : 0);
+    if (months >= 1) return faNum(months) + " ماه";
+    var g1 = SogUtil.jalaliToGregorian(b.y, b.m, b.d), g2 = SogUtil.jalaliToGregorian(d.y, d.m, d.d);
+    var days = Math.round((Date.UTC(g2.y, g2.m - 1, g2.d) - Date.UTC(g1.y, g1.m - 1, g1.d)) / 86400000);
+    return faNum(days) + " روز";
   }
 
   /* کادر تاریخ شمسی (و در صورت نیاز ساعت) */
@@ -297,7 +421,7 @@
         box.appendChild(rm);
       } else {
         box.appendChild(el("span", "slot-txt",
-          '<svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="7" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13.5" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 7l1.3-2.2h3.4L15 7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg> ' + esc(label)));
+          '' + SogIcon("camera", 18) + ' ' + esc(label)));
       }
       var inp = document.createElement("input");
       inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
@@ -324,7 +448,7 @@
         var x = el("button", "bio-thumb-x", "×"); x.type = "button";
         x.setAttribute("aria-label", "حذف تصویر");
         x.addEventListener("click", function () { ev.photos.splice(i, 1); paint(); });
-        var ed = el("button", "bio-thumb-edit", '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>');
+        var ed = el("button", "bio-thumb-edit", SogIcon("pencil", 14));
         ed.type = "button";
         ed.setAttribute("aria-label", "ویرایش تصویر");
         ed.addEventListener("click", function () {
@@ -338,12 +462,9 @@
     var inp = document.createElement("input");
     inp.type = "file"; inp.accept = "image/png,image/jpeg"; inp.multiple = true; inp.hidden = true;
     inp.addEventListener("change", function () {
-      Array.prototype.slice.call(inp.files || []).forEach(function (f) {
-        if ((ev.photos || []).length >= max) return;
-        var rd = new FileReader();
-        rd.onload = function () { ev.photos = ev.photos || []; ev.photos.push(rd.result); paint(); };
-        rd.readAsDataURL(f);
-      });
+      cropQueue(inp.files, function (out) {
+        ev.photos = ev.photos || []; ev.photos.push(out); paint();
+      }, function () { return (ev.photos || []).length < max; });
       inp.value = "";
     });
     btn.appendChild(inp);
@@ -352,41 +473,15 @@
     return wrap;
   }
 
-  /* تصاویر زندگی‌نامه + انتخاب چیدمان نمایش */
-  var BIO_LAYOUTS = [
-    { key: "one",  name: "یک ستونه",
-      ico: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/>' },
-    { key: "two",  name: "دو ستونه",
-      ico: '<rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/>' },
-    { key: "two-one", name: "دو ستونه بالا، یک ستونه پایین",
-      ico: '<rect x="3" y="4" width="8" height="8" rx="2"/><rect x="13" y="4" width="8" height="8" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/>' },
-    { key: "grid", name: "شبکه‌ی دو در دو",
-      ico: '<rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/>' }
-  ];
-
+  /* تصاویر زندگی‌نامه — چیدمان ثابت و یکسان برای همه (یک ستونه) */
   function bioPhotosField() {
     var box = el("div", "bio-field");
 
-    /* انتخاب چیدمان */
-    var lay = el("div", "layout-picker");
-    BIO_LAYOUTS.forEach(function (L) {
-      var b = el("button", "layout-opt" + (data.bio_layout === L.key ? " is-active" : ""));
-      b.type = "button";
-      b.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6">' + L.ico + '</svg>' +
-                    '<span>' + esc(L.name) + '</span>';
-      b.addEventListener("click", function () {
-        data.bio_layout = L.key;
-        Array.prototype.forEach.call(lay.children, function (n) { n.classList.remove("is-active"); });
-        b.classList.add("is-active");
-        paint();
-      });
-      lay.appendChild(b);
-    });
-
-    /* پیش‌نمایش تصاویر با همان چیدمان */
+    /* پیش‌نمایش تصاویر */
     var preview = el("div", "bio-preview");
     function paint() {
-      preview.className = "bio-preview lay-" + data.bio_layout;
+      data.bio_layout = "one";
+      preview.className = "bio-preview lay-one";
       preview.innerHTML = "";
       data.bio_photos.forEach(function (src, i) {
         var cell = el("div", "bp-cell");
@@ -394,7 +489,7 @@
         var x = el("button", "bio-thumb-x", "×"); x.type = "button";
         x.setAttribute("aria-label", "حذف تصویر");
         x.addEventListener("click", function () { data.bio_photos.splice(i, 1); paint(); });
-        var ed = el("button", "bio-thumb-edit", '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>');
+        var ed = el("button", "bio-thumb-edit", SogIcon("pencil", 14));
         ed.type = "button";
         ed.setAttribute("aria-label", "ویرایش تصویر");
         ed.addEventListener("click", function () {
@@ -410,17 +505,11 @@
     var inp = document.createElement("input");
     inp.type = "file"; inp.accept = "image/png,image/jpeg"; inp.multiple = true; inp.hidden = true;
     inp.addEventListener("change", function () {
-      Array.prototype.slice.call(inp.files || []).forEach(function (f) {
-        var rd = new FileReader();
-        rd.onload = function () { data.bio_photos.push(rd.result); paint(); };
-        rd.readAsDataURL(f);
-      });
+      cropQueue(inp.files, function (out) { data.bio_photos.push(out); paint(); });
       inp.value = "";
     });
     add.appendChild(inp);
 
-    box.appendChild(el("p", "field-hint", "چیدمان نمایش تصاویر را انتخاب کنید:"));
-    box.appendChild(lay);
     box.appendChild(preview);
     box.appendChild(add);
     paint();
@@ -469,6 +558,18 @@
   function buildSteps() {
     var steps = [];
 
+    /* ۰) انتخاب نوع ثبت */
+    if (!data.mode) {
+      steps.push({ title: "نوع ثبت", build: buildModePicker });
+      return steps;
+    }
+
+    /* مسیر سریع: همه‌چیز در یک مرحله */
+    if (data.mode === "quick") {
+      steps.push({ title: "ثبت سریع اطلاعیه سوگ", build: buildQuickPanel });
+      return steps;
+    }
+
     /* ۱) تصویر و نام */
     steps.push({ title: "مشخصات درگذشته", build: function () {
       var p = el("section", "reg-panel");
@@ -478,6 +579,7 @@
       slots.appendChild(photoSlot(2, "انتخاب تصویر"));
       p.appendChild(field("تصویر درگذشته", true, slots));
       p.appendChild(field("نام و نام خانوادگی درگذشته", true, textInput("name", "نام و نام خانوادگی درگذشته را وارد کنید")));
+      p.appendChild(martyrField());
       p.appendChild(field("شرح کوتاه از درگذشته", false, textInput("brief", "مثال : پدری دلسوز / مادری مهربان / …")));
       return p;
     }});
@@ -485,11 +587,35 @@
     /* ۲) تاریخ‌ها و مکان */
     steps.push({ title: "تاریخ‌ها و زادگاه", build: function () {
       var p = el("section", "reg-panel");
-      p.appendChild(field("تاریخ تولد", true, dateBox(function () { return data.birth; }, function (v) { data.birth = v; })));
-      p.appendChild(field("تاریخ درگذشت", true, dateBox(function () { return data.death; }, function (v) { data.death = v; })));
-      p.appendChild(field("سن درگذشته", true, textInput("age", "مثال : ۸۵ سال")));
-      p.appendChild(field("زادگاه", false, textInput("birthplace", "نام شهر محل تولد را وارد کنید")));
-      p.appendChild(field("شهر", false, textInput("city", "نام شهر محل زندگی را وارد کنید")));
+      /* سن از روی تاریخ تولد و درگذشت خودکار پر می‌شود (قابل ویرایش دستی) */
+      var ageInp = textInput("age", "مثال : ۸۵ سال");
+      var ageHint = el("p", "age-hint");
+      function autoAge() {
+        var r = calcAge(data.birth, data.death);
+        ageInp.classList.toggle("is-invalid", r === false);
+        if (r === false) { ageHint.textContent = "تاریخ تولد نمی‌تواند بعد از تاریخ درگذشت باشد."; ageHint.className = "age-hint is-err"; return; }
+        if (r == null) { ageHint.textContent = ""; return; }
+        data.age = r; ageInp.value = r;
+        ageHint.textContent = "به‌صورت خودکار از تاریخ تولد و درگذشت محاسبه شد.";
+        ageHint.className = "age-hint";
+      }
+      p.appendChild(field("تاریخ تولد", true, dateBox(function () { return data.birth; }, function (v) { data.birth = v; autoAge(); })));
+      p.appendChild(field("تاریخ درگذشت", true, dateBox(function () { return data.death; }, function (v) { data.death = v; autoAge(); })));
+      var ageWrap = el("div", "age-wrap");
+      ageWrap.appendChild(ageInp); ageWrap.appendChild(ageHint);
+      p.appendChild(field("سن درگذشته", true, ageWrap));
+      autoAge();
+      /* زادگاه هم مثل شهر محل سکونت از فهرست شهر و روستا انتخاب می‌شود */
+      p.appendChild(field("زادگاه", false, placeInput({
+        get: function () {
+          return data.birth_place && window.SogPlacePicker ? SogPlacePicker.label(data.birth_place) : (data.birthplace || "");
+        },
+        set: function (pl) {
+          data.birth_place = pl;
+          data.birthplace = window.SogPlacePicker ? SogPlacePicker.label(pl) : pl.name;
+        }
+      })));
+      p.appendChild(field("شهر محل سکونت", false, placeInput()));
       return p;
     }});
 
@@ -520,7 +646,8 @@
         var row = el("div", "cer-row" + (data.picked[c.key] ? " is-on" : ""));
         var chk = el("button", "cer-check"); chk.type = "button";
         chk.setAttribute("aria-pressed", data.picked[c.key] ? "true" : "false");
-        chk.innerHTML = '<span class="box">✓</span><span class="lbl">' + esc(c.name) + "</span>";
+        chk.innerHTML = '<span class="box">✓</span><span class="lbl">' + esc(c.name) +
+          (c.note ? ' <span class="lbl-note">(' + esc(c.note) + ")</span>" : "") + "</span>";
         var count = null, num = null;
         if (c.multi) {
           /* فقط بزرگداشت می‌تواند چند نوبت داشته باشد */
@@ -614,20 +741,8 @@
       p.appendChild(field("اینستاگرام درگذشته", false,
         textInput("bio_instagram", "نشانی یا شناسه‌ی اینستاگرام (اختیاری)"),
         "اگر صفحه‌ی اینستاگرام داشتند، اینجا بنویسید تا در زندگی‌نامه نمایش داده شود."));
-      var music = el("div");
-      music.appendChild(el("p", "field-hint", "فایل موزیک مورد نظر خود را وارد کنید"));
-      var mbtn = el("label", "pick-btn", "انتخاب فایل موزیک");
-      var minp = document.createElement("input");
-      minp.type = "file"; minp.accept = "audio/*"; minp.hidden = true;
-      var mname = el("p", "music-name", data.music ? esc(data.music) : "");
-      minp.addEventListener("change", function () {
-        var f = minp.files && minp.files[0];
-        data.music = f ? f.name : null;
-        mname.textContent = f ? f.name : "";
-      });
-      mbtn.appendChild(minp);
-      music.appendChild(mbtn); music.appendChild(mname);
-      p.appendChild(field("موزیک", false, music));
+      p.appendChild(field("موزیک صفحه‌ی آگهی", false, musicPicker(),
+        "قطعه‌ها را گوش دهید و یکی را انتخاب کنید؛ با باز شدن صفحه‌ی آگهی آرام پخش می‌شود."));
       return p;
     }});
 
@@ -635,8 +750,9 @@
     steps.push({ title: "ارتباط با شما", build: function () {
       var p = el("section", "reg-panel");
       p.appendChild(el("p", "panel-sub", "برای ارتباط با شما شماره تلفن و کانال‌های ارتباطی مجازی خود را وارد کنید …"));
+      p.appendChild(field("نام ثبت‌کننده", false, textInput("applicant_name", "نام و نام خانوادگی شما")));
       p.appendChild(field("موبایل", true, textInput("phone", "۰۹۱۲۳۴۵۶۷۸۹", { type: "tel", inputmode: "tel" })));
-      p.appendChild(field("کد ملی ثبت‌کننده", true,
+      if (!MELLI_DONE) p.appendChild(field("کد ملی ثبت‌کننده", true,
         textInput("melli", "کد ملی ۱۰ رقمی ثبت‌کننده‌ی آگهی", { type: "tel", inputmode: "numeric", max: 10 }),
         "برای جلوگیری از ثبت آگهی جعلی، کد ملی ثبت‌کننده لازم است و در آگهی نمایش داده نمی‌شود."));
       /* برای هر پیام‌رسان انتخاب‌شده، کاربر می‌تواند لینک/شناسه بدهد؛
@@ -677,21 +793,15 @@
       paintLinks();
       wrap.appendChild(grid); wrap.appendChild(links);
       p.appendChild(field("پیام‌رسان‌ها", false, wrap));
-      p.appendChild(field("ارتباط خویشاوندی با درگذشته", false, textInput("relation", "مثال : فرزند")));
 
-      /* آیکون جفت: ثبت همدردی و سپاسگزاری در پایان ثبت آگهی */
+      /* سپاسگزاری: متن انتخاب می‌شود و خودکار چند ساعت پس از مراسم ختم منتشر می‌شود */
       var pair = el("div", "final-pair");
       var thanksBtn = el("button", "pair-btn" + (data.thanks ? " is-on" : ""));
       thanksBtn.type = "button";
-      thanksBtn.innerHTML = '<span class="pair-ico"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span><span>متن سپاسگزاری</span>';
-      var condBtn = el("button", "pair-btn is-off");
-      condBtn.type = "button";
-      condBtn.innerHTML = '<span class="pair-ico"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3c1.6 2 1.4 3.4 0 4.4C10.6 6.4 10.4 5 12 3z" fill="currentColor"/><rect x="9.5" y="8.5" width="5" height="11" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><span>ثبت همدردی</span>';
-      condBtn.disabled = true;
-      condBtn.title = "پس از انتشار آگهی، بازدیدکنندگان می‌توانند همدردی ثبت کنند";
-      pair.appendChild(thanksBtn); pair.appendChild(condBtn);
+      thanksBtn.innerHTML = '<span class="pair-ico">' + SogIcon("thanks", 24) + '</span><span>متن سپاسگزاری</span>';
+      pair.appendChild(thanksBtn);
 
-      var thanksBox = el("div", "thanks-box");
+      var thanksBox = el("div", "field thanks-box");   /* همان ظاهر فیلدهای دیگر */
       thanksBox.hidden = !data.thanks;
       var ta = textInput("thanks", "متن سپاسگزاری خود را بنویسید…", { tag: "textarea", rows: 4, max: 600 });
       thanksBox.appendChild(ta);
@@ -715,9 +825,35 @@
       });
       thanksBox.appendChild(track);
 
+      /* زمان انتشار خودکار متن سپاسگزاری */
+      var hasKhatm = !!khatmEvent();
+      var when = el("div", "thanks-when");
+      when.appendChild(el("p", "field-hint", hasKhatm
+        ? "متن سپاسگزاری چند ساعت پس از پایان مراسم ختم، خودکار در آگهی نمایش داده شود؟"
+        : "مراسم ختم انتخاب نشده است؛ متن سپاسگزاری همراه آگهی نمایش داده می‌شود."));
+      if (hasKhatm) {
+        var dl = el("div", "check-grid");
+        [1, 2, 3, 6, 12, 24].forEach(function (h) {
+          var b = el("button", "check-chip" + (+data.thanks_delay === h ? " is-checked" : ""), faNum(h) + " ساعت بعد");
+          b.type = "button";
+          b.addEventListener("click", function () {
+            data.thanks_delay = h;
+            Array.prototype.forEach.call(dl.children, function (n) { n.classList.toggle("is-checked", n === b); });
+          });
+          dl.appendChild(b);
+        });
+        when.appendChild(dl);
+        when.appendChild(el("p", "field-hint", "پایان مراسم، دو ساعت پس از ساعت شروعِ ختم در نظر گرفته می‌شود."));
+      }
+      thanksBox.appendChild(when);
+
       thanksBtn.addEventListener("click", function () {
         thanksBox.hidden = !thanksBox.hidden;
         thanksBtn.classList.toggle("is-on", !thanksBox.hidden);
+        /* با باز شدن، صفحه تا متن‌های آماده پایین می‌رود */
+        if (!thanksBox.hidden) setTimeout(function () {
+          track.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 60);
       });
 
       p.appendChild(field("همدردی و سپاسگزاری", false, pair));
@@ -728,8 +864,114 @@
     return steps;
   }
 
+  /* ---------- انتخاب نوع ثبت ---------- */
+  function buildModePicker() {
+    var p = el("section", "reg-panel");
+
+    function card(mode, title, time, desc, icon) {
+      var b = el("button", "mode-card"); b.type = "button";
+      b.innerHTML =
+        '<span class="mc-top">' +
+          '<span class="mc-head">' +
+            '<span class="mc-title">' + esc(title) + "</span>" +
+            '<span class="mc-time">' + esc(time) + "</span>" +
+          "</span>" +
+          '<span class="mc-ico">' + icon + "</span>" +
+        "</span>" +
+        '<span class="mc-desc">' + esc(desc) + "</span>";
+      b.addEventListener("click", function () {
+        data.mode = mode;
+        steps = buildSteps();
+        show(0);
+      });
+      return b;
+    }
+
+    p.appendChild(card("quick", "ثبت سریع اطلاعیه سوگ", "زمان ثبت ۳۰ ثانیه",
+      "اگر هنوز زمان و مکان و جزییات مراسم مشخص نشده، همین حالا خبر فوت را ثبت و استوری کنید.",
+      SogIcon("zap", 26)));
+
+    p.appendChild(card("full", "ثبت کامل سوگ", "زمان ثبت ۶ دقیقه",
+      "ثبت کامل اعم از زمان، مکان، نشانی و مراسم‌ها (خاکسپاری، ختم، چهلم، سالگرد و…).",
+      SogIcon("bookmark", 26)));
+
+    return p;
+  }
+
+  /* ---------- سوگ سریع: یک مرحله ---------- */
+  /* عنوان «شهید / شهیده» (اختیاری)؛ در آگهی با رنگ قرمز پیش از نام می‌آید */
+  function martyrField() {
+    var grid = el("div", "check-grid martyr-grid");
+    ["شهید", "شهیده"].forEach(function (t) {
+      var b = el("button", "check-chip martyr-chip" + (data.martyr === t ? " is-checked" : ""));
+      b.type = "button";
+      b.innerHTML = '<span class="lbl">' + t + '</span><span class="box">✓</span>';
+      b.addEventListener("click", function () {
+        data.martyr = data.martyr === t ? "" : t;
+        Array.prototype.forEach.call(grid.children, function (n) {
+          n.classList.toggle("is-checked", n.querySelector(".lbl").textContent === data.martyr);
+        });
+      });
+      grid.appendChild(b);
+    });
+    return field("شهید / شهیده", false, grid, "اگر درگذشته شهید است، یکی را انتخاب کنید.");
+  }
+
+  function buildQuickPanel() {
+    var p = el("section", "reg-panel");
+
+    var slots = el("div", "photo-slots is-lead");
+    slots.appendChild(photoSlot(0, "انتخاب تصویر درگذشته"));
+    p.appendChild(field("تصویر درگذشته", true, slots));
+
+    p.appendChild(field("نام و نام خانوادگی درگذشته", true,
+      textInput("name", "نام و نام خانوادگی درگذشته را وارد کنید")));
+    p.appendChild(martyrField());
+    p.appendChild(fieldRow(
+      field("نام پدر", false, textInput("father", "نام پدر")),
+      field("طایفه", false, textInput("father_tayefe", "نام طایفه"))
+    ));
+    p.appendChild(field("شهر یا روستا", true, placeInput()));
+
+    /* متن اطلاعیه با متن‌های آماده.
+       textInput برای textareaِ دارای شمارنده، یک پوشش برمی‌گرداند نه خود فیلد. */
+    var noteBox = textInput("quick_note",
+      "متن اطلاعیه سوگ را وارد کنید یا از متن‌های آماده استفاده کنید",
+      { tag: "textarea", rows: 4, max: 400 });
+    var ta = noteBox.querySelector ? (noteBox.querySelector("textarea") || noteBox) : noteBox;
+    p.appendChild(field("متن اطلاعیه", true, noteBox,
+      "اگر زمان مراسم هنوز معلوم نیست، یکی از متن‌های آماده‌ی زیر را بزنید."));
+
+    var picker = el("div", "ready-picker");
+    picker.appendChild(el("p", "ready-title", "متن‌های آماده:"));
+    var track = el("div", "ready-track");
+    READY_QUICK.forEach(function (t) {
+      var card = el("button", "ready-card", esc(t)); card.type = "button";
+      if (data.quick_note === t) card.classList.add("is-picked");
+      card.addEventListener("click", function () {
+        Array.prototype.forEach.call(track.children, function (n) { n.classList.remove("is-picked"); });
+        card.classList.add("is-picked");
+        data.quick_note = t;
+        ta.value = t;
+        var c = noteBox.querySelector && noteBox.querySelector(".char-count");
+        if (c) c.textContent = faNum(400 - t.length);
+      });
+      track.appendChild(card);
+    });
+    picker.appendChild(track);
+    p.appendChild(picker);
+
+    p.appendChild(field("نام ثبت‌کننده", false, textInput("applicant_name", "نام و نام خانوادگی شما")));
+    if (!MELLI_DONE) p.appendChild(field("کد ملی ثبت‌کننده", true,
+      textInput("melli", "کد ملی ۱۰ رقمی ثبت‌کننده", { type: "tel", inputmode: "numeric", max: 10 }),
+      "برای جلوگیری از ثبت آگهی جعلی لازم است و در آگهی نمایش داده نمی‌شود."));
+
+    return p;
+  }
+
   /* ---------- ناوبری ---------- */
   var steps = buildSteps();
+
   var current = 0;
   var panels = document.getElementById("panels");
 
@@ -743,13 +985,32 @@
     paintProgress();
   }
 
+  var MODE_TITLE = { quick: "ثبت سریع اطلاعیه سوگ", full: "ثبت کامل سوگ" };
+
   function paintProgress() {
+    var bar = document.querySelector(".reg-progress");
+    var h1 = document.querySelector(".reg-title h1");
+    if (h1) h1.textContent = MODE_TITLE[data.mode] || "ثبت آگهی سوگ";
+
+    /* روی صفحه‌ی انتخاب نوع ثبت، شمارنده‌ی مرحله معنی ندارد */
+    if (!data.mode) {
+      if (bar) { bar.hidden = false; bar.classList.add("is-plain"); }
+      document.getElementById("stepTitle").textContent = "نوع ثبت را انتخاب کنید";
+      document.getElementById("stepCount").textContent = "";
+      document.getElementById("stepBar").style.width = "0%";
+      return;
+    }
+    /* ثبت سریع تک‌مرحله‌ای است و عنوانش در هدر آمده؛ نوار مرحله لازم نیست */
+    if (bar) bar.hidden = steps.length < 2;
+    if (bar) bar.classList.remove("is-plain");
     document.getElementById("stepTitle").textContent = steps[current].title;
-    document.getElementById("stepCount").textContent = "مرحله " + faNum(current + 1) + " از " + faNum(steps.length);
+    document.getElementById("stepCount").textContent = steps.length > 1
+      ? "مرحله " + faNum(current + 1) + " از " + faNum(steps.length) : "";
     document.getElementById("stepBar").style.width = ((current + 1) / steps.length * 100) + "%";
   }
 
   function show(i) {
+    stopPreview();
     current = Math.max(0, Math.min(steps.length - 1, i));
     panels.innerHTML = "";
     var node = steps[current].build();
@@ -763,9 +1024,18 @@
   function renderActions() {
     var bar = document.getElementById("regActions");
     bar.innerHTML = "";
-    var prev = el("button", "btn-prev", "قبلی"); prev.type = "button";
-    prev.disabled = current === 0;
-    prev.addEventListener("click", function () { show(current - 1); });
+    /* روی صفحه‌ی انتخاب نوع ثبت، دکمه‌ای لازم نیست */
+    if (!data.mode) { bar.hidden = true; return; }
+    bar.hidden = false;
+
+    var prev = el("button", "btn-prev", current === 0 ? "تغییر نوع ثبت" : "قبلی");
+    prev.type = "button";
+    prev.addEventListener("click", function () {
+      if (current > 0) { show(current - 1); return; }
+      data.mode = "";
+      steps = buildSteps();
+      show(0);
+    });
     var isLast = current === steps.length - 1;
     var next = el("button", "btn-next", isLast ? "ثبت آگهی" : "بعدی"); next.type = "button";
     next.addEventListener("click", function () {
@@ -796,29 +1066,246 @@
     }, 2600);
   }
 
+  /* اطلاعیه‌ی هم‌نامِ منتظر را تکمیل‌شده اعلام می‌کند.
+     ارسال واقعی پیامک کار سرور است؛ اینجا در صف خروجی گذاشته می‌شود. */
+  function notifyCompleted(name) {
+    var store = window.SogStore;
+    if (!store || !store.completeNotice) return 0;
+    var pend = [];
+    try { pend = JSON.parse(localStorage.getItem("sog:pendingNotices")) || []; } catch (e) {}
+    var key = String(name || "").replace(/\s+/g, " ").trim();
+    var rest = [], sent = 0;
+    pend.forEach(function (n) {
+      var same = String(n.name || "").replace(/\s+/g, " ").trim() === key;
+      if (same && key) sent += store.completeNotice(n.id, n.name) || 0;
+      else rest.push(n);
+    });
+    try { localStorage.setItem("sog:pendingNotices", JSON.stringify(rest)); } catch (e) {}
+    return sent;
+  }
+
+  /* داده‌ی فرم را به قالب یک آگهی تبدیل می‌کند تا مثل بقیه‌ی آگهی‌ها
+     در فهرست‌ها و صفحه‌ی تکی قابل نمایش باشد. */
+  /* مراسم ختم (یا سوم/هفتم/ختم) برای زمان‌بندی متن سپاسگزاری */
+  var CEREMONY_HOURS = 2;
+  function khatmEvent() {
+    var keys = ["khatm", "sevom-haftom-khatm"], best = null;
+    keys.forEach(function (k) {
+      if (!data.picked[k]) return;
+      var e = data.events[k];
+      if (e && e.when && e.when.y) {
+        var g = SogUtil.jalaliToGregorian(e.when.y, e.when.m, e.when.d);
+        var t = new Date(g.y, g.m - 1, g.d, e.when.h || 0, e.when.i || 0).getTime();
+        if (!best || t > best) best = t;
+      } else if (!best) best = -1;    /* انتخاب شده ولی هنوز تاریخ ندارد */
+    });
+    return best;
+  }
+  function thanksAt() {
+    var t = khatmEvent();
+    if (!t || t < 0) return "";
+    return new Date(t + (CEREMONY_HOURS + (+data.thanks_delay || 1)) * 3600000).toISOString();
+  }
+
+  function buildAd(id) {
+    var labels = [], firstKey = "";
+    CEREMONIES.forEach(function (c) {
+      if (!data.picked[c.key]) return;
+      if (!firstKey) firstKey = c.key;
+      labels.push(c.name);
+    });
+    if (data.mode === "quick") { labels = []; firstKey = ""; }
+
+    var ev = firstEventDate() || jToday();
+    return {
+      id: id,
+      deceased_name: data.name || "",
+      martyr: data.martyr === "شهید" || data.martyr === "شهیده" ? data.martyr : "",
+      photo: data.photos[0] || "",
+      photos: data.photos.filter(Boolean),
+      subtitle: data.brief || "",
+      ceremony_type: firstKey || "",
+      ceremony_labels: labels,
+      is_notice: data.mode === "quick",
+      notice_text: data.quick_note || "",
+      death_year: parseInt(toEnNum(ev).split("/")[0], 10) || null,
+      /* تاریخ کامل درگذشت: مبنای دوره‌های همدردی (ختم، چهلم، سالگرد) */
+      death_date: data.death && data.death.y && data.death.m && data.death.d
+        ? faNum(+toEnNum(data.death.y)) + "/" + pad2(+toEnNum(data.death.m)) + "/" + pad2(+toEnNum(data.death.d)) : "",
+      event_date_jalali: ev,
+      event_weekday: (function () { var q = toEnNum(ev).split("/"); return q.length === 3 ? SogUtil.jalaliWeekday(+q[0], +q[1], +q[2]) : ""; })(),
+      city: data.city || "",
+      village: data.place && data.place.type === "village" ? data.place.name : "",
+      province: data.province || "",
+      city_slug: "",
+      location: data.place && window.SogPlacePicker ? SogPlacePicker.label(data.place) : (data.city || ""),
+      tayefe: data.father_tayefe || "",
+      il: data.father_il || "",
+      music: data.music || "",
+      thanks: String(data.thanks || "").trim(),
+      thanks_at: String(data.thanks || "").trim() ? thanksAt() : "",
+      father: data.father || "",
+      mother: data.mother || "",
+      /* راه‌های ارتباط با خانواده: فقط پیام‌رسان‌های انتخاب‌شده فعال‌اند */
+      contact_phone: data.phone || "",
+      contact_messengers: (function () {
+        var map = { "واتساپ": "whatsapp", "ایتا": "eitaa", "تلگرام": "telegram", "اینستاگرام": "instagram" }, out = {};
+        (data.messengers || []).forEach(function (m) { if (map[m]) out[map[m]] = (data.messenger_links || {})[m] || ""; });
+        return out;
+      })(),
+      is_mine: true,
+      /* ربات بررسی: آگهی و اطلاعیه‌ی سالم بلافاصله منتشر می‌شود؛ فقط موارد مشکوک منتظر کارشناس می‌مانند */
+      pending: botFlags().length > 0,
+      created_at: new Date().toISOString().slice(0, 10)
+    };
+  }
+
+  /* همان قواعد ربات سمت سرور (supabase/schema.sql)، برای انتشار فوری روی همین دستگاه */
+  var BOT_WORDS = ["کثافت", "احمق", "الاغ", "بیشعور", "بی‌شعور", "حرومزاده", "حرامزاده", "جنده", "کونی", "کسکش", "کس کش",
+    "مادرجنده", "پدرسگ", "پدر سگ", "گوه", "خفه شو", "گمشو", "لعنت بر", "حقش بود", "خوشحالم که مرد",
+    "شرط بندی", "شرط‌بندی", "کازینو", "بت فوروارد", "وام فوری", "خرید فالوور", "فالوور", "کسب درآمد", "درآمد دلاری",
+    "ارز دیجیتال", "تخفیف ویژه", "سفارش دهید", "عضو کانال", "کانال تلگرام", "پیج اینستاگرام"];
+  function botFlags() {
+    var r = [], nm = String(data.name || "").trim();
+    if (nm.length < 3 || nm.length > 80) r.push("نام درگذشته نامعتبر");
+    if (/[0-9۰-۹@#$%^&*<>{}]/.test(nm)) r.push("نماد یا عدد در نام");
+    var text = [nm, data.brief, data.quick_note, data.father, data.mother, data.applicant_name, JSON.stringify(data.events || {})]
+      .join(" ").toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک");
+    BOT_WORDS.forEach(function (w) { if (text.indexOf(w) !== -1) r.push("واژه‌ی نامناسب: " + w); });
+    if (/(https?:\/\/|www\.|t\.me\/|wa\.me\/|instagram\.com|bit\.ly)/.test(text)) r.push("لینک بیرونی");
+    if (/(.)\1{7,}/.test(text)) r.push("حروف تکراری");
+    var dy = data.death && parseInt(toEnNum(data.death.y), 10);
+    if (dy && (dy > TODAY.y || dy < 1300)) r.push("تاریخ درگذشت نامعتبر");
+    return r;
+  }
+
+  function toEnNum(v) {
+    return String(v == null ? "" : v).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); });
+  }
+  function jToday() { return faNum(TODAY.y) + "/" + pad2(TODAY.m) + "/" + pad2(TODAY.d); }
+  /* نخستین تاریخی که برای مراسم‌ها ثبت شده است */
+  function firstEventDate() {
+    var keys = Object.keys(data.events || {});
+    for (var i = 0; i < keys.length; i++) {
+      var e = data.events[keys[i]];
+      if (e && e.date && e.date.y) return faNum(e.date.y) + "/" + pad2(e.date.m) + "/" + pad2(e.date.d);
+    }
+    return "";
+  }
+
+  var lastNotified = 0;
+  var savedId = "";
+  /* ویرایش آگهیِ ثبت‌شده: register.html?edit=<شناسه> */
+  var editingId = "";
+  (function () {
+    var id = new URLSearchParams(location.search).get("edit");
+    if (!id || !window.SogStore) return;
+    var form = SogStore.getMyAdForm(id);
+    if (!form) { setTimeout(function () { toast("اطلاعات این آگهی برای ویرایش روی این دستگاه نیست."); }, 300); return; }
+    Object.keys(form).forEach(function (k) { data[k] = form[k]; });
+    editingId = savedId = id;
+    document.title = "ویرایش آگهی | سوگ";
+  })();
   function submit() {
+    if (data.mode === "quick") {
+      if (!data.photos[0]) { toast("تصویر درگذشته را انتخاب کنید."); return; }
+      var nm = String(data.name || "").replace(/\s+/g, " ").trim();
+      if (nm.split(" ").filter(Boolean).length < 2) {
+        toast("نام و نام خانوادگی درگذشته را کامل وارد کنید."); return;
+      }
+      if (!String(data.city || "").trim()) { toast("شهر یا روستا را انتخاب کنید."); return; }
+      if (!String(data.quick_note || "").trim()) {
+        toast("متن اطلاعیه را بنویسید یا یکی از متن‌های آماده را انتخاب کنید."); return;
+      }
+    }
     if (!validMelli(data.melli)) {
       toast("کد ملی ثبت‌کننده معتبر نیست؛ لطفاً آن را بررسی کنید.");
       return;
     }
-    /* بدون بک‌اند: داده به‌صورت محلی نگه داشته می‌شود تا در نسخه‌ی وردپرس ارسال شود */
-    try {
+    /* نسخه‌ی محلی (برای «آگهی‌های من») فقط یک‌بار ساخته می‌شود؛ اگر ارسال به سرور
+       ناموفق بود و کاربر دوباره «ثبت» زد، تکرار نمی‌شود */
+    var newId = savedId;
+    if (!savedId) try {
       localStorage.setItem("sog:draftListing", JSON.stringify(data));
       /* تا وقتی حساب کاربری واقعی وصل نشده، ثبت‌کننده روی همین دستگاه شناخته می‌شود */
       /* کد ملیِ تأییدشده‌ی ثبت‌کننده روی حساب کاربر ثبت می‌شود تا نشان «تأیید هویت شده» بگیرد */
-      var user = JSON.parse(localStorage.getItem("sog:user")) || {};
+      /* روی حساب فعالِ کاربر ثبت می‌شود (پشتیبانی از چند حساب) */
+      var store = window.SogStore;
+      var user = (store && store.getUser && store.getUser()) || {};
       user.melli = data.melli;
       user.verified = true;
       if (!user.name && data.applicant_name) user.name = data.applicant_name;
       if (!user.phone && data.phone) user.phone = data.phone;
-      localStorage.setItem("sog:user", JSON.stringify(user));
+      if (store && store.setUser) store.setUser(user);
+      else localStorage.setItem("sog:user", JSON.stringify(user));
 
       var mine = JSON.parse(localStorage.getItem("sog:myListings")) || [];
-      var newId = "draft-" + Date.now();
+      newId = savedId = "draft-" + Date.now();
+      if (store && store.newOwnerToken) store.newOwnerToken(newId);
       mine.push(newId);
       localStorage.setItem("sog:myListings", JSON.stringify(mine));
+
+      /* آگهی تا وصل شدن سرور روی همین دستگاه نگه داشته می‌شود تا در
+         صفحه‌ی اصلی و «آگهی‌های من» دیده شود. */
+      if (store && store.addMyAd) store.addMyAd(buildAd(newId));
+
+      if (data.mode === "quick") {
+        /* اطلاعیه‌ی منتظرِ تکمیل، تا بعداً بدانیم به چه کسانی خبر بدهیم */
+        var pend = JSON.parse(localStorage.getItem("sog:pendingNotices")) || [];
+        pend.push({ id: newId, name: data.name || "" });
+        localStorage.setItem("sog:pendingNotices", JSON.stringify(pend));
+      } else {
+        /* ثبت کامل: اگر اطلاعیه‌ای از همین دستگاه منتظر بود، تکمیل‌شده حساب
+           می‌شود و شماره‌های ثبت‌شده به صف پیامک می‌روند. */
+        lastNotified = notifyCompleted(data.name);
+      }
     } catch (e) {}
-    document.getElementById("regSuccess").classList.add("is-in");
+    /* فرم کامل برای ویرایش بعدی؛ در حالت ویرایش، نسخه‌ی محلی آگهی جایگزین می‌شود */
+    if (window.SogStore && newId) {
+      SogStore.saveMyAdForm(newId, data);
+      if (editingId) { SogStore.removeMyAd(newId); SogStore.addMyAd(buildAd(newId)); }
+    }
+
+    /* با Supabase: آگهی برای بررسی به پنل مدیریت فرستاده می‌شود و پس از تأیید برای همه منتشر می‌شود */
+    if (window.SogDB && SogDB.enabled) {
+      var sendBtn = document.querySelector(".btn-next");
+      if (sendBtn) sendBtn.disabled = true;
+      toast("در حال ارسال آگهی…");
+      var ad = buildAd(newId || ("draft-" + Date.now()));
+      var ownerToken = window.SogStore && SogStore.ownerToken ? SogStore.ownerToken(ad.id) : "";
+      SogDB.uploadAll({ form: data, ad: ad, owner_token: ownerToken }, "listings").then(function (payload) {
+        payload.ad.pending = false; payload.ad.is_mine = false;
+        return SogDB.insert("submissions", { kind: "listing", payload: payload });
+      }).then(function () {
+        if (sendBtn) sendBtn.disabled = false;
+        showRegSuccess();
+      }).catch(function (err) {
+        console.error(err);
+        if (sendBtn) sendBtn.disabled = false;
+        toast("ارسال نشد؛ اتصال اینترنت را بررسی کنید و دوباره «ثبت» را بزنید.");
+      });
+      return;
+    }
+    showRegSuccess();
+  }
+
+  function showRegSuccess() {
+    var sp = document.querySelector("#regSuccess p");
+    if (editingId && sp) {
+      sp.textContent = window.SogDB && SogDB.enabled
+        ? "تغییرات آگهی ثبت شد و پس از بررسی مدیر جایگزین نسخه‌ی قبلی می‌شود."
+        : "تغییرات آگهی ذخیره شد.";
+    } else if (botFlags().length && sp) {
+      sp.textContent = "آگهی ثبت شد و برای بررسی بیشتر به کارشناس سپرده شد؛ پس از تأیید منتشر می‌شود.";
+    } else if (data.mode === "quick" && sp) {
+      sp.textContent = "خبر درگذشت ثبت و همین حالا منتشر شد. هر وقت زمان خاکسپاری و بزرگداشت مشخص شد، از «آگهی‌های من» به همین آگهی اضافه کنید.";
+    } else if (sp && lastNotified > 0) {
+      sp.textContent = "آگهی تکمیل شد و به " + faNum(lastNotified) +
+        " نفر که منتظر خبر مراسم بودند پیامک اطلاع‌رسانی ارسال می‌شود.";
+    } else if (sp) {
+      sp.textContent = "آگهی شما با موفقیت ثبت و در مرجع سوگ ایران منتشر شد.";
+    }
+    document.getElementById("regSuccess").classList.add("show");
   }
 
   var backBtn = document.getElementById("backBtn");
@@ -832,5 +1319,7 @@
     setTimeout(function () { draftBtn.classList.remove("saved"); }, 1200);
   });
 
+  /* در حالت ویرایش، مراحل با نوع ثبتِ ذخیره‌شده ساخته می‌شوند */
+  if (editingId) steps = buildSteps();
   show(0);
 })();

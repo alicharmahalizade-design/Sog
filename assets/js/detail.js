@@ -9,27 +9,32 @@
 
   /* ---------- آیکون‌ها ---------- */
   var ICON = {
-    back: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    chevron: '<svg class="chev" viewBox="0 0 24 24" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    clock: '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
-    pin: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 22s7-6.2 7-12A7 7 0 105 10c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
-    share: '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3" stroke="currentColor" stroke-width="1.8"/></svg>',
-    story: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 19c1.2-2.2 3-3.3 5-3.3s3.8 1.1 5 3.3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
-    sound: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 9c1.5 1.8 1.5 4.2 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-    soundOff: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 9l4 6M21 9l-4 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-    bookmark: function (f) { return '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h12v18l-6-4-6 4V3z" ' + (f ? 'fill="currentColor" stroke="currentColor"' : 'fill="none" stroke="currentColor"') + ' stroke-width="1.8" stroke-linejoin="round"/></svg>'; },
-    report: '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M5 21V4h9l-1 3 1 3H5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-    pencil: '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-    plus: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
-    candle: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3c1.6 2 1.4 3.4 0 4.4C10.6 6.4 10.4 5 12 3z" fill="currentColor"/><rect x="9.5" y="8.5" width="5" height="11" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.8v1" stroke="currentColor" stroke-width="1.4"/></svg>',
-    route: '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 22s7-6.2 7-12A7 7 0 105 10c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
-    bell: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-    calAdd: '<svg viewBox="0 0 24 24" width="17" height="17"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M8 3v4M16 3v4M12 13v4M10 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
-    call: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 4h4l1.5 5-2 1.5a12 12 0 005 5l1.5-2 5 1.5v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" fill="currentColor"/></svg>',
-    sms: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5h16v11H8l-4 3V5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 10h8M8 13h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
-    whatsapp: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3a9 9 0 00-7.7 13.6L3 21l4.6-1.2A9 9 0 1012 3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 8c0 4 3 7 7 7 .7 0 1-1 .6-1.6l-1.7-.9-1 .9c-1.3-.5-2.3-1.5-2.8-2.8l.9-1-.9-1.7C11 7.1 9.7 7.3 9 8z" fill="currentColor"/></svg>',
-    telegram: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M21 5L3 12l5 2 2 5 3-3 4 3 4-14z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 14l9-6-6 7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>',
-    instagram: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="7" r="1.1" fill="currentColor"/></svg>',
+    back: SogIcon("back", 22),
+    /* کلاس chev برای چرخش فلش آکاردئون لازم است */
+    chevron: SogIcon("chevron", 20).replace("<svg ", '<svg class="chev" '),
+    clock: SogIcon("clock", 18),
+    pin: SogIcon("pin", 18),
+    share: SogIcon("share", 22),
+    story: SogIcon("story", 22),
+    sound: SogIcon("sound", 22),
+    soundOff: SogIcon("soundOff", 22),
+    bookmark: function (f) {
+      var svg = SogIcon("bookmark", 22);
+      return f ? svg.replace('fill="none"', 'fill="currentColor"') : svg;
+    },
+    report: SogIcon("report", 16),
+    pencil: SogIcon("pencil", 17),
+    plus: SogIcon("plus", 26, 2.4),
+    candle: SogIcon("candle", 24),
+    route: SogIcon("route", 17),
+    bell: SogIcon("bell", 22),
+    calAdd: SogIcon("calAdd", 17),
+    call: SogIcon("call", 22),
+    sms: SogIcon("sms", 22),
+    whatsapp: SogIcon("whatsapp", 22),
+    telegram: SogIcon("telegram", 22),
+    instagram: SogIcon("instagram", 22),
+    /* ایتا در مجموعه‌های متن‌باز نشان رسمی ندارد */
     eitaa: '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 14c2 2 6 2 8-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/></svg>'
   };
 
@@ -51,6 +56,41 @@
       '<div class="skeleton sk-block" style="height:200px"></div>';
   }
 
+  /* بخش‌هایی که فعلاً نمایش داده نمی‌شوند و در نسخه‌های بعدی برمی‌گردند */
+  var LATER = { candle: true, guestbook: true, notes: true };
+
+  /* همدردی‌ها: ۱۲ تای اول، سپس با هر «دیدن همدردی بیشتر» ۴۰ تای دیگر */
+  /* اعداد از تنظیمات پنل مدیریت خوانده می‌شوند (پیش‌فرض ۱۲ و ۴۰) */
+  function adminSet() { return window.SogAdmin ? SogAdmin.settings() : {}; }
+  var DB = window.SogDB && SogDB.enabled ? SogDB : null;
+
+  /* همدردی‌های ثبت‌شده در Supabase برای این آگهی، هم‌شکل داده‌ی JSON */
+  function dbCondolences() {
+    if (!DB) return Promise.resolve([]);
+    return DB.select("condolences", "select=id,name,message,kind,avatar_url,donated,verified,created_at&listing_id=eq." +
+      encodeURIComponent(id) + "&status=eq.published&order=created_at.desc&limit=2000")
+      .then(function (rows) {
+        return (rows || []).map(function (r) {
+          return { db_id: r.id, name: r.name, message: r.message, kind: r.kind, verified: r.verified, donated: r.donated,
+                   date: isoToJalali(r.created_at),
+                   logo: r.avatar_url || (r.kind === "org" ? "assets/img/org-1.svg" : "assets/img/portrait-1.svg") };
+        });
+      }).catch(function () { return []; });
+  }
+  /* عکس پروفایل کاربرِ واردشده (از صفحه‌ی حساب کاربری) */
+  function myAvatar() {
+    try {
+      var uid = window.SogStore && SogStore.getActiveId ? SogStore.getActiveId() : "";
+      return localStorage.getItem("sog:avatar:" + (uid || "guest")) || localStorage.getItem("sog:avatar") || "";
+    } catch (e) { return ""; }
+  }
+  function isoToJalali(iso) {
+    try {
+      var p = new Date(iso).toLocaleDateString("fa-IR-u-ca-persian", { year: "numeric", month: "2-digit", day: "2-digit" });
+      return p.replace(/\u200f/g, "");
+    } catch (e) { return ""; }
+  }
+
   /* ---------- بارگذاری ---------- */
   var deceasedCity = null;
   var ALL_LISTINGS = [];
@@ -58,15 +98,28 @@
   Promise.all([
     fetch("data/details.json").then(function (r) { return r.json(); }),
     fetch("data/listings.json").then(function (r) { return r.json(); }).catch(function () { return { listings: [] }; }),
-    new Promise(function (r) { setTimeout(r, 450); })
+    new Promise(function (r) { setTimeout(r, 450); }),
+    dbCondolences()
   ]).then(function (res) {
     var details = res[0] || {};
     var listings = (res[1] && res[1].listings) || [];
+    /* آگهی‌های ثبت‌شده روی همین دستگاه هم باید باز شوند */
+    if (window.SogStore && SogStore.getMyAds) listings = SogStore.getMyAds().concat(listings);
     ALL_LISTINGS = listings;
     var lst = listings.filter(function (x) { return String(x.id) === String(id); })[0];
+    /* سوگ فوری صفحه‌ی تکی ندارد؛ فقط پاپ‌آپ صفحه‌ی اصلی */
+    if (lst && (lst.is_notice || !(lst.ceremony_labels && lst.ceremony_labels.length))) {
+      location.replace("index.html?notice=" + encodeURIComponent(lst.id));
+      return;
+    }
     if (lst) { deceasedCity = lst.city; }
     var d = details[id];
     if (!d) d = fallbackFromListing(listings, id);
+    if (lst && lst.martyr && !d.martyr) d.martyr = lst.martyr;
+    /* همدردی‌های واقعی کاربران (جدیدترین اول)، به‌جز همدردی خودِ همین دستگاه که جدا نشان داده می‌شود */
+    var mineC = SogStore.getMyCondolence(id);
+    var live = (res[3] || []).filter(function (c) { return !(mineC && mineC.db_id && mineC.db_id === c.db_id); });
+    if (live.length) d.condolences = live.concat(d.condolences || []);
     render(d);
   }).catch(function (e) {
     root.innerHTML = '<p style="color:#c66;text-align:center;padding:40px">خطا در بارگذاری جزئیات.</p>';
@@ -83,6 +136,12 @@
     var m = JMONTH_NAMES[parseInt(p[1], 10) - 1] || "";
     var txt = faNum(parseInt(p[2], 10)) + " " + m + " " + faNum(p[0]);
     return weekday ? weekday + " " + txt : txt;
+  }
+
+  /* عنوان «شهید / شهیده» با رنگ قرمز، پیش از نام */
+  function martyrTag(d) {
+    var t = d && d.martyr;
+    return t === "شهید" || t === "شهیده" ? '<span class="martyr-tag">' + t + "</span> " : "";
   }
 
   function fallbackFromListing(listings, id) {
@@ -133,11 +192,15 @@
 
     return {
       id: l.id,
+      audio: l.music && l.music !== "none" ? l.music : null,
+      has_audio: l.music === "none" ? false : undefined,
       deceased_name: l.deceased_name,
       subtitle: city,
       photos: [l.photo],
       birth: null,
-      death: deathYear ? { date: deathYear, place: city } : null,
+      death: l.death_date ? { date: l.death_date, place: city } : deathYear ? { date: deathYear, place: city } : null,
+      /* بدون تاریخ کامل درگذشت: روز تشییع یا اطلاعیه‌ی فوری، نزدیک‌ترین تاریخ به درگذشت */
+      period_base: l.death_date || (l.ceremony_type === "khaksepari" || l.is_notice ? l.event_date_jalali : ""),
       // نامِ پدر/مادر در داده‌ی آگهی نیست؛ فقط طایفه و ایل نمایش داده می‌شود.
       family: (l.tayefe || l.il) ? { father: { tayefe: l.tayefe, il: l.il }, mother: null } : null,
       biography: {
@@ -147,23 +210,35 @@
         relatives: []
       },
       ceremonies: ceremonies,
-      acknowledgment: {
+      /* متن سپاسگزاریِ خانواده؛ تا زمان تعیین‌شده (پس از مراسم ختم) پنهان می‌ماند */
+      acknowledgment: !l.is_mine && !("thanks" in l) ? {
         text: "از تمامی عزیزانی که در این مصیبت ما را تنها نگذاشتند و با حضور یا پیام خود موجب تسلی خاطر خانواده شدند، صمیمانه سپاسگزاریم.",
         signature: "خانواده‌ی سوگوار",
         date: when,
         has_story: false
-      },
+      } : l.thanks ? {
+        text: l.thanks,
+        signature: "خانواده‌ی سوگوار",
+        date: when,
+        has_story: false,
+        publish_at: l.thanks_at || ""
+      } : null,
       chehelom: block("chehelom", "چهلم", city + " - آرامستان بهشت رضوان", ["به صرف پذیرایی"],
         "بعد از قرائت فاتحه بر مزار مرحوم، مراسم دعای کمیل نیز همان روز در منزل شخصی برگزار می‌گردد."),
       anniversaries: years,
-      contacts: [
-        { type: "call", label: "تماس" },
-        { type: "sms", label: "پیامک" },
-        { type: "whatsapp", label: "واتساپ" },
-        { type: "eitaa", label: "ایتا" },
-        { type: "telegram", label: "تلگرام" },
-        { type: "instagram", label: "اینستاگرام" }
-      ],
+      /* راه‌های ارتباطی همان‌هایی است که ثبت‌کننده فعال کرده؛ بقیه کم‌رنگ نمایش داده می‌شوند */
+      contacts: (function () {
+        var ph = l.contact_phone || "", ms = l.contact_messengers || {};
+        function via(t) { return Object.prototype.hasOwnProperty.call(ms, t) ? (ms[t] || ph) : ""; }
+        return [
+          { type: "call", label: "تماس", value: ph },
+          { type: "sms", label: "پیامک", value: ph },
+          { type: "whatsapp", label: "واتساپ", value: via("whatsapp") },
+          { type: "eitaa", label: "ایتا", value: via("eitaa") },
+          { type: "telegram", label: "تلگرام", value: via("telegram") },
+          { type: "instagram", label: "اینستاگرام", value: via("instagram") }
+        ];
+      })(),
       condolence_count: "۰",
       condolences: []
     };
@@ -180,14 +255,22 @@
     document.title = d.deceased_name + " | سوگ";
 
     root.appendChild(hero(d));
+    stickyBar(d);
+    /* از اطلاعیه‌ی سوگ فوری با «استوری» آمده‌ایم: پنجره‌ی استوری خودکار باز شود */
+    if (new URLSearchParams(location.search).get("story") === "1" && !render._story) {
+      render._story = true;
+      setTimeout(function () { openStory(d); }, 300);
+      try { history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(id)); } catch (e) {}
+    }
     if (d.birth || d.death || d.age) root.appendChild(infoBox(d));
     if (d.family) { var fam = familyGrid(d.family); if (fam) root.appendChild(fam); }
     root.appendChild(actionRow(d));
+    if (ownerMode(d)) root.appendChild(donationsBox(d));
     root.appendChild(reportError(d));
 
     if (d.biography) root.appendChild(bioAccordion(d.biography));
     (d.ceremonies || []).forEach(function (c) { root.appendChild(eventAccordion(c)); });
-    if (d.acknowledgment) root.appendChild(ackAccordion(d.acknowledgment));
+    if (d.acknowledgment && ackVisible(d)) root.appendChild(ackAccordion(d.acknowledgment));
     if (d.chehelom) root.appendChild(eventAccordion(d.chehelom));
     var anniv = anniversariesSection(d.anniversaries);
     if (anniv) root.appendChild(anniv);
@@ -197,10 +280,12 @@
       root.appendChild(contactRow(d.contacts, d));
     }
     root.appendChild(condolenceSection(d));
-    root.appendChild(guestbookSection(d));
+    if (!LATER.guestbook) root.appendChild(guestbookSection(d));
 
-    if (ownerMode(d)) root.appendChild(ownerNote(d));
-    root.appendChild(privateNote(d));
+    if (!LATER.notes) {
+      if (ownerMode(d)) root.appendChild(ownerNote(d));
+      root.appendChild(privateNote(d));
+    }
     root.appendChild(needsBanner());
     bindAccordions();
     markAccordionGroups(root);
@@ -229,9 +314,18 @@
     var photo = el("div", "hero-photo");
     var slides = el("div", "hero-slides");
     (d.photos && d.photos.length ? d.photos : ["assets/img/portrait-1.svg"]).forEach(function (src) {
-      var s = el("div", "hero-slide"); s.style.backgroundImage = 'url("' + src + '")'; slides.appendChild(s);
+      var s = el("div", "hero-slide" + (slides.children.length ? "" : " is-active")); s.style.backgroundImage = 'url("' + src + '")'; slides.appendChild(s);
     });
     photo.appendChild(slides);
+    /* لمس تصویر: نمایش بزرگ (از همان تصویری که الان دیده می‌شود) */
+    var heroImgs = d.photos && d.photos.length ? d.photos.filter(Boolean) : [];
+    if (heroImgs.length) {
+      slides.classList.add("zoomable");
+      slides.addEventListener("click", function () {
+        var on = [].indexOf.call(slides.children, slides.querySelector(".is-active"));
+        openLightbox(heroImgs, on < 0 ? 0 : on);
+      });
+    }
 
     var top = el("div", "hero-top");
     var back = el("button", "round-btn", ICON.back); back.setAttribute("aria-label", "بازگشت");
@@ -249,17 +343,307 @@
       photo.appendChild(dots);
       var go = function (k) {
         idx = (k + n) % n;
-        slides.style.transform = "translateX(" + (idx * 100) + "%)"; // RTL: مثبت به‌سمت اسلاید بعد
+        [].forEach.call(slides.children, function (c, j) { c.classList.toggle("is-active", j === idx); });
         [].forEach.call(dots.children, function (c, j) { c.classList.toggle("is-active", j === idx); });
       };
       [].forEach.call(dots.children, function (c, j) { c.addEventListener("click", function () { go(j); }); });
-      setInterval(function () { go(idx + 1); }, 4500);
+      setInterval(function () { go(idx + 1); }, 5500);
     }
 
     wrap.appendChild(photo);
-    wrap.appendChild(el("h1", "detail-name", esc(d.deceased_name)));
+    wrap.appendChild(el("h1", "detail-name", martyrTag(d) + esc(d.deceased_name)));
     if (d.subtitle) wrap.appendChild(el("p", "detail-subtitle", esc(d.subtitle)));
     return wrap;
+  }
+
+  /* ---------- نوار ثابت بالا: وقتی نام درگذشته از دید خارج شد ظاهر می‌شود ---------- */
+  function stickyBar(d) {
+    var old = document.querySelector(".detail-bar"); if (old) old.remove();
+    var bar = el("div", "detail-bar");
+    bar.setAttribute("aria-hidden", "true");
+    var back = el("button", "db-back", ICON.back); back.type = "button"; back.setAttribute("aria-label", "بازگشت");
+    back.addEventListener("click", function () { if (history.length > 1) history.back(); else location.href = "index.html"; });
+    var photo = (d.photos && d.photos[0]) || "assets/img/portrait-1.svg";
+    /* زیر نام: نام طایفه (به‌جای سال تولد و درگذشت) */
+    var fam = d.family || {};
+    var tayefe = (fam.father && fam.father.tayefe) || (fam.mother && fam.mother.tayefe) || "";
+    var sub = tayefe ? "طایفه " + tayefe : (d.subtitle || "");
+    var info = el("button", "db-info",
+      '<span class="db-photo" style="background-image:url(\'' + esc(photo) + '\')"></span>' +
+      '<span class="db-text"><b>' + martyrTag(d) + esc(d.deceased_name) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>");
+    info.type = "button";
+    info.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+    bar.appendChild(info); bar.appendChild(back);
+    document.body.appendChild(bar);
+    var target = root.querySelector(".detail-name");
+    if (!target || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (es) {
+      var show = !es[0].isIntersecting && es[0].boundingClientRect.top < 0;
+      bar.classList.toggle("is-in", show);
+      bar.setAttribute("aria-hidden", show ? "false" : "true");
+    }).observe(target);
+  }
+
+  /* ---------- خیرات به نیت درگذشته ---------- */
+  var CHARITY = null;
+  function loadCharities() {
+    if (CHARITY) return Promise.resolve(CHARITY);
+    return fetch("data/charities.json").then(function (r) { return r.json(); }).then(function (j) { CHARITY = j; return j; });
+  }
+  /* خیرات‌ها با شناسه‌ی حساب ذخیره می‌شوند تا روی دستگاهی با چند حساب، هر حساب فقط خیرات خودش را ببیند */
+  function acctId() { return (SogStore.getActiveId && SogStore.getUser && SogStore.getUser()) ? SogStore.getActiveId() : ""; }
+  function allDonations() { try { return JSON.parse(localStorage.getItem("sog:donations")) || []; } catch (e) { return []; } }
+  function myDonations() {
+    var me = acctId();
+    return allDonations().filter(function (x) { return (x.acct || "") === me; });
+  }
+  function toman(n) { return faNum(String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "٬")) + " تومان"; }
+
+  function charityCard(d) {
+    var card = el("button", "charity-card"); card.type = "button";
+    var mine = myDonations().filter(function (x) { return String(x.listing) === String(id); });
+    card.innerHTML =
+      '<span class="cc-ico">' + SogIcon("condole", 24) + "</span>" +
+      '<span class="cc-text"><b>به نیت ' + esc(d.deceased_name) + "</b>" +
+      "<small>" + (mine.length ? "شما " + faNum(mine.length) + " بار خیرات کرده‌اید · باز هم" : "کودکان سرطانی، کمیته امداد، هلال احمر، زندانیان، بهزیستی") + "</small></span>" +
+      '<span class="cc-go">خیرات</span>';
+    card.addEventListener("click", function () { loadCharities().then(function () { openCharitySheet(d); }); });
+    return card;
+  }
+
+  /* فقط برای ثبت‌کننده‌ی سوگ: فهرست و جمع خیرات‌هایی که به نیت درگذشته شده */
+  function donationsBox(d) {
+    var box = el("section", "donations-box");
+    box.innerHTML = '<h3 class="db-title">خیرات‌های به نیت ' + esc(d.deceased_name) + "</h3>" +
+      '<p class="db-sub">این فهرست فقط برای شما (ثبت‌کننده‌ی سوگ) نمایش داده می‌شود.</p>' +
+      '<div class="db-body"><p class="db-empty">در حال بارگذاری…</p></div>';
+    var body = box.querySelector(".db-body");
+    var token = SogStore.ownerToken ? SogStore.ownerToken(String(d.id)) : "";
+    var load = DB && token
+      ? DB.rpc("my_listing_donations", { p_items: [{ id: String(d.id), token: token }] })
+      : Promise.resolve([]);
+    load.catch(function () { return []; }).then(function (rows) {
+      rows = rows || [];
+      if (!rows.length) { body.innerHTML = '<p class="db-empty">هنوز خیراتی ثبت نشده است.</p>'; return; }
+      var total = rows.reduce(function (s, r) { return s + (+r.amount || 0); }, 0);
+      body.innerHTML =
+        '<div class="db-total"><span>جمع خیرات (' + faNum(rows.length) + " مورد)</span><b>" + toman(total) + "</b></div>" +
+        '<ul class="db-list">' + rows.map(function (r) {
+          return "<li><span><b>" + esc(r.donor_name || "نیکوکار ناشناس") + "</b><small>" + esc(r.charity_name) + "</small></span>" +
+            "<em>" + toman(r.amount) + "</em></li>";
+        }).join("") + "</ul>";
+    });
+    return box;
+  }
+
+  /* ---------- مدیران همکار آگهی ----------
+     ثبت‌کننده برای هر نفر (خانواده، نزدیکان) یک لینک دعوت می‌سازد. با باز کردن لینک،
+     آن نفر هم مدیر آگهی می‌شود: همدردی‌ها را مدیریت می‌کند و پیام‌ها و خیرات‌ها را می‌بیند. */
+  var MAX_MANAGERS = 10;
+  function inviteUrl(invite) {
+    return location.origin + location.pathname + "?id=" + encodeURIComponent(id) + "&invite=" + encodeURIComponent(invite);
+  }
+  function newUuid() {
+    try { return crypto.randomUUID(); } catch (e) {
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+        var r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16);
+      });
+    }
+  }
+  function openManagersSheet(d) {
+    var token = SogStore.ownerToken ? SogStore.ownerToken(String(id)) : "";
+    var back = el("div", "sheet-backdrop");
+    var sheet = el("div", "report-sheet managers-sheet");
+    sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true");
+    function done() {
+      sheet.classList.remove("is-in"); back.classList.remove("is-in");
+      document.body.style.overflow = "";
+      setTimeout(function () { sheet.remove(); back.remove(); }, 220);
+    }
+    function load() {
+      if (DB && token) {
+        return DB.rpc("list_listing_managers", { p_id: String(id), p_owner: token })
+          .then(function (rows) { return (rows || []).map(function (r) { return { id: r.id, name: r.name, relation: r.relation, invite: r.invite, accepted: r.accepted }; }); })
+          .catch(function () { return []; });
+      }
+      return Promise.resolve(SogStore.getLocalManagers(id));
+    }
+    function paint(list) {
+      sheet.innerHTML =
+        '<div class="sheet-handle"></div>' +
+        '<h3 class="report-title">مدیران آگهی</h3>' +
+        '<p class="mg-sub">خانواده و نزدیکان را اضافه کنید تا آن‌ها هم بتوانند آگهی را مدیریت کنند: همدردی‌ها را مخفی یا نمایش دهند و پیام‌ها و خیرات‌ها را ببینند. حذف آگهی و افزودن مدیر فقط با خود شماست.</p>' +
+        '<div class="mg-list"></div>' +
+        (list.length < MAX_MANAGERS
+          ? '<div class="mg-add">' +
+              '<label class="report-field"><span>نام</span><input type="text" class="mg-name" maxlength="80" placeholder="مثلاً سعید فرشچیان"></label>' +
+              '<label class="report-field"><span>نسبت</span><select class="mg-rel">' +
+                ["فرزند", "همسر", "برادر", "خواهر", "پدر", "مادر", "خانواده", "دوست", "سایر"].map(function (r) { return "<option>" + r + "</option>"; }).join("") +
+              "</select></label></div>"
+          : '<p class="mg-sub">حداکثر ' + faNum(MAX_MANAGERS) + " مدیر می‌توانید اضافه کنید.</p>") +
+        '<div class="report-actions">' +
+          (list.length < MAX_MANAGERS ? '<button type="button" class="btn-primary mg-go">ساخت لینک دعوت</button>' : "") +
+          '<button type="button" class="btn-ghost mg-close">بستن</button></div>';
+      var box = sheet.querySelector(".mg-list");
+      if (!list.length) box.appendChild(el("p", "mg-empty", "هنوز مدیری اضافه نکرده‌اید."));
+      list.forEach(function (m) {
+        var row = el("div", "mg-row");
+        row.innerHTML = '<span class="mg-who"><b>' + esc(m.name) + "</b><small>" + esc(m.relation || "") +
+          (m.relation ? " · " : "") + (m.accepted ? "فعال" : "در انتظار باز کردن لینک") + "</small></span>";
+        var acts = el("span", "mg-acts");
+        if (!m.accepted) {
+          var share = el("button", "owner-btn", "ارسال لینک"); share.type = "button";
+          share.addEventListener("click", function () { shareInvite(m); });
+          acts.appendChild(share);
+        }
+        var rm = el("button", "owner-btn mg-rm", "حذف"); rm.type = "button";
+        rm.addEventListener("click", function () {
+          if (!confirm("«" + m.name + "» از مدیران آگهی حذف شود؟")) return;
+          var after = function () { toast("«" + m.name + "» حذف شد."); load().then(paint); };
+          if (DB && token) {
+            DB.rpc("remove_listing_manager", { p_id: String(id), p_owner: token, p_manager: m.id }).then(after)
+              .catch(function () { toast("حذف نشد؛ اتصال اینترنت را بررسی کنید."); });
+          } else {
+            SogStore.setLocalManagers(id, SogStore.getLocalManagers(id).filter(function (x) { return x.id !== m.id; }));
+            after();
+          }
+        });
+        acts.appendChild(rm);
+        row.appendChild(acts);
+        box.appendChild(row);
+      });
+      sheet.querySelector(".mg-close").addEventListener("click", done);
+      var go = sheet.querySelector(".mg-go");
+      if (go) go.addEventListener("click", function () {
+        var name = sheet.querySelector(".mg-name").value.trim();
+        var rel = sheet.querySelector(".mg-rel").value;
+        if (name.length < 2) { toast("نام را بنویسید."); sheet.querySelector(".mg-name").focus(); return; }
+        go.disabled = true;
+        var made = function (m) { load().then(function (l) { paint(l); shareInvite(m); }); };
+        if (DB && token) {
+          DB.rpc("add_listing_manager", { p_id: String(id), p_owner: token, p_name: name, p_relation: rel })
+            .then(function (inv) { made({ name: name, relation: rel, invite: inv }); })
+            .catch(function () { go.disabled = false; toast("ساخته نشد؛ آگهی هنوز منتشر نشده یا اتصال اینترنت قطع است."); });
+        } else {
+          var m = { id: "m" + Date.now(), name: name, relation: rel, invite: newUuid(), accepted: false };
+          SogStore.setLocalManagers(id, SogStore.getLocalManagers(id).concat([m]));
+          made(m);
+        }
+      });
+    }
+    /* لینک دعوت: واتساپ، پیامک یا کپی */
+    function shareInvite(m) {
+      var url = inviteUrl(m.invite);
+      var text = "سلام " + m.name + "، شما را به‌عنوان مدیر آگهی «" + d.deceased_name + "» در سایت سوگ اضافه کردم. برای فعال شدن این لینک را باز کنید:\n" + url;
+      if (navigator.share) { navigator.share({ title: "مدیریت آگهی", text: text }).catch(function () {}); return; }
+      try { navigator.clipboard.writeText(text); toast("لینک دعوت کپی شد؛ برای " + m.name + " بفرستید."); }
+      catch (e) { prompt("این لینک را برای " + m.name + " بفرستید:", url); }
+    }
+    back.addEventListener("click", done);
+    document.body.appendChild(back); document.body.appendChild(sheet);
+    document.body.style.overflow = "hidden";
+    load().then(paint);
+    requestAnimationFrame(function () { back.classList.add("is-in"); sheet.classList.add("is-in"); });
+  }
+
+  /* باز شدن لینک دعوت مدیر: ?id=…&invite=… */
+  (function acceptInvite() {
+    var inv = new URLSearchParams(location.search).get("invite");
+    if (!inv || !/^[0-9a-f-]{36}$/i.test(inv)) return;
+    var clean = function () { try { history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(id)); } catch (e) {} };
+    if (SogStore.ownerToken(String(id)) && !SogStore.isManagerOnly(String(id))) { clean(); return; }   /* خود ثبت‌کننده */
+    var ok = function (tok) {
+      SogStore.becomeManager(id, tok); clean();
+      setTimeout(function () {
+        if (currentDetail) render(currentDetail);
+        toast("شما به‌عنوان مدیر این آگهی اضافه شدید.");
+      }, 600);
+    };
+    if (DB) {
+      DB.rpc("accept_listing_manager", { p_id: String(id), p_invite: inv }).then(function (tok) {
+        if (tok) ok(tok);
+        else { clean(); setTimeout(function () { toast("این لینک دعوت قبلاً استفاده شده یا باطل شده است."); }, 600); }
+      }).catch(function () { setTimeout(function () { toast("دعوت ثبت نشد؛ اتصال اینترنت را بررسی کنید."); }, 600); });
+    } else ok(inv);   /* بدون Supabase: نسخه‌ی نمایشی روی همین دستگاه */
+  })();
+
+  function openCharitySheet(d) {
+    var back = el("div", "sheet-backdrop");
+    var sheet = el("div", "report-sheet charity-sheet");
+    sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true");
+    var pick = { charity: null, amount: CHARITY.amounts[1] };
+    sheet.innerHTML =
+      '<div class="sheet-handle"></div>' +
+      '<h3 class="report-title">خیرات به نیت ' + esc(d.deceased_name) + "</h3>" +
+      '<p class="ch-label">به نیت کجا؟</p><div class="ch-orgs"></div>' +
+      '<p class="ch-label">مبلغ</p><div class="ch-amounts"></div>' +
+      '<label class="ch-custom"><input type="text" inputmode="numeric" placeholder="مبلغ دلخواه"><span>تومان</span></label>' +
+      '<p class="ch-note">پرداخت در سایت رسمی همان مؤسسه انجام می‌شود.</p>' +
+      '<div class="report-actions"><button type="button" class="btn-primary ch-pay" disabled>انتخاب مؤسسه</button>' +
+      '<button type="button" class="btn-ghost ch-cancel">بی‌خیال</button></div>';
+    var orgs = sheet.querySelector(".ch-orgs"), amts = sheet.querySelector(".ch-amounts");
+    var custom = sheet.querySelector(".ch-custom input"), pay = sheet.querySelector(".ch-pay");
+    function paintPay() {
+      pay.disabled = !pick.charity || !(pick.amount >= 1000);
+      pay.textContent = !pick.charity ? "انتخاب مؤسسه" : pick.amount >= 1000 ? "پرداخت " + toman(pick.amount) : "مبلغ را وارد کنید";
+    }
+    CHARITY.charities.forEach(function (c) {
+      var b = el("button", "ch-org", '<span class="ch-dot" style="background:' + esc(c.color) + '"></span><span><b>' + esc(c.name) + "</b><small>" + esc(c.org) + "</small></span>");
+      b.type = "button";
+      b.addEventListener("click", function () {
+        pick.charity = c;
+        Array.prototype.forEach.call(orgs.children, function (n) { n.classList.toggle("is-on", n === b); });
+        paintPay();
+      });
+      orgs.appendChild(b);
+    });
+    CHARITY.amounts.forEach(function (a) {
+      var b = el("button", "ch-amt" + (a === pick.amount ? " is-on" : ""), toman(a)); b.type = "button";
+      b.addEventListener("click", function () {
+        pick.amount = a; custom.value = "";
+        Array.prototype.forEach.call(amts.children, function (n) { n.classList.toggle("is-on", n === b); });
+        paintPay();
+      });
+      amts.appendChild(b);
+    });
+    custom.addEventListener("input", function () {
+      var v = parseInt(toEnNum(custom.value).replace(/\D/g, ""), 10) || 0;
+      custom.value = v ? faNum(String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "٬")) : "";
+      pick.amount = v;
+      Array.prototype.forEach.call(amts.children, function (n) { n.classList.remove("is-on"); });
+      paintPay();
+    });
+    function done() {
+      sheet.classList.remove("is-in"); back.classList.remove("is-in");
+      document.body.style.overflow = "";
+      setTimeout(function () { sheet.remove(); back.remove(); }, 220);
+    }
+    pay.addEventListener("click", function () {
+      var rec = { listing: id, name: d.deceased_name, charity: pick.charity.id, charityName: pick.charity.name, amount: pick.amount, at: Date.now() };
+      rec.acct = acctId();
+      var all = allDonations(); all.push(rec);
+      try { localStorage.setItem("sog:donations", JSON.stringify(all)); } catch (e) {}
+      /* اگر قبلاً همدردی نوشته، نشان «خیرات کرده» کنارش می‌آید */
+      var mineC = SogStore.getMyCondolence(id);
+      /* برای ثبت‌کننده‌ی سوگ: نام خیّر، مؤسسه و مبلغ */
+      var donor = (mineC && mineC.name) || ((SogStore.getUser && SogStore.getUser()) || {}).name || "";
+      if (DB) DB.rpc("add_donation", { p_listing: String(id), p_name: donor, p_charity: pick.charity.name, p_amount: pick.amount,
+                                       p_deceased: d.deceased_name || "" }).catch(function () {});
+      if (mineC) {
+        mineC.donated = true; SogStore.setMyCondolence(id, mineC);
+        if (DB && mineC.db_id && mineC.token) DB.rpc("mark_condolence_donated", { p_id: mineC.db_id, p_token: mineC.token }).catch(function () {});
+      }
+      window.open(pick.charity.url, "_blank", "noopener");
+      done();
+      toast("در سایت " + pick.charity.org + " مبلغ " + toman(pick.amount) + " را پرداخت کنید. خدا قبول کند.");
+      render(d);
+    });
+    sheet.querySelector(".ch-cancel").addEventListener("click", done);
+    back.addEventListener("click", done);
+    document.body.appendChild(back); document.body.appendChild(sheet);
+    document.body.style.overflow = "hidden";
+    paintPay();
+    requestAnimationFrame(function () { back.classList.add("is-in"); sheet.classList.add("is-in"); });
   }
 
   /* ---------- جعبه اطلاعات ---------- */
@@ -291,11 +675,18 @@
     grid.appendChild(familyCard([["مادر", m.name], ["طایفه", m.tayefe], ["ایل", m.il]]));
     return grid;
   }
-  /* شمار آگهی‌های یک طایفه یا ایل */
-  function clanCount(key, value) {
-    var v = String(value || "").trim();
-    if (!v) return 0;
-    return ALL_LISTINGS.filter(function (it) { return String(it[key] || "").trim() === v; }).length;
+  /* متن تک‌خطی که اگر جا نشد آرام می‌چرخد (مثل کارت‌های صفحه‌ی اصلی) */
+  function marquee(node) {
+    node.classList.add("mq");
+    requestAnimationFrame(function () {
+      var inner = node.querySelector(".mq-inner");
+      if (!inner) return;
+      var over = inner.scrollWidth - node.clientWidth;
+      if (over <= 4) return;
+      node.classList.add("is-marquee");
+      node.style.setProperty("--mq-shift", over + "px");
+      node.style.setProperty("--mq-dur", Math.max(5, over / 16).toFixed(1) + "s");
+    });
   }
 
   function familyCard(rows) {
@@ -309,15 +700,18 @@
         empty.setAttribute("aria-label", "ثبت‌نشده");
         row.appendChild(empty);
       } else if (key) {
-        var a = el("a", "val clan-link", esc(r[1]));
+        /* متن در یک ستون کشسان که در صورت طولانی‌بودن می‌چرخد؛
+           شمارنده ستون جداگانه‌ی خودش را دارد و هیچ‌وقت جابه‌جا نمی‌شود. */
+        var a = el("a", "val clan-link",
+          '<span class="mq-inner">' + esc(r[1]) + "</span>");
         a.href = "index.html?" + key + "=" + encodeURIComponent(r[1]);
         a.title = "مشاهده‌ی همه‌ی آگهی‌های " + r[0] + " " + r[1];
         row.appendChild(a);
-        /* شمارنده در ستون خودش، هم‌تراز با بقیه‌ی ردیف‌ها */
-        var n = clanCount(key, r[1]);
-        row.appendChild(n > 0 ? el("span", "clan-count", faNum(n)) : el("span", "clan-count is-none"));
+        marquee(a);
       } else {
-        row.appendChild(el("span", "val", esc(r[1])));
+        var v = el("span", "val", '<span class="mq-inner">' + esc(r[1]) + "</span>");
+        row.appendChild(v);
+        marquee(v);
       }
       card.appendChild(row);
     });
@@ -327,14 +721,8 @@
   /* ---------- دکمه‌های عمل ---------- */
   function actionRow(d) {
     var row = el("div", "action-row");
-    row.appendChild(actionItem(ICON.bell, "یادآوری", function () { openRemindSheet(d); }));
-    if (d.photos && d.photos.length) row.appendChild(actionItem(ICON.story, "استوری", function () { openStory(d); }));
-    if (d.has_audio !== false) {
-      var soundBtn = actionItem(ICON.sound, "صدا", null);
-      var b = soundBtn.querySelector("button");
-      startMusic(d, b);
-      row.appendChild(soundBtn);
-    }
+    /* ترتیب از راست به چپ: استوری/اشتراک، ذخیره، صدا، یادآوری */
+    if (d.photos && d.photos.length) row.appendChild(actionItem(ICON.story, "استوری / اشتراک", function () { openStory(d); }));
     var saved = SogStore.isSaved(Number(d.id) || d.id);
     var saveBtn = actionItem(ICON.bookmark(saved), "ذخیره", null);
     var sb = saveBtn.querySelector("button");
@@ -344,6 +732,13 @@
       sb.innerHTML = ICON.bookmark(now); sb.classList.toggle("is-active", now);
     });
     row.appendChild(saveBtn);
+    if (d.has_audio !== false) {
+      var soundBtn = actionItem(ICON.sound, "صدا", null);
+      var b = soundBtn.querySelector("button");
+      startMusic(d, b);
+      row.appendChild(soundBtn);
+    }
+    row.appendChild(actionItem(ICON.bell, "یادآوری", function () { openRemindSheet(d); }));
     return row;
   }
   /* پیام کوتاه پایین صفحه */
@@ -363,7 +758,9 @@
      برای هر آگهی یکی از تراک‌ها انتخاب می‌شود؛ انتخاب بر اساس شناسه‌ی آگهی است
      تا هر آگهی همیشه موزیک خودش را داشته باشد. با افزودن فایل به این فهرست،
      تنوع موزیک‌ها بیشتر می‌شود. */
-  var TRACKS = ["assets/audio/track-1.mp3"];
+  /* قطعه‌های آماده (data/music.json)؛ آگهی بدون انتخاب، یکی را بر اساس شناسه‌اش می‌گیرد */
+  var TRACKS = ["assets/audio/track-1.mp3", "assets/audio/track-2.mp3", "assets/audio/track-3.mp3",
+                "assets/audio/track-4.mp3", "assets/audio/track-5.mp3"];
   var audioEl = null;
 
   function trackFor(d) {
@@ -398,7 +795,8 @@
     }
 
     function paint() {
-      btn.innerHTML = wanted ? ICON.sound : ICON.soundOff;
+      /* در حال پخش: اکولایزر متحرک به‌جای آیکن بلندگو */
+      btn.innerHTML = wanted ? '<span class="sog-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : ICON.soundOff;
       btn.classList.toggle("is-active", wanted);
       btn.setAttribute("aria-label", wanted ? "قطع صدا" : "پخش صدا");
     }
@@ -407,7 +805,7 @@
       wanted = !wanted;
       paint();
       if (!audioEl) return;
-      if (wanted) { audioEl.play().then(function () { fadeTo(TARGET); }).catch(function () {}); }
+      if (wanted) { audioEl.play().then(function () { fadeTo(TARGET); }).catch(function () { wanted = false; paint(); }); }
       else { fadeTo(0); setTimeout(function () { if (audioEl && !wanted) audioEl.pause(); }, 800); }
     });
 
@@ -416,6 +814,8 @@
       if (!audioEl) return;
       if (document.hidden) audioEl.pause();
       else if (wanted) audioEl.play().catch(function () {});
+      var eq = btn.querySelector(".sog-eq");
+      if (eq) eq.classList.toggle("is-paused", document.hidden);
     });
     window.addEventListener("pagehide", function () { if (audioEl) audioEl.pause(); });
 
@@ -431,7 +831,8 @@
     return item;
   }
   function reportError(d) {
-    var b = el("button", "report-error", ICON.report + " گزارش خطا");
+    var b = el("button", "report-error", '<span class="report-art"></span>');
+    b.setAttribute("aria-label", "گزارش خطا");
     b.addEventListener("click", function () { openReportSheet(d); });
     return b;
   }
@@ -467,7 +868,7 @@
     sheet.setAttribute("aria-modal", "true");
     sheet.setAttribute("aria-label", "یادآوری مراسم");
 
-    var close = el("button", "report-close", '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>');
+    var close = el("button", "report-close", SogIcon("close", 22));
     close.type = "button"; close.setAttribute("aria-label", "بستن");
 
     sheet.appendChild(close);
@@ -509,7 +910,7 @@
         info.appendChild(el("span", "rr-meta",
           esc([c.nextYear ? "سالگرد بعدی: " + c.date : c.date, c.time_from ? "ساعت " + c.time_from : ""].filter(Boolean).join(" • "))));
         row.appendChild(info);
-        row.appendChild(el("span", "rr-check", '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'));
+        row.appendChild(el("span", "rr-check", SogIcon("check", 15)));
         row.addEventListener("click", function () {
           chosen[key] = !chosen[key];
           row.classList.toggle("is-on", chosen[key]);
@@ -553,30 +954,36 @@
     requestAnimationFrame(function () { back.classList.add("is-in"); sheet.classList.add("is-in"); });
   }
 
-  function openReportSheet(d) {
+  /* گزارش همدردی: دلیل‌ها مخصوص همان پیام است */
+  var COND_REPORT_TYPES = ["محتوای توهین‌آمیز یا نامناسب", "اطلاعات نادرست", "تبلیغات یا هرزنامه", "سایر"];
+
+  function openReportSheet(d, cd) {
     closeReportSheet();
+    var title = cd ? "گزارش همدردی" : "گزارش خطا";
+    var types = cd ? COND_REPORT_TYPES : REPORT_TYPES;
     var back = el("div", "sheet-backdrop");
     var sheet = el("div", "report-sheet");
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-modal", "true");
-    sheet.setAttribute("aria-label", "گزارش خطا");
+    sheet.setAttribute("aria-label", title);
 
-    var close = el("button", "report-close", '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>');
+    var close = el("button", "report-close", SogIcon("close", 22));
     close.type = "button";
     close.setAttribute("aria-label", "بستن");
 
     var form = el("form", "report-form");
     form.innerHTML =
-      '<h3 class="report-title">گزارش خطا</h3>' +
-      '<label class="report-field"><span>نوع خطا</span>' +
-      '<select name="type" required>' + REPORT_TYPES.map(function (t) {
+      '<h3 class="report-title">' + title + '</h3>' +
+      (cd ? '<p class="report-sub">گزارش شما برای ' + esc(cd.name) + ' (ثبت‌کننده‌ی این همدردی) و ادمین این صفحه ارسال می‌شود.</p>' : '') +
+      '<label class="report-field"><span>' + (cd ? "دلیل گزارش" : "نوع خطا") + '</span>' +
+      '<select name="type" required>' + types.map(function (t) {
         return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
       }).join("") + '</select></label>' +
       '<label class="report-field"><span>توضیحات</span>' +
       '<textarea name="note" rows="3" placeholder="چه چیزی درست نیست؟ کوتاه توضیح بدهید."></textarea></label>' +
       '<div class="report-field"><span>بارگذاری تصویر (اختیاری)</span>' +
       '<label class="report-upload"><input type="file" name="photo" accept="image/png,image/jpeg" hidden>' +
-      '<span class="up-ico"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="3" y="7" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 7l1.4-2.4h3.2L15 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>' +
+      '<span class="up-ico">' + SogIcon("camera", 26) + '</span>' +
       '<span class="up-hint">فرمت قابل پذیرش: png، jpg، jpeg</span></label></div>' +
       '<div class="report-actions">' +
       '<button type="button" class="btn-ghost" data-cancel>بی‌خیال</button>' +
@@ -612,16 +1019,35 @@
           type: fd.get("type"),
           note: fd.get("note") || "",
           at: Date.now(),
-          /* گیرنده‌ها: هم پشتیبانی سوگ، هم ثبت‌کننده‌ی آگهی */
-          to: ["sog-support", "listing-owner"],
+          /* گیرنده: گزارش همدردی به ثبت‌کننده‌ی همان همدردی؛ گزارش خطا به پشتیبانی و ثبت‌کننده‌ی آگهی */
+          condolence: cd ? (cd.db_id ? "db:" + cd.db_id : condKey(cd)) : null,
+          to: cd ? ["condolence-author"] : ["sog-support", "listing-owner"],
           owner: (d && d.owner_id) || null,
           status: "queued"
         });
         localStorage.setItem("sog:reports", JSON.stringify(box));
       } catch (err) {}
+      var targetId = d && d.id != null ? String(d.id) : String(id);
+      if (window.SogAdmin && SogAdmin.reportFiled) {
+        SogAdmin.reportFiled(cd ? "condolence" : "listing", targetId, cd ? (cd.db_id ? "db:" + cd.db_id : condKey(cd)) : "");
+      }
+      if (DB) {
+        var photo = fd.get("photo");
+        var up = photo && photo.size ? DB.upload(photo, "reports").catch(function () { return null; }) : Promise.resolve(null);
+        up.then(function (url) {
+          return DB.insert("reports", {
+            kind: cd ? "condolence" : "listing",
+            target_id: targetId,
+            target_ref: cd ? (cd.db_id ? "db:" + cd.db_id : "json:" + condKey(cd)) : null,
+            reporter: window.SogAdmin ? SogAdmin.deviceId() : null,
+            target_name: (d && d.deceased_name || "") + (cd ? " — همدردی «" + (cd.name || "") + "»" : ""),
+            type: String(fd.get("type") || ""), note: String(fd.get("note") || "").slice(0, 3000), photo_url: url
+          });
+        }).catch(function (er) { console.error(er); });
+      }
       form.replaceWith(el("div", "report-done",
-        '<div class="ok-ico"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
-        '<p>گزارش شما ثبت و برای پشتیبانی سوگ و ثبت‌کننده‌ی آگهی ارسال شد. با تشکر از همراهی‌تان.</p>'));
+        '<div class="ok-ico">' + SogIcon("check", 30) + '</div>' +
+        '<p>' + (cd ? "گزارش شما ثبت و برای ثبت‌کننده‌ی این همدردی و ادمین این صفحه ارسال شد." : "گزارش شما ثبت و برای پشتیبانی سوگ و ثبت‌کننده‌ی آگهی ارسال شد.") + ' با تشکر از همراهی‌تان.</p>'));
       setTimeout(closeReportSheet, 1800);
     });
   }
@@ -744,9 +1170,7 @@
     wrap.appendChild(el("p", "bio-text", fmtDesc(bio.text)));
     if (bio.gallery && bio.gallery.length) {
       /* چیدمان تصاویر همان چیزی است که هنگام ثبت انتخاب شده (پیش‌فرض: دو ستونه) */
-      var g = el("div", "bio-gallery lay-" + (bio.layout || "two"));
-      bio.gallery.forEach(function (src) { var i = el("img"); i.src = src; i.alt = ""; g.appendChild(i); });
-      wrap.appendChild(g);
+      wrap.appendChild(carousel(bio.gallery, function (n) { openLightbox(bio.gallery, n); }));
     }
     /* لینک اختیاری اینستاگرام درگذشته */
     if (bio.instagram) {
@@ -754,9 +1178,10 @@
       var ig = el("a", "bio-instagram");
       ig.href = "https://instagram.com/" + handle;
       ig.target = "_blank"; ig.rel = "noopener";
-      ig.innerHTML = '<span class="bi-ico"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="7" r="1.2" fill="currentColor"/></svg></span>' +
-        '<span class="bi-text">صفحه‌ی اینستاگرام</span>' +
-        '<span class="bi-handle">@' + esc(handle) + '</span>';
+      ig.innerHTML = '<span class="bi-ico">' + SogIcon("instagram", 22) + '</span>' +
+        '<span class="bi-info"><span class="bi-text">صفحه‌ی اینستاگرام درگذشته</span>' +
+        '<span class="bi-handle">@' + esc(handle) + '</span></span>' +
+        '<span class="bi-go">مشاهده</span>';
       wrap.appendChild(ig);
     }
 
@@ -797,7 +1222,8 @@
   }
 
   /* ---------- بلوک رویداد ---------- */
-  function eventBody(c) {
+  function eventBody(c, opts) {
+    opts = opts || {};
     var wrap = el("div");
     /* مراسمِ تمام‌شده خلاصه می‌شود: نقشه، مسیریابی، یادآوری و چیپ‌ها حذف می‌شوند
        و فقط زمان، مکان و تصاویر مراسم می‌ماند. */
@@ -865,7 +1291,8 @@
       wrap.appendChild(db);
     }
     /* تصاویر مراسم: عکس‌های آگهی + عکس‌هایی که صاحب عزا بعد از مراسم اضافه می‌کند */
-    wrap.appendChild(eventGallery(c));
+    /* مراسم پیش‌رو فقط متن دارد؛ تصاویر پس از برگزاری می‌آیند */
+    if (!opts.textOnly) wrap.appendChild(eventGallery(c));
     return wrap;
   }
   function markPast(acc, c) {
@@ -878,7 +1305,158 @@
     }
     return acc;
   }
-  function eventAccordion(c) { return markPast(accordion(c.title, eventBody(c)), c); }
+  /* مراسم پیش‌رو باز است (فقط متن)؛ سه ساعت پس از پایان مراسم بسته می‌شود */
+  var CLOSE_AFTER_HOURS = 3;
+  function eventEndMs(c) {
+    var n = eventNum(c && c.date);
+    if (!n || !window.SogUtil || !SogUtil.jalaliToGregorian) return 0;
+    var g = SogUtil.jalaliToGregorian(Math.floor(n / 10000), Math.floor(n / 100) % 100, n % 100);
+    function hm(t) {
+      var m = SogUtil.toEn(String(t || "")).match(/(\d{1,2})(?::(\d{2}))?/);
+      return m ? { h: +m[1], m: +(m[2] || 0) } : null;
+    }
+    var to = hm(c.time_to), from = hm(c.time_from);
+    var end = new Date(g.y, g.m - 1, g.d, 23, 59, 0, 0);
+    if (to) end = new Date(g.y, g.m - 1, g.d, to.h, to.m, 0, 0);
+    else if (from) end = new Date(g.y, g.m - 1, g.d, from.h + 2, from.m, 0, 0);   /* بدون ساعت پایان: دو ساعت پس از شروع */
+    return end.getTime();
+  }
+  function eventClosed(c) {
+    var end = eventEndMs(c);
+    if (!end) return isPastEvent(c);
+    return Date.now() > end + CLOSE_AFTER_HOURS * 3600000;
+  }
+  function eventAccordion(c) {
+    var closed = eventClosed(c);
+    return markPast(accordion(c.title, eventBody(c, { textOnly: !closed }), { open: !closed }), c);
+  }
+
+  /* ---------- کاروسل افقی ----------
+     اسکرول افقی با snap، بخشی از تصویر بعدی پیداست و خودکار می‌چرخد.
+     با دست زدن کاربر مکث می‌کند و بعد از چند ثانیه دوباره راه می‌افتد. */
+  function carousel(images, onOpen, extra) {
+    var box = el("div", "carousel");
+    var track = el("div", "car-track");
+
+    images.forEach(function (src, i) {
+      var slide = el("div", "car-slide");
+      var btn = el("button", "car-img"); btn.type = "button";
+      btn.style.backgroundImage = 'url("' + src + '")';
+      btn.setAttribute("aria-label", "بزرگ‌نمایی تصویر " + faNum(i + 1));
+      btn.addEventListener("click", function () { onOpen(i); });
+      slide.appendChild(btn);
+      if (extra) extra(slide, i);
+      track.appendChild(slide);
+    });
+    box.appendChild(track);
+
+    if (images.length < 2) return box;
+
+    var dots = el("div", "car-dots");
+    images.forEach(function (_, i) {
+      var d = el("span", "car-dot" + (i === 0 ? " is-on" : ""));
+      dots.appendChild(d);
+    });
+    box.appendChild(dots);
+
+    function slideAt() {
+      var first = track.firstChild;
+      return first ? first.getBoundingClientRect().width + 10 : 1;
+    }
+    /* در چیدمان راست‌به‌چپ، scrollLeft منفی می‌شود؛ جهت باید لحاظ شود
+       وگرنه scrollTo به صفر چسبانده می‌شود و کاروسل تکان نمی‌خورد. */
+    /* جهت باید هنگام استفاده خوانده شود، نه هنگام ساخت: عنصرِ هنوز
+       اضافه‌نشده به صفحه همیشه ltr گزارش می‌شود. */
+    function dir() { return getComputedStyle(track).direction === "rtl" ? -1 : 1; }
+    function current() { return Math.round(Math.abs(track.scrollLeft) / slideAt()); }
+    function goTo(n) { track.scrollTo({ left: dir() * n * slideAt(), behavior: "smooth" }); }
+    function markDots() {
+      var n = Math.min(images.length - 1, Math.max(0, current()));
+      Array.prototype.forEach.call(dots.children, function (d, i) {
+        d.classList.toggle("is-on", i === n);
+      });
+    }
+    track.addEventListener("scroll", markDots, { passive: true });
+
+    /* چرخش خودکار */
+    var paused = false, resume = null;
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce) {
+      var timer = setInterval(function () {
+        /* وقتی صفحه دوباره ساخته شد، تایمر قدیمی خودش را جمع می‌کند */
+        if (!document.body.contains(box)) { clearInterval(timer); return; }
+        if (paused || document.hidden) return;
+        var r = box.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;   /* بیرون از دید */
+        var next = current() + 1;
+        if (next >= images.length) next = 0;
+        goTo(next);
+      }, 4000);
+    }
+    function pause() {
+      paused = true;
+      clearTimeout(resume);
+      resume = setTimeout(function () { paused = false; }, 6000);
+    }
+    ["pointerdown", "touchstart", "wheel"].forEach(function (ev) {
+      track.addEventListener(ev, pause, { passive: true });
+    });
+
+    return box;
+  }
+
+  /* تصویر همدردی‌کننده: لمس آن بزرگش می‌کند، بی‌آنکه همدردی باز و بسته شود.
+     تصویر پیش‌فرضِ بی‌چهره بزرگ نمی‌شود. */
+  function zoomAvatar(img, src) {
+    if (!img || !src || /portrait-1\.svg$/.test(src)) return;
+    img.classList.add("zoomable");
+    img.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      popAvatar(img, src);
+    });
+  }
+
+  /* بزرگ‌نمایی درجا: تصویر از خودِ آواتار باز می‌شود و روی نام می‌نشیند؛ لمس هر جا می‌بندد */
+  function popAvatar(img, src) {
+    var old = document.querySelector(".av-pop");
+    if (old) old.remove();
+    var SIZE = 156, r = img.getBoundingClientRect();
+    /* دایره دقیقاً بالای نامِ همدردی‌کننده، هم‌مرکز با نام */
+    var head = img.closest(".cond-head");
+    var nameEl = head && head.querySelector(".cond-name");
+    var n = nameEl ? nameEl.getBoundingClientRect() : r;
+    var left = Math.min(Math.max(8, n.left + n.width / 2 - SIZE / 2), window.innerWidth - SIZE - 8);
+    var top = n.top - SIZE - 10;
+    var bar = document.querySelector(".detail-bar.is-in");
+    var minTop = (bar ? bar.getBoundingClientRect().bottom : 0) + 8;
+    if (top < minTop) top = n.bottom + 10;    /* جا نبود: زیر نام */
+    var pop = el("div", "av-pop");
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+    pop.style.width = pop.style.height = SIZE + "px";
+    pop.style.backgroundImage = 'url("' + src.replace(/"/g, "%22") + '")';
+    /* شروع از اندازه و جای آواتار */
+    pop.style.transformOrigin = (r.left + r.width / 2 - left) + "px " + (r.top + r.height / 2 - top) + "px";
+    pop.style.transform = "scale(" + (r.width / SIZE) + ")";
+    document.body.appendChild(pop);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { pop.classList.add("is-in"); pop.style.transform = ""; }); });
+    function close() {
+      document.removeEventListener("click", close, true);
+      window.removeEventListener("scroll", close, true);
+      document.removeEventListener("keydown", onKey);
+      pop.classList.remove("is-in");
+      pop.style.transform = "scale(" + (r.width / SIZE) + ")";
+      setTimeout(function () { pop.remove(); }, 220);
+    }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    setTimeout(function () {
+      document.addEventListener("click", close, true);
+      window.addEventListener("scroll", close, true);
+      document.addEventListener("keydown", onKey);
+    }, 0);
+  }
+
+  /* نمایشگر تمام‌صفحه‌ی مشترک (assets/js/lightbox.js) */
+  function openLightbox(images, start) { SogLightbox(images, start); }
 
   /* گالری مراسم؛ برای ثبت‌کننده امکان افزودن و حذف تصویر دارد */
   function eventGallery(c) {
@@ -892,11 +1470,7 @@
       var all = (c.gallery || []).concat(mine);
 
       if (all.length) {
-        box.appendChild(el("h3", "gallery-title", "تصاویر مراسم " + esc(c.title || "")));
-        var hs = el("div", "hscroll");
-        all.forEach(function (src, i) {
-          var t = el("div", "thumb");
-          t.style.backgroundImage = 'url("' + src + '")';
+        box.appendChild(carousel(all, function (n) { openLightbox(all, n); }, function (slide, i) {
           /* فقط تصاویری که خود کاربر اضافه کرده قابل حذف‌اند */
           if (owner && i >= (c.gallery || []).length) {
             var x = el("button", "thumb-x", "×"); x.type = "button";
@@ -906,17 +1480,15 @@
               SogStore.removeEventPhoto(id, key, i - (c.gallery || []).length);
               paint();
             });
-            t.appendChild(x);
+            slide.appendChild(x);
           }
-          hs.appendChild(t);
-        });
-        box.appendChild(hs);
+        }));
       }
 
       if (!owner) return;
 
       var add = el("label", "event-add-photo");
-      add.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+      add.innerHTML = SogIcon("plus", 18) +
         "<span>افزودن تصویر مراسم " + esc(c.title || "") + "</span>";
       var inp = document.createElement("input");
       inp.type = "file"; inp.accept = "image/png,image/jpeg"; inp.multiple = true; inp.hidden = true;
@@ -975,6 +1547,13 @@
   }
 
   /* ---------- سپاسگزاری ---------- */
+  /* سپاسگزاریِ زمان‌بندی‌شده: پیش از موعد فقط برای خانواده (صاحب آگهی) دیده می‌شود */
+  function ackVisible(d) {
+    var at = d.acknowledgment.publish_at;
+    if (!at || Date.now() >= new Date(at).getTime()) return true;
+    return ownerMode(d);
+  }
+
   function ackAccordion(ack) {
     var wrap = el("div");
     var owner = currentDetail && ownerMode(currentDetail);
@@ -988,6 +1567,13 @@
       view.innerHTML = "";
       var live = { text: currentText(), signature: ack.signature, date: ack.date };
 
+      /* پیش از موعد انتشار، فقط خانواده این متن را با زمان انتشار می‌بیند */
+      if (owner && ack.publish_at && Date.now() < new Date(ack.publish_at).getTime()) {
+        var at = new Date(ack.publish_at), j = SogUtil.gregorianToJalali(at.getFullYear(), at.getMonth() + 1, at.getDate());
+        var hm = faNum(("0" + at.getHours()).slice(-2) + ":" + ("0" + at.getMinutes()).slice(-2));
+        view.appendChild(el("p", "ack-sched", "این متن " + faNum(j.d) + " " + JMONTH_NAMES[j.m - 1] + " ساعت " + hm +
+          "، پس از مراسم ختم، خودکار برای همه نمایش داده می‌شود."));
+      }
       view.appendChild(el("p", "ack-text", fmtDesc(live.text)));
       var foot = el("div", "ack-foot");
       var st = el("div", "ack-story");
@@ -1065,14 +1651,16 @@
   /* ---------- ارتباط ---------- */
   /* لینک واقعی هر راه ارتباطی؛ اگر مقدارش نبود، شماره‌ی خانواده استفاده می‌شود */
   function contactHref(c, fallbackPhone) {
-    var v = c.value || fallbackPhone || "";
+    /* شماره‌ی پیش‌فرض فقط برای تماس و پیامک؛ پیام‌رسانی که فعال نشده، غیرفعال می‌ماند */
+    var v = c.value || (c.type === "call" || c.type === "sms" ? fallbackPhone : "") || "";
+    if (!String(v).trim()) return null;
     var phone = toEnNum(String(v)).replace(/[^\d+]/g, "");
     switch (c.type) {
       case "call": return phone ? "tel:" + phone : null;
       case "sms": return phone ? "sms:" + phone : null;
       case "whatsapp": return phone ? SogUtil.waLink(phone, "") : null;
       case "eitaa": return phone ? "https://eitaa.com/" + phone.replace(/^0/, "98") : null;
-      case "telegram": return "https://t.me/" + String(v).replace(/^@/, "");
+      case "telegram": return /^0?9\d{9}$/.test(phone) && !/[a-z]/i.test(String(v)) ? "https://t.me/+98" + phone.replace(/^0/, "") : "https://t.me/" + String(v).replace(/^@/, "");
       case "instagram": return "https://instagram.com/" + String(v).replace(/^@/, "");
       default: return null;
     }
@@ -1243,13 +1831,23 @@
   }
 
   /* همدردی خودِ کاربر: بالای فهرست و قابل ویرایش */
+  /* آیا این دستگاه به نیت همین درگذشته خیرات کرده است؟ */
+  function iDonated() {
+    return myDonations().some(function (x) { return String(x.listing) === String(id); });
+  }
+  var DONOR_BADGE = '<span class="donor-badge" title="به نیت درگذشته خیرات کرده است">' +
+    '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3.3 5 6.6 5c2 0 3.3 1.1 4.1 2.3h2.6C14.1 6.1 15.4 5 17.4 5c3.3 0 5.5 3.3 4.1 6.7C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>' +
+    "نیکوکار</span>";
+
   function myCondolenceItem(d, entry) {
     var item = el("div", "condolence-item is-mine is-open");
     var head = el("div", "cond-head");
-    head.innerHTML = '<span class="cond-logo mine-avatar">' +
-      '<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>' +
+    var av = myAvatar();
+    head.innerHTML = (av ? '<img class="cond-logo" src="' + esc(av) + '" alt="">'
+      : '<span class="cond-logo mine-avatar">' + SogIcon("user", 22) + '</span>') +
       '<span class="cond-name">' + esc(entry.name || "همدردی شما") + '</span>' +
-      '<span class="mine-badge">شما</span>';
+      (iDonated() ? DONOR_BADGE : "");
+    if (av) zoomAvatar(head.querySelector(".cond-logo"), av);
     var body = el("div", "cond-body");
     var innerB = el("div");
     var msg = el("div", "cond-message");
@@ -1263,9 +1861,12 @@
     var del = el("button", "mine-btn danger", "حذف"); del.type = "button";
     edit.addEventListener("click", function () { openCondolenceSheet(d, entry); });
     del.addEventListener("click", function () {
-      SogStore.setMyCondolence(id, null);
-      toast("همدردی شما حذف شد.");
-      render(d);
+      var gone = function () { SogStore.setMyCondolence(id, null); toast("همدردی شما حذف شد."); render(d); };
+      if (DB && entry.db_id && entry.token) {
+        del.disabled = true;
+        DB.rpc("delete_condolence", { p_id: entry.db_id, p_token: entry.token }).then(gone)
+          .catch(function () { del.disabled = false; toast("حذف نشد؛ اتصال اینترنت را بررسی کنید."); });
+      } else gone();
     });
     tools.appendChild(edit); tools.appendChild(del);
     msg.appendChild(tools);
@@ -1282,7 +1883,7 @@
     sheet.setAttribute("role", "dialog");
     sheet.setAttribute("aria-modal", "true");
 
-    var close = el("button", "report-close", '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>');
+    var close = el("button", "report-close", SogIcon("close", 22));
     close.type = "button";
 
     var form = el("form", "report-form");
@@ -1316,6 +1917,11 @@
         form.querySelector('input[name="melli"]').value = editing.melli || "";
       }
     }
+    /* نام از حساب کاربری پر می‌شود و قابل ویرایش است */
+    var profileName = "";
+    try { profileName = String(((window.SogStore && SogStore.getUser && SogStore.getUser()) || {}).name || "").trim(); } catch (e) {}
+    var nameIn = form.querySelector('input[name="name"]');
+    if (!editing && profileName) nameIn.value = profileName;
 
     /* ادارات و شرکت‌ها: ثبت با تأیید کد ملی */
     var kind = editing && editing.kind === "org" ? "org" : "person";
@@ -1326,6 +1932,9 @@
         b.classList.add("is-active");
         form.querySelector(".org-only").hidden = kind !== "org";
         form.querySelector('input[name="name"]').placeholder = kind === "org" ? "نام اداره یا شرکت" : "نام و نام خانوادگی";
+        /* نام شخص برای اداره معنی ندارد؛ با برگشت به «شخصی» دوباره پر می‌شود */
+        if (kind === "org" && profileName && nameIn.value.trim() === profileName) nameIn.value = "";
+        if (kind === "person" && profileName && !nameIn.value.trim()) nameIn.value = profileName;
       });
     });
 
@@ -1377,16 +1986,54 @@
         }
       }
       var t = SogUtil.todayJalali();
-      SogStore.setMyCondolence(id, {
-        name: fd.get("name"),
-        message: fd.get("message"),
+      var entry = {
+        name: String(fd.get("name") || "").trim(),
+        message: String(fd.get("message") || "").trim(),
         kind: kind,
-        melli: kind === "org" ? String(fd.get("melli") || "") : "",
+        melli: kind === "org" ? toEnNum(String(fd.get("melli") || "")).replace(/\D/g, "") : "",
         date: faNum(t.y) + "/" + faNum(t.m < 10 ? "0" + t.m : t.m) + "/" + faNum(t.d < 10 ? "0" + t.d : t.d)
+      };
+      var finish = function () {
+        SogStore.setMyCondolence(id, entry);
+        done();
+        toast(editing ? "همدردی شما ویرایش شد." : "همدردی شما ثبت شد.");
+        render(d);
+      };
+      if (!DB) { finish(); return; }
+
+      /* با Supabase: برای همه نمایش داده می‌شود؛ رمز ویرایش فقط روی همین دستگاه می‌ماند */
+      var sendBtn = form.querySelector('button[type="submit"]');
+      sendBtn.disabled = true;
+      var args = { p_name: entry.name, p_message: entry.message, p_kind: kind, p_melli: entry.melli || null };
+      /* عکس پروفایل یک‌بار بارگذاری می‌شود تا برای همه کنار همدردی دیده شود */
+      var av = myAvatar();
+      var avUp = !av ? Promise.resolve(null)
+        : /^https:/.test(av) ? Promise.resolve(av)
+        : (editing && editing.avatar_src === av && editing.avatar_url) ? Promise.resolve(editing.avatar_url)
+        : DB.upload(av, "avatars").catch(function () { return null; });
+      var call = avUp.then(function (avUrl) {
+        args.p_avatar = avUrl;
+        entry.avatar_src = av; entry.avatar_url = avUrl;
+        return editing && editing.db_id && editing.token
+        ? DB.rpc("edit_condolence", Object.assign({ p_id: editing.db_id, p_token: editing.token }, args)).then(function (ok) {
+            if (!ok) throw new Error("not found");
+            entry.db_id = editing.db_id; entry.token = editing.token;
+          })
+        : DB.rpc("add_condolence", Object.assign({ p_listing: String(id) }, args)).then(function (rows) {
+            var r = rows && rows[0];
+            if (!r) throw new Error("no id");
+            entry.db_id = r.id; entry.token = r.owner_token;
+          });
       });
-      done();
-      toast(editing ? "همدردی شما ویرایش شد." : "همدردی شما ثبت شد.");
-      render(d);
+      call.then(function () {
+        if (!iDonated()) return;
+        entry.donated = true;
+        return DB.rpc("mark_condolence_donated", { p_id: entry.db_id, p_token: entry.token }).catch(function () {});
+      }).then(finish).catch(function (err) {
+        console.error(err);
+        sendBtn.disabled = false;
+        toast("ثبت نشد؛ اتصال اینترنت را بررسی کنید و دوباره بفرستید.");
+      });
     });
   }
 
@@ -1426,6 +2073,47 @@
     return (r < 2 && c === r) || (r >= 2 && c === 11 - r);
   }
 
+  /* دوره‌ی همدردی برای یک تاریخ شمسی (یا امروز): ختم تا روز چهلم، چهلم تا سالگرد اول، سپس سالگردها */
+  var YEAR_ORD = ["", "", "دوم", "سوم", "چهارم", "پنجم", "ششم", "هفتم", "هشتم", "نهم", "دهم"];
+  var J_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+  /* «۱۴۰۴/۱۰/۱۳» یا «پنج‌شنبه ۱۷ مرداد ۱۴۰۴» → تاریخ */
+  function jDate(str) {
+    if (!str || !window.SogUtil) return null;
+    var t = toEnNum(str), y, m, dd;
+    var p = t.match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+    if (p) { y = +p[1]; m = +p[2]; dd = +p[3]; }
+    else {
+      var q = t.match(/(\d{1,2})\s+(\S+)\s+(\d{4})/);
+      if (!q || J_MONTHS.indexOf(q[2]) === -1) return null;
+      y = +q[3]; m = J_MONTHS.indexOf(q[2]) + 1; dd = +q[1];
+    }
+    if (!(m >= 1 && m <= 12 && dd >= 1 && dd <= 31)) return null;
+    var g = SogUtil.jalaliToGregorian(y, m, dd);
+    return { y: y, m: m, d: dd, t: new Date(g.y, g.m - 1, g.d).getTime() };
+  }
+  function condPeriod(d, dateStr) {
+    /* مبنا: تاریخ کامل درگذشت؛ در نبودش روز تشییع / اطلاعیه */
+    var death = jDate(d.death && d.death.date) || jDate(d.period_base);
+    if (!death) return null;
+    var t;
+    if (dateStr == null) { var n = new Date(); t = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); }
+    else { var j = jDate(dateStr); if (!j) return null; t = j.t; }
+    var fortieth = death.t + 39 * 86400000;   /* روز چهلم، با احتساب روز درگذشت */
+    /* اگر خانواده تاریخ مراسم چهلم را ثبت کرده (چند روز زودتر یا دیرتر)، همان مبنا است */
+    var ch = jDate(d.chehelom && !d.chehelom.empty && d.chehelom.date);
+    if (ch && ch.t > death.t + 30 * 86400000 && ch.t < death.t + 50 * 86400000) fortieth = ch.t;
+    if (t < fortieth) return { key: "khatm", order: 0, title: "همدردی‌های مراسم ختم", short: "مراسم ختم" };
+    var years = 0;
+    while (years < 200) {
+      var g = SogUtil.jalaliToGregorian(death.y + years + 1, death.m, death.d);
+      if (new Date(g.y, g.m - 1, g.d).getTime() > t) break;
+      years++;
+    }
+    if (!years) return { key: "chehelom", order: 1, title: "همدردی‌های چهلم", short: "چهلم" };
+    var name = years === 1 ? "سالگرد" : "سالگرد " + (YEAR_ORD[years] || faNum(years));
+    return { key: "salgard" + years, order: 1 + years, title: "همدردی‌های " + name, short: name };
+  }
+
   function condolenceSection(d) {
     var wrap = el("div");
     var inner = el("div");
@@ -1437,7 +2125,14 @@
     /* ---- نوار مدیریت صاحب عزا ---- */
     if (isOwner) {
       var bar = el("div", "owner-bar");
-      bar.appendChild(el("span", "owner-tag", "شما ثبت‌کننده‌ی این آگهی هستید"));
+      var managerOnly = SogStore.isManagerOnly && SogStore.isManagerOnly(id);
+      bar.appendChild(el("span", "owner-tag", managerOnly ? "شما مدیر این آگهی هستید" : "شما ثبت‌کننده‌ی این آگهی هستید"));
+      if (!managerOnly) {
+        var mg = el("button", "owner-btn", "مدیران آگهی");
+        mg.type = "button";
+        mg.addEventListener("click", function () { openManagersSheet(d); });
+        bar.appendChild(mg);
+      }
       var hideAll = el("button", "owner-btn" + (hidden.all ? " is-on" : ""),
         hidden.all ? "نمایش همه‌ی همدردی‌ها" : "مخفی‌کردن همه‌ی همدردی‌ها");
       hideAll.type = "button";
@@ -1449,10 +2144,7 @@
       inner.appendChild(bar);
     }
 
-    /* ---- همدردی خودِ کاربر، همیشه اول فهرست ---- */
     var mine = SogStore.getMyCondolence(id);
-    if (mine) inner.appendChild(myCondolenceItem(d, mine));
-
     var list = d.condolences.filter(function (cd) {
       if (hidden.all) return false;
       return hidden.items.indexOf(condKey(cd)) === -1;
@@ -1462,39 +2154,112 @@
       inner.appendChild(el("p", "cond-hidden-note", "همه‌ی همدردی‌ها فعلاً برای بازدیدکنندگان مخفی است."));
     }
 
-    var visible = list.slice(0, 5);
-    visible.forEach(function (cd) { inner.appendChild(condolenceItem(cd, d, isOwner)); });
+    var st = adminSet();
+    /* اول ۵ تا، سپس با هر «دیدن همدردی‌های بیشتر» ۷، بعد ۱۲، و از آن به بعد ۱۵ تا ۱۵ تا (از تنظیمات پنل) */
+    var PAGES = String(st.condPages || "5,7,12,15").replace(/[۰-۹]/g, function (x) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(x); })
+      .split(/[^0-9]+/).map(Number).filter(function (n) { return n > 0; });
+    if (!PAGES.length) PAGES = [5, 7, 12, 15];
 
-    if (list.length > 5) {
-      var more = el("button", "cond-more", "مشاهده بیشتر ▾");
-      var expanded = false;
+    /* فهرست در یک کادر، مثل کادر «فعالیت‌های من» در پروفایل؛ با «دیدن همدردی‌های بیشتر» */
+    function pagedList(items, into) {
+      var box = el("div", "cond-box");
+      var shown = 0, clicks = 0;
+      var more = el("button", "cond-more", "<span>دیدن همدردی‌های بیشتر</span>" + ICON.chevron);
+      more.type = "button";
+      function showMore(n) {
+        items.slice(shown, shown + n).forEach(function (cd) { box.appendChild(condolenceItem(cd, d, isOwner)); });
+        shown = Math.min(items.length, shown + n);
+        if (shown >= items.length && more.parentNode) more.remove();
+      }
       more.addEventListener("click", function () {
-        expanded = !expanded;
-        if (expanded) { list.slice(5).forEach(function (cd) { inner.insertBefore(condolenceItem(cd, d, isOwner), more); }); more.textContent = "بستن ▴"; }
-        else { location.reload(); }
+        clicks++;
+        showMore(PAGES[Math.min(clicks, PAGES.length - 1)]);
       });
-      inner.appendChild(more);
+      if (items.length) into.appendChild(box);
+      if (items.length > PAGES[0]) into.appendChild(more);
+      showMore(PAGES[0]);
     }
 
-    var actions = el("div", "cond-actions");
-    var reg = el("div", "cond-action");
-    var rb = el("button", "ca-btn", ICON.plus);
-    rb.addEventListener("click", function () { openCondolenceSheet(d); });
-    reg.appendChild(rb); reg.appendChild(el("span", null, "ثبت همدردی"));
+    /* همدردی‌های هر دوره جدا: ختم (تا روز چهلم)، چهلم (تا سالگرد)، سالگردها.
+       دوره‌های گذشته بسته می‌شوند؛ همدردی تازه زیر سربرگ دوره‌ی جاری ثبت می‌شود. */
+    var now = condPeriod(d, null);
+    if (!now) {
+      /* بدون تاریخ درگذشت: یک فهرست ساده مثل قبل */
+      if (mine) inner.appendChild(myCondolenceItem(d, mine));
+      pagedList(list, inner);
+    } else {
+      var groups = {};
+      list.forEach(function (cd) {
+        var p = condPeriod(d, cd.date) || now;
+        (groups[p.key] = groups[p.key] || { p: p, items: [] }).items.push(cd);
+      });
+      var minePeriod = mine ? (condPeriod(d, mine.date) || now) : null;
+      if (minePeriod && !groups[minePeriod.key]) groups[minePeriod.key] = { p: minePeriod, items: [] };
+      if (!groups[now.key]) groups[now.key] = { p: now, items: [] };
 
-    // شمع مجازی / صلوات‌شمار تعاملی
+      Object.keys(groups).map(function (k) { return groups[k]; })
+        .sort(function (a, b) { return b.p.order - a.p.order; })
+        .forEach(function (g) {
+          var cur = g.p.key === now.key;
+          var n = g.items.length + (minePeriod && minePeriod.key === g.p.key ? 1 : 0);
+          var sec = el("div", "cond-period" + (cur ? " is-current" : ""));
+          var head = el(cur ? "div" : "button", "cp-head");
+          head.innerHTML = '<span class="cp-title">' + esc(g.p.title) + "</span>" +
+            '<span class="cp-meta">' + (cur ? "در حال ثبت" : faNum(n) + " همدردی · بسته شد") + "</span>" +
+            (cur ? "" : ICON.chevron);
+          sec.appendChild(head);
+          var bodyP = el("div", "cp-body");
+          if (minePeriod && minePeriod.key === g.p.key) bodyP.appendChild(myCondolenceItem(d, mine));
+          pagedList(g.items, bodyP);
+          if (cur && !n) bodyP.appendChild(el("p", "cp-empty", "هنوز همدردی‌ای برای " + g.p.short + " ثبت نشده است."));
+          if (!cur) {
+            head.type = "button";
+            head.setAttribute("aria-expanded", "false");
+            bodyP.hidden = true;
+            head.addEventListener("click", function () {
+              bodyP.hidden = !bodyP.hidden;
+              head.setAttribute("aria-expanded", bodyP.hidden ? "false" : "true");
+              sec.classList.toggle("is-open", !bodyP.hidden);
+            });
+          }
+          sec.appendChild(bodyP);
+          inner.appendChild(sec);
+        });
+    }
+
+    /* پایین بخش: دو کاشی «خیریه» و «ثبت همدردی» */
+    var tiles = el("div", "cond-tiles");
+    var charity = el("button", "cond-tile");
+    charity.type = "button";
+    var given = myDonations().filter(function (x) { return String(x.listing) === String(id); }).length;
+    charity.innerHTML = '<span class="ct-ic">' + SogIcon("charity", 32, 1.35) + "</span><span>خیریه</span>" +
+      (given ? '<small class="ct-note">شما ' + faNum(given) + " بار خیرات کرده‌اید</small>" : "");
+    charity.addEventListener("click", function () { loadCharities().then(function () { openCharitySheet(d); }); });
+    var reg = el("button", "cond-tile");
+    reg.type = "button";
+    reg.innerHTML = '<span class="ct-ic">' + ICON.plus + "</span><span>ثبت همدردی</span>";
+    reg.addEventListener("click", function () { openCondolenceSheet(d); });
+    tiles.appendChild(charity); tiles.appendChild(reg);
+    inner.appendChild(tiles);
+    if (!LATER.candle) {
+      var actions = el("div", "cond-actions");
+      actions.appendChild(candleAction(d));
+      inner.appendChild(actions);
+    }
+
+    return accordion("همدردی با خانواده سوگوار", inner, { open: true });
+  }
+  /* شمع مجازی / صلوات‌شمار — فعلاً نمایش داده نمی‌شود (LATER.candle) */
+  function candleAction(d) {
     var baseCount = parseInt(toEnNum(d.condolence_count || "0").replace(/\D/g, ""), 10) || 0;
     var cnt = el("div", "cond-action");
     var cb = el("button", "ca-btn candle", ICON.candle);
     var cntLabel = el("span", null, faNum(baseCount + SogStore.getSalavat(id)));
-    var already = SogStore.hasCandle(id);
-
     function paintCandle() {
       cb.classList.toggle("is-lit", SogStore.hasCandle(id));
       cb.setAttribute("aria-label", SogStore.hasCandle(id) ? "شما شمع روشن کرده‌اید" : "روشن‌کردن شمع");
     }
     paintCandle();
-
     cb.addEventListener("click", function () {
       if (!SogStore.lightCandle(id)) {
         /* هر کاربر فقط یک‌بار می‌تواند شمع روشن کند */
@@ -1507,11 +2272,9 @@
       paintCandle();
     });
     cnt.appendChild(cb); cnt.appendChild(cntLabel);
-    actions.appendChild(reg); actions.appendChild(cnt);
-    inner.appendChild(actions);
-
-    return accordion("همدردی با خانواده سوگوار", inner, { open: true });
+    return cnt;
   }
+
   function condolenceItem(cd, d, isOwner) {
     var item = el("div", "condolence-item");
     var head = el("button", "cond-head");
@@ -1520,12 +2283,17 @@
     var logo = '<img class="cond-logo" src="' + esc(cd.logo) + '" alt="">';
     /* همدردی اداریِ تأییدشده نشان می‌گیرد */
     var verified = cd.kind === "org" && cd.verified
-      ? '<span class="cond-verified" title="تأییدشده"><svg viewBox="0 0 24 24" width="11" height="11"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+      ? '<span class="cond-verified" title="تأییدشده">' + SogIcon("check", 11) + '</span>'
       : "";
-    head.innerHTML = logo + '<span class="cond-name">' + esc(cd.name) + verified + '</span>' + ICON.chevron;
+    head.innerHTML = logo + '<span class="cond-name">' + esc(cd.name) + verified + '</span>' + (cd.donated ? DONOR_BADGE : "") + ICON.chevron;
+    zoomAvatar(head.querySelector(".cond-logo"), cd.logo);
     var body = el("div", "cond-body");
     var inner = el("div");
-    var msg = el("div", "cond-message", "<p>" + fmtDesc(cd.message) + "</p><time>" + esc(cd.date) + "</time>");
+    var msg = el("div", "cond-message no-copy", "<p>" + fmtDesc(cd.message) + "</p>");
+    /* متن همدردی دیگران قابل انتخاب و کپی نیست */
+    ["copy", "cut", "contextmenu", "selectstart"].forEach(function (ev) {
+      msg.addEventListener(ev, function (e) { e.preventDefault(); });
+    });
 
     var tools = el("div", "mine-tools");
 
@@ -1541,9 +2309,18 @@
       });
       tools.appendChild(hide);
     }
+    /* هر همدردی قابل گزارش است؛ گزارش به ثبت‌کننده‌ی همان همدردی می‌رود */
+    var rep = el("button", "mine-btn cond-report", ICON.report + " گزارش");
+    rep.type = "button";
+    rep.setAttribute("aria-label", "گزارش همدردی");
+    rep.addEventListener("click", function (e) { e.stopPropagation(); openReportSheet(d, cd); });
+    tools.appendChild(rep);
+    /* تاریخ هم‌ردیفِ دکمه‌ی گزارش، سمت چپ */
+    tools.appendChild(el("time", "cond-date", esc(cd.date)));
     msg.appendChild(tools);
 
-    inner.appendChild(msg); body.appendChild(inner);
+    inner.appendChild(msg);
+    body.appendChild(inner);
     item.appendChild(head); item.appendChild(body);
     return item;
   }
@@ -1551,15 +2328,14 @@
   /* ---------- اشتراک‌گذاری کارت زیبا (تصویر) ---------- */
   function fitText(ctx, text, maxW, baseSize) {
     var size = baseSize;
-    do { ctx.font = "700 " + size + "px Vazirmatn, Tahoma"; size -= 2; }
+    do { ctx.font = "700 " + size + "px IRANSansX, Tahoma"; size -= 2; }
     while (ctx.measureText(text).width > maxW && size > 30);
     return ctx.font;
   }
   /* تصویر متوفی به‌صورت دایره‌ای روی کارت */
   function drawPortrait(x, img, cx, cy, r) {
-    var rg = x.createRadialGradient(cx, cy, r * 0.7, cx, cy, r * 1.9);
-    rg.addColorStop(0, "rgba(217,154,91,.30)"); rg.addColorStop(1, "rgba(217,154,91,0)");
-    x.fillStyle = rg; x.beginPath(); x.arc(cx, cy, r * 1.9, 0, 7); x.fill();
+    /* حلقه‌ی تک‌رنگ دور تصویر (بدون گرادیان) */
+    x.fillStyle = "rgba(217,154,91,.14)"; x.beginPath(); x.arc(cx, cy, r * 1.25, 0, 7); x.fill();
 
     x.save();
     x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip();
@@ -1580,7 +2356,7 @@
   function drawCeremonyBadge(x, label, cx, cy) {
     /* اندازه‌ی متن کم می‌شود تا کادر از عرض کارت بیرون نزند */
     var size = 40, maxW = x.canvas.width - 260;
-    do { x.font = "700 " + size + "px Vazirmatn, Tahoma"; size -= 2; }
+    do { x.font = "700 " + size + "px IRANSansX, Tahoma"; size -= 2; }
     while (x.measureText(label).width > maxW && size > 26);
     var w = x.measureText(label).width + 76, h = 78, r = 20;
     var left = cx - w / 2, top = cy - h / 2;
@@ -1600,11 +2376,25 @@
 
   /* برچسب نوع مراسم از روی مراسم‌های آگهی */
   function ceremonyLabel(d) {
+    /* اطلاعیه‌ی سوگ فوری هنوز مراسمی ندارد */
+    var lst = ALL_LISTINGS.filter(function (x) { return String(x.id) === String(d.id != null ? d.id : id); })[0];
+    if (lst && (lst.is_notice || !(lst.ceremony_labels && lst.ceremony_labels.length))) return "اطلاعیه درگذشت";
     var names = (d.ceremonies || []).map(function (c) { return c.title; }).filter(Boolean);
     if (d.chehelom && d.chehelom.title) names.push(d.chehelom.title);
     var uniq = [];
     names.forEach(function (n) { if (uniq.indexOf(n) === -1) uniq.push(n); });
     return uniq.length ? uniq.slice(0, 2).join(" / ") : "مراسم یادبود";
+  }
+
+  /* کپسول‌های مراسم روی استوری: هر مراسم یک کپسول (اطلاعیه: «اطلاعیه درگذشت») */
+  function ceremonyPills(d) {
+    var lst = ALL_LISTINGS.filter(function (x) { return String(x.id) === String(d.id != null ? d.id : id); })[0];
+    if (lst && (lst.is_notice || !(lst.ceremony_labels && lst.ceremony_labels.length))) return ["اطلاعیه درگذشت"];
+    var names = (d.ceremonies || []).map(function (c) { return c.title; }).filter(Boolean);
+    if (d.chehelom && d.chehelom.title) names.push(d.chehelom.title);
+    var uniq = [];
+    names.forEach(function (n) { if (uniq.indexOf(n) === -1) uniq.push(n); });
+    return uniq.length ? uniq.slice(0, 3) : ["مراسم یادبود"];
   }
 
   /* فقط نام طایفه‌ی پدری و مادری */
@@ -1619,13 +2409,12 @@
   function makeCard(d, portrait) {
     var W = 1080, H = 1350, x = document.createElement("canvas").getContext("2d");
     x.canvas.width = W; x.canvas.height = H;
-    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#181410"); g.addColorStop(1, "#0a0a0a");
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#121010"; x.fillRect(0, 0, W, H);
     // قاب
     x.strokeStyle = "rgba(217,154,91,.35)"; x.lineWidth = 3; x.strokeRect(40, 40, W - 80, H - 80);
     x.direction = "rtl"; x.textAlign = "center";
     // برند
-    x.fillStyle = "#d99a5b"; x.font = "700 46px Vazirmatn, Tahoma"; x.fillText("سوگ", W / 2, 150);
+    x.fillStyle = "#d99a5b"; x.font = "700 46px IRANSansX, Tahoma"; x.fillText("سوگ", W / 2, 150);
     // تصویر متوفی (به‌جای شمع)
     drawPortrait(x, portrait, W / 2, 420, 190);
     // کادر نوع مراسم (به‌جای «به یادِ»)
@@ -1633,23 +2422,23 @@
     // نام
     x.fillStyle = "#f4f4f4"; fitText(x, d.deceased_name, W - 200, 82); x.fillText(d.deceased_name, W / 2, 800);
     // زیرعنوان
-    if (d.subtitle) { x.fillStyle = "#bdbdbd"; x.font = "400 40px Vazirmatn, Tahoma"; x.fillText(d.subtitle, W / 2, 866); }
+    if (d.subtitle) { x.fillStyle = "#bdbdbd"; x.font = "400 40px IRANSansX, Tahoma"; x.fillText(d.subtitle, W / 2, 866); }
     // خط
     x.strokeStyle = "#333"; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 160, 920); x.lineTo(W / 2 + 160, 920); x.stroke();
     // تاریخ‌ها
-    x.fillStyle = "#d9d9d9"; x.font = "400 44px Vazirmatn, Tahoma";
+    x.fillStyle = "#d9d9d9"; x.font = "400 44px IRANSansX, Tahoma";
     var line = "";
     if (d.birth && d.birth.date) line += d.birth.date;
     if (d.death && d.death.date) line += (line ? "  —  " : "") + d.death.date;
     if (line) x.fillText(line, W / 2, 988);
     // شهر
     var city = (d.death && d.death.place) || deceasedCity || "";
-    if (city) { x.fillStyle = "#9a9a9a"; x.font = "400 38px Vazirmatn, Tahoma"; x.fillText(city, W / 2, 1050); }
+    if (city) { x.fillStyle = "#9a9a9a"; x.font = "400 38px IRANSansX, Tahoma"; x.fillText(city, W / 2, 1050); }
     // طایفه‌ی پدری و مادری (زیر شهر)
     var tribes = tribesLine(d);
-    if (tribes) { x.fillStyle = "#8c7a5e"; x.font = "400 34px Vazirmatn, Tahoma"; x.fillText(tribes, W / 2, 1110); }
+    if (tribes) { x.fillStyle = "#8c7a5e"; x.font = "400 34px IRANSansX, Tahoma"; x.fillText(tribes, W / 2, 1110); }
     // پاورقی
-    x.fillStyle = "#7a6a4f"; x.font = "400 34px Vazirmatn, Tahoma"; x.fillText("مشاهده‌ی آگهی و مراسم‌ها در سایت سوگ", W / 2, H - 110);
+    x.fillStyle = "#7a6a4f"; x.font = "400 34px IRANSansX, Tahoma"; x.fillText("مشاهده‌ی آگهی و مراسم‌ها در سایت سوگ", W / 2, H - 110);
     return x.canvas;
   }
 
@@ -1697,59 +2486,164 @@
     return list.filter(Boolean)[0] || null;
   }
 
-  /* استوری سپاسگزاری: متن تشکر خانواده در قالب استوری */
+  /* استوری سپاسگزاری: کارت تیره با تصویر و نام در بالا، متن تشکر، امضا و
+     نوار «اطلاعات بیشتر در سایت سوگ» در پایین.
+     ارتفاع کارت به اندازه‌ی متن است و کل گروه در قاب استوری وسط می‌نشیند. */
   function makeAckStory(d, ack, portrait, logo) {
     var W = 1080, H = 1920, x = document.createElement("canvas").getContext("2d");
     x.canvas.width = W; x.canvas.height = H;
+    x.direction = "rtl";
 
-    var g = x.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#1b1611"); g.addColorStop(.55, "#100e0c"); g.addColorStop(1, "#070707");
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    var glow = x.createRadialGradient(W / 2, 420, 60, W / 2, 420, 620);
-    glow.addColorStop(0, "rgba(217,154,91,.13)"); glow.addColorStop(1, "rgba(217,154,91,0)");
-    x.fillStyle = glow; x.fillRect(0, 0, W, H);
-    x.strokeStyle = "rgba(217,154,91,.35)"; x.lineWidth = 3; x.strokeRect(48, 48, W - 96, H - 96);
+    x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
 
-    x.direction = "rtl"; x.textAlign = "center";
-    if (logo) x.drawImage(logo, W / 2 - 55, 110, 110, 110);
+    var CX = 56, CW = W - CX * 2, PAD = 52, innerW = CW - PAD * 2;
+    var PH = 230, HEAD_GAP = 110, SIGN_GAP = 130;
+    var FOOT_H = 132, FOOT_GAP = 30, MARGIN = 110;
 
-    drawPortrait(x, portrait, W / 2, 450, 150);
-    drawCeremonyBadge(x, "سپاسگزاری", W / 2, 650);
+    /* ۱) اندازه‌ی متن را طوری انتخاب می‌کنیم که گروه در ارتفاع قاب جا شود */
+    /* هر خطِ نوشته‌شده جدا می‌ماند؛ خط خالی یعنی فاصله‌ی بین پاراگراف‌ها */
+    var paras = String(ack && ack.text ? ack.text : "").replace(/^\s+|\s+$/g, "").split("\n")
+      .map(function (t) { return t.trim(); });
+    var roomForCard = H - MARGIN * 2 - FOOT_H - FOOT_GAP;
+    var fixed = PAD + PH + HEAD_GAP + SIGN_GAP + 24 + PAD;   /* همه‌چیز جز خود متن */
 
-    x.fillStyle = "#f4f4f4"; fitText(x, d.deceased_name, W - 200, 60);
-    x.fillText(d.deceased_name, W / 2, 760);
-
-    x.strokeStyle = "#333"; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(W / 2 - 180, 810); x.lineTo(W / 2 + 180, 810); x.stroke();
-
-    /* متن سپاسگزاری با اندازه‌ی خودتنظیم تا در کادر جا شود */
-    var text = String(ack && ack.text ? ack.text : "");
-    var size = 42, lineH, used, maxW = W - 220, boxTop = 880, boxBottom = H - 330;
-    do {
-      x.font = "400 " + size + "px Vazirmatn, Tahoma";
-      lineH = Math.round(size * 1.9);
-      used = measureWrapped(x, text, maxW, lineH);
+    var size = 42, lineH, gap, textH;
+    while (true) {
+      x.font = "400 " + size + "px IRANSansX, Tahoma";
+      lineH = Math.round(size * 1.75);
+      gap = lineH;   /* خط خالی = یک سطر فاصله */
+      textH = paras.reduce(function (sum, t) {
+        return sum + (t ? measureWrapped(x, t, innerW, lineH) : gap);
+      }, 0);
+      if (textH < 0) textH = 0;
+      if (fixed + textH <= roomForCard || size <= 22) break;
       size -= 2;
-    } while (used > (boxBottom - boxTop) && size > 22);
-
-    x.fillStyle = "#e2e2e2";
-    wrapText(x, text, W / 2, boxTop + lineH, maxW, lineH);
-
-    /* امضا و تاریخ */
-    var signY = boxTop + used + 90;
-    if (signY > H - 240) signY = H - 240;
-    if (ack && ack.signature) {
-      x.fillStyle = "#d99a5b"; x.font = "700 40px Vazirmatn, Tahoma";
-      x.fillText(ack.signature, W / 2, signY);
-    }
-    if (ack && ack.date) {
-      x.fillStyle = "#8c7a5e"; x.font = "400 34px Vazirmatn, Tahoma";
-      x.fillText(ack.date, W / 2, signY + 54);
     }
 
-    x.fillStyle = "#7a6a4f"; x.font = "400 32px Vazirmatn, Tahoma";
-    x.fillText("اطلاعات بیشتر در سوگ", W / 2, H - 130);
+    var CH = fixed + textH;
+    var groupH = CH + FOOT_GAP + FOOT_H;
+    var CY = Math.round((H - groupH) / 2);
+
+    /* ۲) کارت */
+    roundPath(x, CX, CY, CW, CH, 40);
+    x.fillStyle = "#121212"; x.fill();
+    x.strokeStyle = "rgba(255,255,255,.16)"; x.lineWidth = 3; x.stroke();
+
+    var right = CX + CW - PAD, left = CX + PAD;
+
+    /* سربرگ: تصویر سمت چپ، برچسب و نام سمت راست */
+    var phTop = CY + PAD;
+    drawFramedPhoto(x, portrait, left, phTop, PH, PH, 22);
+
+    /* برچسب «سپاسگزاری» داخل کادر گرد نارنجیِ تیره */
+    x.textAlign = "right";
+    x.font = "700 36px IRANSansX, Tahoma";
+    var bw = x.measureText("سپاسگزاری").width + 56, bh = 64, bTop = phTop + 30;
+    roundPath(x, right - bw, bTop, bw, bh, 14);
+    x.fillStyle = "#33241a"; x.fill();
+    x.fillStyle = "#f07d1f";
+    x.fillText("سپاسگزاری", right - 28, bTop + 44);
+
+    /* «شادروان» در خط اول و نام در خط دوم */
+    x.fillStyle = "#f4f4f4";
+    var nameSize = 50;
+    do { x.font = "700 " + nameSize + "px IRANSansX, Tahoma"; nameSize -= 2; }
+    while (x.measureText(d.deceased_name).width > innerW - PH - 40 && nameSize > 30);
+    x.fillText("شادروان", right - 12, bTop + bh + 76);
+    x.fillText(d.deceased_name, right - 12, bTop + bh + 76 + Math.round(nameSize * 1.5));
+
+    /* ۳) متن */
+    x.fillStyle = "#dcdcdc";
+    x.font = "400 " + size + "px IRANSansX, Tahoma";
+    var y = phTop + PH + HEAD_GAP + lineH;
+    /* متن وسط‌چین، با همان شکستن خط‌هایی که خانواده نوشته است */
+    x.textAlign = "center";
+    paras.forEach(function (t) {
+      if (!t) { y += gap; return; }
+      wrapLines(x, t, innerW).forEach(function (ln) { x.fillText(ln, CX + CW / 2, y); y += lineH; });
+    });
+
+    /* ۴) امضا و تاریخ کنار هم، وسط کارت */
+    var signY = phTop + PH + HEAD_GAP + textH + SIGN_GAP;
+    var sign = [ack && ack.signature, ack && ack.date].filter(Boolean).join("     ");
+    if (sign) {
+      x.textAlign = "center";
+      x.fillStyle = "#e6e6e6"; x.font = "400 36px IRANSansX, Tahoma";
+      x.fillText(sign, CX + CW / 2, signY);
+    }
+
+    /* ۵) نوار پایین: لوگو، متن و فلش */
+    var fy = CY + CH + FOOT_GAP;
+    roundPath(x, CX, fy, CW, FOOT_H, 34);
+    x.fillStyle = "#151515"; x.fill();
+    x.strokeStyle = "rgba(255,255,255,.08)"; x.lineWidth = 2; x.stroke();
+
+    if (logo) {
+      var LS = 84, lx = CX + 30, ly = fy + (FOOT_H - LS) / 2;
+      roundPath(x, lx, ly, LS, LS, 18);
+      x.save(); x.clip();
+      x.fillStyle = "#fff"; x.fillRect(lx, ly, LS, LS);
+      x.drawImage(logo, lx + 4, ly + 4, LS - 8, LS - 8);
+      x.restore();
+    }
+
+    /* متن وسط نوار و فلش دقیقاً کنارش، تا روی هم نیفتند */
+    var label = "اطلاعات بیشتر در سایت سوگ";
+    x.font = "700 38px IRANSansX, Tahoma";
+    var tw = x.measureText(label).width;
+    var cxLabel = CX + CW / 2 + 40;
+    x.textAlign = "center";
+    x.fillStyle = "#e8e8e8";
+    x.fillText(label, cxLabel, fy + FOOT_H / 2 + 14);
+
+    var ax = cxLabel - tw / 2 - 46, ay = fy + FOOT_H / 2;
+    x.strokeStyle = "#9a9a9a"; x.lineWidth = 4;
+    x.lineCap = "round"; x.lineJoin = "round";
+    x.beginPath(); x.moveTo(ax - 16, ay - 8); x.lineTo(ax, ay + 10); x.lineTo(ax + 16, ay - 8); x.stroke();
+
+    x.textAlign = "center";
     return x.canvas;
+  }
+
+  /* متن راست‌چینِ دوطرفه‌چین: فاصله‌ی بین کلمات کشیده می‌شود تا هر سطر
+     (جز سطر آخر) هر دو لبه را پر کند. */
+  function drawJustified(ctx, text, right, y, maxW, lineH) {
+    var words = String(text).split(/\s+/).filter(Boolean), lines = [], line = [];
+    words.forEach(function (w) {
+      var test = line.concat(w).join(" ");
+      if (ctx.measureText(test).width > maxW && line.length) { lines.push(line); line = [w]; }
+      else line.push(w);
+    });
+    if (line.length) lines.push(line);
+
+    var space = ctx.measureText(" ").width;
+    lines.forEach(function (ws, i) {
+      var ly = y + i * lineH;
+      var last = i === lines.length - 1;
+      if (last || ws.length < 2) { ctx.textAlign = "right"; ctx.fillText(ws.join(" "), right, ly); return; }
+      var wordsW = ws.reduce(function (sum, w) { return sum + ctx.measureText(w).width; }, 0);
+      var extra = (maxW - wordsW) / (ws.length - 1);
+      if (extra < space) extra = space;          /* هرگز از فاصله‌ی عادی کمتر نشود */
+      ctx.textAlign = "right";
+      var cursor = right;
+      ws.forEach(function (w) {
+        ctx.fillText(w, cursor, ly);
+        cursor -= ctx.measureText(w).width + extra;
+      });
+    });
+    ctx.textAlign = "right";
+  }
+
+  /* متن را به سطرهایی که در عرض جا می‌شوند می‌شکند */
+  function wrapLines(ctx, text, maxW) {
+    var words = String(text).split(/\s+/).filter(Boolean), lines = [], line = "";
+    words.forEach(function (w) {
+      var test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    return lines;
   }
 
   /* ارتفاع مورد نیاز متن چندخطی را حساب می‌کند (بدون کشیدن) */
@@ -1801,7 +2695,7 @@
   function drawOutlinePill(x, label, cx, cy, opt) {
     opt = opt || {};
     var size = opt.size || 42, maxW = (opt.maxW || x.canvas.width - 300);
-    do { x.font = "700 " + size + "px Vazirmatn, Tahoma"; size -= 2; }
+    do { x.font = "700 " + size + "px IRANSansX, Tahoma"; size -= 2; }
     while (x.measureText(label).width > maxW && size > 24);
     var w = x.measureText(label).width + (opt.padX || 80), h = opt.h || 86, r = h / 2;
     roundPath(x, cx - w / 2, cy - h / 2, w, h, r);
@@ -1826,73 +2720,14 @@
     return out.slice(0, 2);
   }
 
-  function makeStory(d, portrait, logo) {
-    var W = 1080, H = 1920, x = document.createElement("canvas").getContext("2d");
-    x.canvas.width = W; x.canvas.height = H;
 
-    /* پس‌زمینه‌ی تمام‌مشکی */
-    x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
-
-    x.direction = "rtl"; x.textAlign = "center";
-
-    /* کارت اصلی */
-    var cardL = 64, cardT = 70, cardW = W - 128, cardH = 1560;
-    roundPath(x, cardL, cardT, cardW, cardH, 60);
-    x.fillStyle = "#070707"; x.fill();
-    x.strokeStyle = "rgba(255,255,255,.14)"; x.lineWidth = 3; x.stroke();
-
-    /* تصویر متوفی */
-    var phL = cardL + 56, phT = cardT + 50, phW = cardW - 112, phH = 980;
-    drawFramedPhoto(x, portrait, phL, phT, phW, phH, 46);
-
-    var y = phT + phH + 96;
-
-    /* نوع مراسم */
-    var cl = ceremonyLabel(d);
-    if (cl) { drawOutlinePill(x, cl, W / 2, y, { size: 42, maxW: cardW - 180 }); y += 120; }
-
-    /* نام و نام خانوادگی (حداکثر دو سطر) */
-    x.fillStyle = "#ffffff";
-    fitText(x, d.deceased_name, cardW - 150, 88);
-    var lines = wrapName(x, d.deceased_name, cardW - 150);
-    lines.forEach(function (ln, i) { x.fillText(ln, W / 2, y + 30 + i * 104); });
-    y += 30 + (lines.length - 1) * 104;
-
-    /* شرح کوتاه */
-    if (d.subtitle) {
-      x.fillStyle = "#9a9a9a"; x.font = "400 42px Vazirmatn, Tahoma";
-      x.fillText(d.subtitle, W / 2, y + 86);
-      y += 86;
-    }
-
-    /* پدر و طایفه */
-    var fl = fatherLine(d);
-    if (fl) drawOutlinePill(x, fl, W / 2, y + 116, { size: 38, maxW: cardW - 180, h: 82 });
-
-    /* نوار پایانی: اطلاعات بیشتر در سایت سوگ */
-    var barW = 720, barH = 104, barL = (W - barW) / 2, barT = cardT + cardH + 60;
-    roundPath(x, barL, barT, barW, barH, 32);
-    x.fillStyle = "#1a1a1a"; x.fill();
-    x.strokeStyle = "rgba(255,255,255,.10)"; x.lineWidth = 2; x.stroke();
-    x.fillStyle = "#ffffff"; x.font = "700 44px Vazirmatn, Tahoma";
-    x.textBaseline = "middle";
-    x.fillText("اطلاعات بیشتر در سایت سوگ", W / 2 + 34, barT + barH / 2 + 2);
-    x.textBaseline = "alphabetic";
-
-    /* فلش رو به پایین سمت چپ متن */
-    var ax = barL + 84, ay = barT + barH / 2 - 8;
-    x.strokeStyle = "#ffffff"; x.lineWidth = 6; x.lineCap = "round"; x.lineJoin = "round";
-    x.beginPath(); x.moveTo(ax - 22, ay - 6); x.lineTo(ax, ay + 18); x.lineTo(ax + 22, ay - 6); x.stroke();
-
-    return x.canvas;
-  }
 
   /* پیش‌نمایش استوری + دکمه‌های ذخیره و اشتراک */
   function openStory(d, ack) {
     var run = function () {
       Promise.all([loadPortrait(d), loadLogo()]).then(function (res) {
         var portrait = res[0], logo = res[1];
-        var canvas = ack ? makeAckStory(d, ack, portrait, logo) : makeStory(d, portrait, logo);
+        var canvas = ack ? makeAckStory(d, ack, portrait, logo) : SogStoryMaker.draw(d, portrait, logo, ceremonyPills(d));
         canvas.toBlob(function (blob) {
           var url = URL.createObjectURL(blob);
           var fileName = (ack ? "sog-thanks-" : "sog-story-") + d.deceased_name + ".png";
@@ -1903,7 +2738,7 @@
           box.setAttribute("aria-modal", "true");
           box.setAttribute("aria-label", "استوری آگهی");
 
-          var close = el("button", "story-close", '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>');
+          var close = el("button", "story-close", SogIcon("close", 22));
           close.type = "button"; close.setAttribute("aria-label", "بستن");
 
           var img = el("img", "story-img"); img.src = url; img.alt = "استوری " + d.deceased_name;
@@ -1943,8 +2778,8 @@
     };
     if (document.fonts && document.fonts.load) {
       Promise.all([
-        document.fonts.load("700 92px Vazirmatn"),
-        document.fonts.load("400 44px Vazirmatn")
+        document.fonts.load("700 92px IRANSansX"),
+        document.fonts.load("400 44px IRANSansX")
       ]).then(run).catch(run);
     } else run();
   }
@@ -1967,7 +2802,7 @@
       });
     };
     if (document.fonts && document.fonts.load) {
-      Promise.all([document.fonts.load("700 82px Vazirmatn"), document.fonts.load("400 44px Vazirmatn")]).then(run).catch(run);
+      Promise.all([document.fonts.load("700 82px IRANSansX"), document.fonts.load("400 44px IRANSansX")]).then(run).catch(run);
     } else run();
   }
 
@@ -2027,7 +2862,9 @@
 
   /* ---------- فوتر نیازمندی‌ها ---------- */
   function needsBanner() {
-    var a = el("a", "needs-banner", "<b>نیازمندی‌های مراسمات</b><small>چاپ بنر - گل‌فروشی - سنگ مزار و ...</small>");
+    var st = adminSet();
+    var a = el("a", "needs-banner", "<b>" + esc(st.needsTitle || "نیازمندی‌های مراسمات") + "</b><small>" +
+      esc(st.needsSub || "چاپ بنر، تاج گل، سنگ مزار و کلیه خدمات مرتبط") + "</small>");
     a.href = "business.html";
     return a;
   }

@@ -4,25 +4,26 @@
   "use strict";
 
   var DATA = { businesses: [], categories: [], cities: [] };
-  /* نمایش فقط به‌صورت آکاردئونی است */
-  var state = { city: "all", category: null, query: null, open: null, sub: null, openBiz: null };
+  /* category: دسته‌ی انتخابی (null = خانه)، sub: زیرشاخه، sort: ترتیب نتایج */
+  var state = { city: "all", category: null, query: null, sub: null, sort: "smart" };
 
   /* آیکون‌های دسته */
   var CAT_ICON = {
-    quran: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 6C10 4.7 6.5 4.7 4 5.5v13c2.5-.8 6-.8 8 .5 2-1.3 5.5-1.3 8-.5v-13C17.5 4.7 14 4.7 12 6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6v13" stroke="currentColor" stroke-width="1.4"/></svg>',
-    stone: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M6 21V9a6 6 0 0112 0v12" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 21h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M9 12h6M9 15h6" stroke="currentColor" stroke-width="1.4"/></svg>',
-    print: '<svg viewBox="0 0 24 24" width="26" height="26"><rect x="6" y="3" width="12" height="6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="9" width="16" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="7" y="15" width="10" height="6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
-    flower: '<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="11" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="11" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 12v9" stroke="currentColor" stroke-width="1.6"/></svg>',
-    chair: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M7 10V5h10v5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="6" y="10" width="12" height="4" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 14v6M17 14v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
-    dates: '<svg viewBox="0 0 24 24" width="26" height="26"><ellipse cx="12" cy="15" rx="8" ry="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 15c2-5 10-5 12 0" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
-    food: '<svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="13" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-    car: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 15h14l-1.5-5H6.5L5 15z" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="15" width="16" height="3" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="18.5" r="1.4" fill="currentColor"/><circle cx="16" cy="18.5" r="1.4" fill="currentColor"/></svg>',
-    candle: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3c1.6 2 1.4 3.4 0 4.4C10.6 6.4 10.4 5 12 3z" fill="currentColor"/><rect x="9.5" y="8.5" width="5" height="11" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
-    mic: '<svg viewBox="0 0 24 24" width="26" height="26"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 12a6 6 0 0012 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 18v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
+    quran: SogIcon("quran", 26),
+    stone: SogIcon("stone", 26),
+    print: SogIcon("print", 26),
+    flower: SogIcon("flower", 26),
+    chair: SogIcon("chair", 26),
+    dates: SogIcon("dates", 26),
+    food: SogIcon("food", 26),
+    car: SogIcon("car", 26),
+    candle: SogIcon("candle", 26),
+    mic: SogIcon("reciter", 26),
+    grid: SogIcon("grid", 26),
+    all: SogIcon("biz", 26)
   };
-  var STAR = '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6L12 16.9 6.6 19.4l1.2-6L3.4 9.3l6-.7L12 3z" fill="currentColor"/></svg>';
-  var CHECK = '<svg viewBox="0 0 24 24" width="11" height="11"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var CALL = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 4h4l1.5 5-2 1.5a12 12 0 005 5l1.5-2 5 1.5v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" fill="currentColor"/></svg>';
+  var STAR = SogIcon("star", 14);
+
 
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
   /* یکسان‌سازی حروف عربی/فارسی و نیم‌فاصله تا جستجو به شکل نوشتن حساس نباشد */
@@ -41,11 +42,17 @@
     return Promise.all([
       fetch("data/businesses.json").then(function (r) { return r.json(); }),
       fetch("data/cities.json").then(function (r) { return r.json(); }),
-      new Promise(function (r) { setTimeout(r, 400); })
+      new Promise(function (r) { setTimeout(r, 400); }),
+      fetch("data/stories.json").then(function (r) { return r.json(); }).catch(function () { return { stories: [] }; })
     ]).then(function (res) {
-      DATA.businesses = res[0].businesses || [];
+      DATA.storyData = res[3].stories || [];
+      DATA.siteBusinesses = res[0].businesses || [];
       DATA.categories = res[0].categories || [];
       DATA.cities = (res[1].cities || []).filter(function (c) { return c.slug !== "all" ? true : true; });
+      /* کسب‌وکارهای ثبت‌شده توسط خود کاربر هم در فهرست می‌آیند */
+      return SogBizStore.resolveAll(SogBizStore.all()).then(function (mine) {
+        DATA.businesses = mine.concat(DATA.siteBusinesses);
+      });
     });
   }
 
@@ -66,21 +73,6 @@
       if (q && hay.indexOf(q) === -1) return false;
     }
     return true;
-  }
-
-  /* ---------- نوار شهر ---------- */
-  function renderCities() {
-    var bar = document.getElementById("cityBar");
-    bar.innerHTML = "";
-    DATA.cities.forEach(function (c) {
-      var chip = el("button", "city-chip" + (c.slug === state.city ? " is-active" : ""));
-      chip.type = "button";
-      chip.appendChild(el("span", "chip-label", c.name));
-      chip.addEventListener("click", function () { state.city = c.slug; renderCities(); applyView(); });
-      bar.appendChild(chip);
-    });
-    var label = document.getElementById("cityPickerLabel");
-    if (label) label.textContent = currentCityName();
   }
 
   /* ---------- انتخاب شهر با جستجو ---------- */
@@ -106,8 +98,7 @@
       btn.addEventListener("click", function () {
         state.city = c.slug;
         closeCitySheet();
-        renderCities();
-        applyView();
+        render();
       });
       box.appendChild(btn);
     });
@@ -134,210 +125,15 @@
   }
 
   function bindCityPicker() {
-    var btn = document.getElementById("cityPickerBtn");
     var close = document.getElementById("cityClose");
     var back = document.getElementById("cityBackdrop");
     var input = document.getElementById("citySearchInput");
-    if (btn) btn.addEventListener("click", openCitySheet);
-    /* دکمه‌ی انتخاب شهر در هدر صفحه‌ی خدمات */
     var headBtn = document.getElementById("cityBtn");
     if (headBtn) headBtn.addEventListener("click", openCitySheet);
-    /* برچسب دکمه‌ی شهر در هدر با شهر انتخابی هماهنگ می‌ماند */
-    var headLbl = document.getElementById("cityBtnLabel");
-    if (headLbl) {
-      var pick = document.getElementById("cityPickerLabel");
-      var sync = function () { headLbl.textContent = pick ? pick.textContent : "کل ایران"; };
-      sync();
-      if (pick && window.MutationObserver) new MutationObserver(sync).observe(pick, { childList: true, characterData: true, subtree: true });
-    }
     if (close) close.addEventListener("click", closeCitySheet);
     if (back) back.addEventListener("click", closeCitySheet);
     if (input) input.addEventListener("input", function () { renderCityOptions(input.value); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCitySheet(); });
-  }
-
-  /* ---------- گرید دسته ---------- */
-  function renderCategories() {
-    var grid = document.getElementById("catGrid");
-    grid.innerHTML = "";
-    DATA.categories.forEach(function (cat) {
-      var item = el("button", "cat-item" + (state.category === cat.slug ? " is-active" : ""));
-      item.type = "button";
-      item.appendChild(el("div", "cat-icon", CAT_ICON[cat.icon] || CAT_ICON.candle));
-      item.appendChild(el("div", "cat-label", esc(cat.name)));
-      item.addEventListener("click", function () {
-        state.category = (state.category === cat.slug ? null : cat.slug);
-        renderCategories(); renderList();
-        window.scrollTo({ top: document.querySelector(".biz-list").offsetTop - 60, behavior: "smooth" });
-      });
-      grid.appendChild(item);
-    });
-  }
-
-  /* ---------- ویژه ---------- */
-  function renderFeatured() {
-    var sec = document.getElementById("featuredSection");
-    var track = document.getElementById("featuredTrack");
-    var items = DATA.businesses.filter(function (b) { return b.featured; });
-    if (!items.length || state.category || state.query) { sec.hidden = true; return; }
-    sec.hidden = false; track.innerHTML = "";
-    items.sort(rank).forEach(function (b) {
-      var card = el("div", "featured-card");
-      var logo = el("div", "f-logo"); logo.style.backgroundImage = 'url("' + b.logo + '")';
-      card.appendChild(logo);
-      card.appendChild(el("div", "f-name", esc(b.name) + " " + SogUtil.badge(b)));
-      card.appendChild(el("div", "f-cat", esc(b.category_name)));
-      card.appendChild(el("div", "f-rating", STAR + " " + esc(b.rating) + " (" + esc(b.reviews) + ")"));
-      card.addEventListener("click", function () { location.href = "business-detail.html?id=" + b.id; });
-      track.appendChild(card);
-    });
-  }
-
-  /* ---------- کارت کسب‌وکار ---------- */
-  function bizCard(b) {
-    var card = el("article", "biz-card");
-    var main = el("div", "biz-main");
-    main.style.cursor = "pointer";
-    main.addEventListener("click", function () { location.href = "business-detail.html?id=" + b.id; });
-    var logo = el("div", "biz-logo"); logo.style.backgroundImage = 'url("' + b.logo + '")';
-    var info = el("div", "biz-info");
-    info.appendChild(el("div", "biz-name", esc(b.name) + " " + SogUtil.badge(b)));
-    var sub = el("div", "biz-sub");
-    sub.innerHTML = esc(b.category_name) + ' <span class="dot"></span> ' + esc(b.city);
-    info.appendChild(sub);
-    var metrics = el("div", "biz-metrics");
-    metrics.innerHTML = '<span class="biz-rating">' + STAR + " " + esc(b.rating) + ' <span style="color:var(--text-mute)">(' + esc(b.reviews) + ')</span></span>' +
-      '<span class="biz-price">' + esc(b.price_from) + '</span>';
-    info.appendChild(metrics);
-    main.appendChild(logo); main.appendChild(info);
-    card.appendChild(main);
-
-    if (b.services && b.services.length) {
-      var sv = el("div", "biz-services");
-      b.services.forEach(function (s) { sv.appendChild(el("span", "svc-chip", esc(s))); });
-      card.appendChild(sv);
-    }
-
-    var actions = el("div", "biz-actions");
-    var order = el("button", "btn-order", '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6h15l-1.5 9h-12L6 6zM6 6L5 3H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1.4" fill="currentColor"/><circle cx="18" cy="20" r="1.4" fill="currentColor"/></svg> سفارش سریع');
-    order.type = "button";
-    order.addEventListener("click", function () { openOrder(b); });
-    var call = el("button", "btn-call", CALL); call.type = "button";
-    call.addEventListener("click", function () { location.href = "tel:" + toEn(b.phone); });
-    actions.appendChild(order); actions.appendChild(call);
-    card.appendChild(actions);
-    return card;
-  }
-  function toEn(s) { return String(s).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }); }
-  function faNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".charAt(+d); }); }
-
-  /* ---------- بنر فیلتر ---------- */
-  function filterBanner() {
-    if (state.city === "all" && !state.category && !state.query) return null;
-    var parts = [];
-    if (state.category) { var c = DATA.categories.filter(function (x) { return x.slug === state.category; })[0]; if (c) parts.push(c.name); }
-    if (state.city !== "all") { var ct = DATA.cities.filter(function (x) { return x.slug === state.city; })[0]; if (ct) parts.push("شهر: " + ct.name); }
-    if (state.query) parts.push("جستجو: «" + state.query + "»");
-    var b = el("div", "filter-banner");
-    b.appendChild(el("span", null, parts.join(" • ")));
-    var btn = el("button", null, "حذف فیلتر"); btn.type = "button";
-    btn.addEventListener("click", function () {
-      state.city = "all"; state.category = null; state.query = null;
-      var s = document.getElementById("searchInput"); if (s) s.value = "";
-      renderCities(); renderCategories(); applyView();
-    });
-    b.appendChild(btn);
-    return b;
-  }
-
-  /* ---------- لیست ---------- */
-  function renderList() {
-    renderFeatured();
-    var list = document.getElementById("bizList");
-    var empty = document.getElementById("emptyState");
-    list.innerHTML = "";
-    var banner = filterBanner();
-    if (banner) list.appendChild(banner);
-    var items = DATA.businesses.filter(matches).sort(rank);
-    if (!items.length) { empty.hidden = false; return; }
-    empty.hidden = true;
-    items.forEach(function (b) { list.appendChild(bizCard(b)); });
-  }
-
-  /* ---------- نمایش آکاردئونی ---------- */
-  var CHEV = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var STAR_O = '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6L12 4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
-  var ICO = {
-    call: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 4h4l1.5 5-2 1.5a12 12 0 005 5l1.5-2 5 1.5v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" fill="currentColor"/></svg>',
-    sms: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
-    whatsapp: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3a9 9 0 00-7.7 13.6L3 21l4.5-1.2A9 9 0 1012 3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8.5c0 4 3 7 7 7 .8 0 1.2-.4 1.2-1.2l-2-1-1 1c-1.3-.6-2.4-1.7-3-3l1-1-1-2c-.8 0-2.2.4-2.2 1.2z" fill="currentColor"/></svg>',
-    eitaa: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M21 4L3 11l5 2 2 5 3-4 4 3 4-13z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
-    instagram: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="7" r="1.2" fill="currentColor"/></svg>'
-  };
-
-  /* کسب‌وکارهای یک دسته با در نظر گرفتن شهر، جستجو و زیرشاخه‌ی انتخاب‌شده */
-  function catItems(slug, sub) {
-    return DATA.businesses.filter(function (b) {
-      if (b.category_slug !== slug) return false;
-      if (state.city !== "all" && b.city_slug !== state.city) return false;
-      if (sub && (b.services || []).indexOf(sub) === -1) return false;
-      if (state.query) {
-        var hay = normalize(b.name + " " + b.category_name + " " + b.city + " " + (b.services || []).join(" "));
-        var q = normalize(state.query);
-        if (q && hay.indexOf(q) === -1) return false;
-      }
-      return true;
-    }).sort(rank);
-  }
-
-  /* زیرشاخه‌های یک دسته از روی خدمات کسب‌وکارها ساخته می‌شوند */
-  function catSubs(slug) {
-    var out = [];
-    DATA.businesses.forEach(function (b) {
-      if (b.category_slug !== slug) return;
-      (b.services || []).forEach(function (sv) { if (out.indexOf(sv) === -1) out.push(sv); });
-    });
-    return out;
-  }
-
-  /* ستاره‌های امتیاز */
-  function stars(rating) {
-    var n = Math.round(parseFloat(SogUtil.toEn(rating)) || 0);
-    var h = "";
-    for (var i = 1; i <= 5; i++) h += (i <= n ? STAR : STAR_O);
-    return h;
-  }
-
-  /* دایره‌های راه ارتباطی */
-  function contactCircles(b) {
-    var wrap = el("div", "acc-contacts");
-    var links = [
-      { k: "call", label: "تماس", href: "tel:" + toEn(b.phone) },
-      { k: "sms", label: "پیامک", href: "sms:" + toEn(b.phone) },
-      { k: "whatsapp", label: "واتساپ", href: SogUtil.waLink(b.whatsapp || b.phone, "") },
-      { k: "eitaa", label: "ایتا", href: b.eitaa || null },
-      { k: "instagram", label: "اینستاگرام", href: b.instagram || null }
-    ];
-    links.forEach(function (l) {
-      var item = el("a", "acc-contact" + (l.href ? "" : " is-off"));
-      item.href = l.href || "javascript:void(0)";
-      if (l.href && l.k !== "call" && l.k !== "sms") { item.target = "_blank"; item.rel = "noopener"; }
-      if (!l.href) item.setAttribute("aria-disabled", "true");
-      item.appendChild(el("span", "acc-contact-ico", ICO[l.k]));
-      item.appendChild(el("span", "acc-contact-label", l.label));
-      wrap.appendChild(item);
-    });
-    var more = el("button", "acc-more", "مشاهده‌ی صفحه‌ی کسب‌وکار");
-    more.type = "button";
-    more.addEventListener("click", function () { location.href = "business-detail.html?id=" + b.id; });
-    wrap.appendChild(more);
-
-    var rep = el("button", "acc-report",
-      '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 21V4h9l-1 3 1 3H5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg> گزارش خطا');
-    rep.type = "button";
-    rep.addEventListener("click", function () { openBizReport(b); });
-    wrap.appendChild(rep);
-    return wrap;
   }
 
   /* پیام کوتاه */
@@ -353,175 +149,855 @@
     }, 2600);
   }
 
-  /* گزارش خطای کسب‌وکار — همان فرم صفحه‌ی کسب‌وکار */
-  var BIZ_REPORT_TYPES = [
-    "این کسب‌وکار تکراری است",
-    "شماره تماس یا آدرس نادرست است",
-    "تصویر نامناسب یا اشتباه است",
-    "خدمات یا قیمت‌ها نادرست است",
-    "محتوای توهین‌آمیز یا نامرتبط",
-    "این کسب‌وکار دیگر فعال نیست"
-  ];
 
-  function openBizReport(b) {
-    var back = el("div", "sheet-backdrop");
-    var sheet = el("div", "biz-report-sheet");
-    sheet.setAttribute("role", "dialog");
-    sheet.setAttribute("aria-modal", "true");
-    sheet.setAttribute("aria-label", "گزارش خطا");
+  /* ================= نمای صفحه‌ی خدمات (طراحی تازه) =================
+     خانه: معرفی + استوری + نوار دسته‌ی چسبان + «منتخب سوگ» + یک ردیف افقی برای هر دسته.
+     با انتخاب دسته یا جستجو: فهرست نتایج با زیرشاخه، مرتب‌سازی و کارت‌های فشرده. */
+  function toEn(s) { return String(s == null ? "" : s).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }); }
+  function faNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".charAt(+d); }); }
+  function rateNum(b) { return parseFloat(toEn(b.rating)) || 0; }
+  function reviewsNum(b) { return parseInt(toEn(b.reviews).replace(/\D/g, ""), 10) || 0; }
+  function priceNum(b) { var d = toEn(b.price_from).replace(/\D/g, ""); return d ? +d : Infinity; }
+  function goBiz(b) { location.href = "business-detail.html?id=" + encodeURIComponent(b.id); }
+  function catOf(slug) { return DATA.categories.filter(function (c) { return c.slug === slug; })[0] || null; }
+  function cover(b) {
+    var g = b.gallery || [];
+    return b.cover || (g.length ? g[(parseInt(b.id, 10) || 0) % g.length] : "") || b.logo;
+  }
+  function bg(url) { return url ? "background-image:url('" + String(url).replace(/'/g, "%27") + "')" : ""; }
 
-    var close = el("button", "report-close", '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>');
-    close.type = "button"; close.setAttribute("aria-label", "بستن");
+  var SORTS = [["smart", "پیشنهادی"], ["rate", "بیشترین امتیاز"], ["reviews", "پرنظرترین"], ["price", "ارزان‌ترین"]];
+  function sorter(a, b) {
+    if (state.sort === "rate") return rateNum(b) - rateNum(a);
+    if (state.sort === "reviews") return reviewsNum(b) - reviewsNum(a);
+    if (state.sort === "price") return priceNum(a) - priceNum(b);
+    return rank(a, b);
+  }
+  function inCity(b) { return state.city === "all" || b.city_slug === state.city; }
+  function inQuery(b) {
+    if (!state.query) return true;
+    var q = normalize(state.query);
+    return !q || normalize(b.name + " " + b.category_name + " " + b.city + " " + (b.services || []).join(" ")).indexOf(q) !== -1;
+  }
+  function pool() { return DATA.businesses.filter(function (b) { return inCity(b) && inQuery(b); }); }
+  function subsOf(slug) {
+    var out = [];
+    DATA.businesses.forEach(function (b) {
+      if (b.category_slug === slug && inCity(b)) (b.services || []).forEach(function (s) { if (out.indexOf(s) === -1) out.push(s); });
+    });
+    return out;
+  }
 
-    var form = el("form", "report-form");
-    form.innerHTML =
-      '<h3 class="report-title">گزارش خطا — ' + esc(b.name) + '</h3>' +
-      '<label class="report-field"><span>نوع خطا</span><select name="type" required>' +
-      BIZ_REPORT_TYPES.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join("") +
-      '</select></label>' +
-      '<label class="report-field"><span>توضیحات</span>' +
-      '<textarea name="note" rows="3" placeholder="چه چیزی درست نیست؟ کوتاه توضیح بدهید."></textarea></label>' +
-      '<div class="report-actions">' +
-      '<button type="button" class="btn-ghost" data-cancel>بی‌خیال</button>' +
-      '<button type="submit" class="btn-primary">ثبت و ارسال</button></div>';
-
-    sheet.appendChild(close); sheet.appendChild(form);
-    document.body.appendChild(back); document.body.appendChild(sheet);
-    document.body.style.overflow = "hidden";
-    requestAnimationFrame(function () { sheet.classList.add("is-in"); back.classList.add("is-in"); });
-
-    function done() {
-      sheet.remove(); back.remove();
-      document.body.style.overflow = "";
+  function setCategory(slug) {
+    state.category = slug; state.sub = null; state.sort = "smart";
+    render();
+    var rail = document.getElementById("bhCats");
+    if (rail) {
+      var top = rail.getBoundingClientRect().top + window.scrollY - 64;
+      if (window.scrollY > top) window.scrollTo({ top: top, behavior: "smooth" });
     }
-    close.addEventListener("click", done);
-    back.addEventListener("click", done);
-    form.querySelector("[data-cancel]").addEventListener("click", done);
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var fd = new FormData(form);
-      try {
-        var box = JSON.parse(localStorage.getItem("sog:reports") || "[]");
-        box.push({
-          kind: "business", id: b.id, name: b.name,
-          type: fd.get("type"), note: fd.get("note") || "",
-          at: Date.now(), to: ["sog-support", "business-owner"], status: "queued"
-        });
-        localStorage.setItem("sog:reports", JSON.stringify(box));
-      } catch (err) {}
-      done();
-      toast("گزارش شما ثبت و برای پشتیبانی سوگ و صاحب کسب‌وکار ارسال شد.");
+  }
+
+  function render() {
+    syncCityLabel();
+    renderStories();
+    renderRail();
+    var main = document.getElementById("bzMain");
+    if (!main) return;
+    main.innerHTML = "";
+    var home = !(state.category || state.query);
+    var rail = document.getElementById("bhCats"), sb = document.getElementById("storyBar");
+    if (rail) rail.hidden = home;
+    if (home && sb) sb.hidden = true;
+    if (home) renderHome(main); else renderResults(main);
+  }
+
+  /* انتخاب شهر فقط در هدر است (چسبان و هم‌جا با صفحه‌ی آگهی‌ها) */
+  function syncCityLabel() {
+    var lbl = document.getElementById("cityBtnLabel");
+    if (lbl) lbl.textContent = currentCityName();
+    var btn = document.getElementById("cityBtn");
+    if (btn) btn.classList.toggle("is-set", state.city !== "all");
+  }
+
+  /* ---------- نوار دسته‌ها (چسبان) ---------- */
+  function renderRail() {
+    var rail = document.getElementById("bhCats");
+    if (!rail) return;
+    var keep = rail.querySelector(".bh-cats-track");
+    var x = keep ? keep.scrollLeft : 0;
+    rail.innerHTML = "";
+    var track = el("div", "bh-cats-track");
+    var counts = {};
+    DATA.businesses.filter(inCity).forEach(function (b) { counts[b.category_slug] = (counts[b.category_slug] || 0) + 1; });
+    [{ slug: null, name: "همه", icon: "all" }].concat(DATA.categories).forEach(function (c) {
+      var on = state.category === c.slug;
+      var n = c.slug ? counts[c.slug] || 0 : 0;
+      var b = el("button", "bh-cat" + (on ? " is-on" : "") + (c.slug && !n ? " is-empty" : ""));
+      b.type = "button";
+      b.innerHTML = '<span class="bh-cat-ic">' + (CAT_ICON[c.icon] || CAT_ICON.candle) + "</span>" +
+        '<span class="bh-cat-tx">' + esc(c.name) + "</span>";
+      b.addEventListener("click", function () { setCategory(on && c.slug ? null : c.slug); });
+      track.appendChild(b);
+    });
+    rail.appendChild(track);
+    track.scrollLeft = x;
+    var cur = track.querySelector(".is-on");
+    if (cur && !keep) cur.scrollIntoView({ inline: "center", block: "nearest" });
+  }
+
+  /* ---------- خانه ---------- */
+  function secHead(title, sub, onAll, icon) {
+    var h = el("div", "bh-sec-head");
+    h.innerHTML = (icon ? '<span class="bh-sec-ic">' + icon + "</span>" : "") +
+      '<span class="bh-sec-tx"><b>' + esc(title) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span>";
+    if (onAll) {
+      var a = el("button", "bh-sec-all", "همه" + SogIcon("chevLeft", 14));
+      a.type = "button"; a.addEventListener("click", onAll);
+      h.appendChild(a);
+    }
+    return h;
+  }
+
+  /* ---------- خانه: فهرست بازشونده‌ی گروه‌های خدمات (طبق طرح) ---------- */
+  function svg(d) {
+    return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
+  }
+  var GROUPS = [
+    { key: "music", title: "موسیقی مراسم", sub: "خواننده ، قاری قرآن ، خواندن نماز میت", cats: ["qari", "maddah", "khanande"],
+      icon: svg('<circle cx="9" cy="7" r="3.2"/><path d="M3.5 20c0-4 2.6-6.5 5.5-6.5 1.6 0 2.9.6 3.9 1.7"/><path d="M12.5 17.5c1.6-1.9 3.6-2.2 5-1.2 1.6 1.1 1.4 3.5-.6 4.2-1.7.6-3.3-.3-3.1-1.6"/>') },
+    { key: "food", title: "پک میوه ، کترینگ غذا", sub: "حلوا ، خرما ، چای قهوه نسکافه", cats: ["halva", "catering"],
+      icon: svg('<path d="M5 3v6a2.5 2.5 0 005 0V3M7.5 3v18"/><path d="M19 3c-2.2 1.2-3.5 3.8-3.5 6.5V13H19v8"/><path d="M4 20L20 4"/>') },
+    { key: "print", title: "چاپ بنر ، قاب عکس فوری", sub: "استند ، تراکت کاغذی ، کارت دعوت", cats: ["chap"],
+      icon: svg('<path d="M7 8V4h10v4"/><rect x="3" y="8" width="18" height="9" rx="3"/><path d="M7 14h10v6H7z"/>') },
+    { key: "rent", title: "اجاره تجهیزات مراسم", sub: "میز ، صندلی ، سیستم صوتی ، بخاری ، کولر ، پنکه مه پاش", cats: ["tashrifat"],
+      icon: svg('<path d="M7 11V6a5 5 0 0110 0v5"/><path d="M10 6v5M14 6v5"/><rect x="5" y="11" width="14" height="4" rx="1.5"/><path d="M7 15v6M17 15v6"/>') },
+    { key: "hall", title: "رزرو مسجد ، تالار پذیرایی ، رستوران", sub: "سالن پذیرایی ( با مهماندار )", cats: [],
+      icon: svg('<path d="M4 21V11h16v10"/><path d="M8 11a4 4 0 018 0"/><path d="M12 4v3M2 21h20"/><path d="M10 21v-4a2 2 0 014 0v4"/><path d="M20 11V6"/>') },
+    { key: "transport", title: "آمبولانس ، سرویس رفت و برگشت میهمانان", sub: "ون تشریفات ، اتوبوس ، مینی بوس", cats: ["taxi"],
+      icon: svg('<path d="M3 17V9a2 2 0 012-2h9l5 4h0a2 2 0 012 2v4"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M9 10v4M7 12h4"/>') },
+    { key: "photo", title: "فیلمبرداری ، عکسبرداری", sub: "فیلمبرداری با هلی شات", cats: [],
+      icon: svg('<circle cx="8" cy="6" r="2.4"/><circle cx="14" cy="6" r="2.4"/><rect x="4" y="10" width="12" height="9" rx="2"/><path d="M16 13l4-2v7l-4-2"/>') },
+    { key: "flower", title: "تاج گل", sub: "گل آرایی مزار ، میز یادبود", cats: ["gol", "hejle"],
+      icon: svg('<path d="M12 4c2 2 2 5 0 7-2-2-2-5 0-7z"/><path d="M5 8c3 0 5 2 7 5-3 0-6-1-7-5zM19 8c-3 0-5 2-7 5 3 0 6-1 7-5z"/><path d="M6 15h12l-2 5H8z"/>') },
+    { key: "all", title: "برگزاری کلیه خدمات مراسم ( یکجا )", sub: "", cats: [], icon: "" },
+    { key: "law", title: "وکیل ، مشاور حقوقی ، خدمات نیابتی", sub: "ترخیص از فرودگاه ، مجوز های اداره آرامستان ، دفترخانه", cats: [],
+      icon: svg('<circle cx="10" cy="7" r="3.2"/><path d="M4 21c0-4 2.7-7 6-7 1.4 0 2.6.4 3.6 1.2"/><path d="M14 16h7M17.5 14v7M15 18l-1 2h3zM20 18l-1 2h3z"/>') },
+    { key: "stone", title: "سنگ مزار", sub: "طراحی و اجرا با حکاکی لیزری ، ساخت سایبان", cats: ["sang"],
+      icon: svg('<path d="M6 21V10a6 6 0 0112 0v11z"/><path d="M4 21h16"/>') },
+    { key: "other", title: "سایر خدمات مراسم", sub: "خودرو یخ", cats: ["misc"],
+      icon: svg('<circle cx="7" cy="5" r="2.2"/><path d="M5 21v-6l-1-4 3-2 2 4h3"/><path d="M14 9h6v6h-6zM17 9V7"/><path d="M15 21l2-6 2 6"/>') }
+  ];
+  var CHEV = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  /* وضعیت آکاردئون در sessionStorage می‌ماند تا برگشت از صفحه‌ی کسب‌وکار همان‌جا باز شود */
+  var SV_KEY = "sog_sv_state";
+  var sv = (function () { try { return JSON.parse(sessionStorage.getItem(SV_KEY)) || {}; } catch (e) { return {}; } })();
+  sv.chip = sv.chip || {};
+  function saveSv() { try { sessionStorage.setItem(SV_KEY, JSON.stringify(sv)); } catch (e) {} }
+  var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function groupItems(g) {
+    return pool().filter(function (b) { return g.cats.indexOf(b.category_slug) !== -1; }).sort(rank);
+  }
+  function chipMatch(b, c) {
+    if (!c) return true;
+    var hay = normalize((b.services || []).join(" ") + " " + b.name + " " + (b.description || ""));
+    return hay.indexOf(normalize(c)) !== -1;
+  }
+
+  function renderHome(main) {
+    /* سرصفحه: عنوان و خلاصه‌ی پوشش */
+    var all = pool();
+    var intro = el("div", "sv-intro");
+    intro.innerHTML = '<b>خدمات مراسم</b><small>' + faNum(all.length) + " کسب‌وکار در " +
+      faNum(GROUPS.filter(function (g) { return groupItems(g).length; }).length) + " حوزه" +
+      (state.city !== "all" ? " · " + esc(currentCityName()) : " · کل ایران") + "</small>";
+    main.appendChild(intro);
+
+    var wrap = el("div", "sv-list");
+    GROUPS.forEach(function (g) {
+      var items = groupItems(g);
+      var head = el("button", "sv-group sv-head" + (items.length ? "" : " is-soon"));
+      head.type = "button";
+      head.setAttribute("aria-haspopup", "dialog");
+      head.setAttribute("aria-label", g.title + "، " + (items.length ? faNum(items.length) + " کسب‌وکار" : "به‌زودی"));
+      head.innerHTML = '<span class="sv-ic' + (g.icon ? "" : " is-blank") + '" aria-hidden="true">' + g.icon +
+          (items.length ? '<span class="sv-count">' + faNum(items.length) + "</span>" : "") + "</span>" +
+        '<span class="sv-tx"><b>' + esc(g.title) + "</b>" +
+          (g.sub || !items.length ? "<small>" + (items.length ? "" : '<span class="sv-soon">به‌زودی</span>') + esc(g.sub || "") + "</small>" : "") + "</span>" +
+        '<span class="sv-chev" aria-hidden="true">' + SogIcon("chevLeft", 18) + "</span>";
+      head.addEventListener("click", function () { openGroupSheet(g); });
+      wrap.appendChild(head);
+    });
+    main.appendChild(wrap);
+    main.appendChild(joinBanner());
+
+    /* برگشت از صفحه‌ی کسب‌وکار: همان دسته (و همان کسب‌وکار) دوباره باز شود */
+    if (sv.open && !GS.el) {
+      var g0 = GROUPS.filter(function (g) { return g.key === sv.open; })[0];
+      if (g0) {
+        var bid = sv.biz; sv.biz = null; saveSv();
+        openGroupSheet(g0, true);
+        var b0 = bid != null && DATA.businesses.filter(function (x) { return String(x.id) === String(bid); })[0];
+        if (b0) showQuick(b0, true);
+      }
+    }
+  }
+
+  /* ================= پاپ‌آپ پایین‌صفحه (Bottom Sheet) =================
+     دو نما دارد: «فهرست دسته» و «نمایش سریع کسب‌وکار».
+     با دکمه‌ی برگشت گوشی، Esc، لمس پس‌زمینه یا کشیدن دستگیره به پایین بسته می‌شود. */
+  var GS = { el: null, group: null, view: "list", biz: null, chip: null, lastFocus: null };
+
+  function ensureSheet() {
+    if (GS.el) return GS.el;
+    var back = el("div", "gs-backdrop");
+    var sh = el("div", "gs-sheet");
+    sh.setAttribute("role", "dialog");
+    sh.setAttribute("aria-modal", "true");
+    sh.innerHTML = '<div class="gs-grab"><span class="gs-handle"></span></div><div class="gs-body"></div>';
+    document.body.appendChild(back);
+    document.body.appendChild(sh);
+    back.addEventListener("click", function () { closeSheet(); });
+    document.addEventListener("keydown", function (e) {
+      if (!GS.el || !sh.classList.contains("is-in")) return;
+      if (e.key === "Escape") { if (GS.view === "quick") backToList(); else closeSheet(); }
+    });
+    window.addEventListener("popstate", function () {
+      if (!GS.el || !sh.classList.contains("is-in")) return;
+      var st = history.state || {};
+      if (st.gs === "quick") return;
+      if (st.gs === "list" && GS.view === "quick") { paintList(true); return; }
+      if (!st.gs) hideSheet();
+    });
+    bindDrag(sh);
+    GS.el = sh; GS.back = back;
+    return sh;
+  }
+
+  /* کشیدن دستگیره/سرِ پاپ‌آپ به پایین برای بستن */
+  function bindDrag(sh) {
+    var y0 = null, dy = 0, t0 = 0;
+    sh.addEventListener("touchstart", function (e) {
+      var body = sh.querySelector(".gs-scroll");
+      var onTop = !body || body.scrollTop <= 0;
+      if (!e.target.closest(".gs-grab, .gs-head") && !onTop) return;
+      if (e.target.closest(".gs-chips, .gs-gallery")) return;
+      y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
+    }, { passive: true });
+    sh.addEventListener("touchmove", function (e) {
+      if (y0 == null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy > 0) { sh.style.transition = "none"; sh.style.transform = "translate(-50%," + dy + "px)"; }
+    }, { passive: true });
+    sh.addEventListener("touchend", function () {
+      if (y0 == null) return;
+      sh.style.transition = ""; sh.style.transform = "";
+      var fast = dy > 40 && Date.now() - t0 < 250;
+      if (dy > 120 || fast) closeSheet();
+      y0 = null;
     });
   }
 
-  /* ردیف کسب‌وکار — خودش یک آکاردئون تودرتو است */
-  function accBiz(b) {
-    var isOpen = state.openBiz === b.id;
-    var row = el("div", "acc-biz" + (isOpen ? " is-open" : ""));
+  function openGroupSheet(g, restoring) {
+    var sh = ensureSheet();
+    GS.group = g; GS.chip = sv.chip[g.key] || null; GS.view = "list";
+    GS.lastFocus = document.activeElement;
+    sh.setAttribute("aria-label", g.title);
+    paintList(false);
+    GS.back.hidden = false; sh.hidden = false;
+    document.body.classList.add("gs-lock");
+    requestAnimationFrame(function () { GS.back.classList.add("is-in"); sh.classList.add("is-in"); });
+    history.pushState({ gs: "list" }, "");
+    sv.open = g.key; saveSv();
+    if (!restoring) setTimeout(function () { var c = sh.querySelector(".gs-close"); if (c) c.focus({ preventScroll: true }); }, 280);
+  }
+  function closeSheet() {
+    if (!GS.el) return;
+    var st = history.state || {};
+    if (st.gs === "quick") history.go(-2); else if (st.gs === "list") history.back(); else hideSheet();
+  }
+  function hideSheet() {
+    var sh = GS.el; if (!sh) return;
+    sh.classList.remove("is-in"); GS.back.classList.remove("is-in");
+    document.body.classList.remove("gs-lock");
+    sv.open = null; saveSv();
+    setTimeout(function () { if (!sh.classList.contains("is-in")) { sh.hidden = true; GS.back.hidden = true; } }, 300);
+    if (GS.lastFocus && GS.lastFocus.focus) GS.lastFocus.focus({ preventScroll: true });
+  }
+  function backToList() { if ((history.state || {}).gs === "quick") history.back(); else paintList(true); }
 
-    var head = el("button", "acc-biz-head"); head.type = "button";
-    head.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    var logo = el("span", "acc-biz-logo"); logo.style.backgroundImage = 'url("' + b.logo + '")';
-    var info = el("span", "acc-biz-info");
-    info.appendChild(el("span", "acc-biz-name", esc(b.name) + " " + SogUtil.badge(b)));
-    if (isOpen) info.appendChild(el("span", "acc-biz-stars", stars(b.rating)));
-    else info.appendChild(el("span", "acc-biz-sub", esc(b.city) + ' <span class="dot"></span> ' + esc(b.price_from)));
-    head.appendChild(logo); head.appendChild(info);
-    head.appendChild(el("span", "acc-chev", CHEV));
-    head.addEventListener("click", function () {
-      state.openBiz = isOpen ? null : b.id;
-      renderAccordion();
-    });
-    row.appendChild(head);
+  function sheetHead(title, sub, icon, onBack) {
+    var h = el("div", "gs-head");
+    if (onBack) {
+      var bk = el("button", "gs-iconbtn gs-back", SogIcon("chevLeft", 20));
+      bk.type = "button"; bk.setAttribute("aria-label", "برگشت به فهرست");
+      bk.style.transform = "scaleX(-1)";
+      bk.addEventListener("click", onBack);
+      h.appendChild(bk);
+    } else if (icon) h.appendChild(el("span", "gs-ic", icon));
+    var tx = el("div", "gs-title");
+    tx.innerHTML = "<b>" + esc(title) + "</b>" + (sub ? "<small>" + sub + "</small>" : "");
+    h.appendChild(tx);
+    var x = el("button", "gs-iconbtn gs-close", SogIcon("close", 18));
+    x.type = "button"; x.setAttribute("aria-label", "بستن");
+    x.addEventListener("click", closeSheet);
+    h.appendChild(x);
+    return h;
+  }
 
-    if (isOpen) row.appendChild(contactCircles(b));
+  /* نمای ۱: فهرست کسب‌وکارهای دسته با تب فیلتر یک‌ردیفه */
+  function paintList(back) {
+    var g = GS.group, sh = GS.el, body = sh.querySelector(".gs-body");
+    var items = groupItems(g);
+    GS.view = "list";
+    body.innerHTML = "";
+    body.className = "gs-body" + (back ? " is-back" : "");
+    body.appendChild(sheetHead(g.title, faNum(items.length) + " کسب‌وکار" + (state.city !== "all" ? " در " + esc(currentCityName()) : ""), g.icon));
+
+    var chipsList = g.sub ? g.sub.split("،").map(function (x) { return x.trim(); }).filter(Boolean) : [];
+    items.forEach(function (b) { (b.services || []).forEach(function (x) { if (chipsList.indexOf(x) === -1) chipsList.push(x); }); });
+    /* زیرشاخه‌های دارای کسب‌وکار اول، بعد بقیه */
+    var withN = chipsList.map(function (c) { return { c: c, n: items.filter(function (b) { return chipMatch(b, c); }).length }; })
+      .sort(function (a, b) { return (b.n > 0) - (a.n > 0); });
+    if (GS.chip && !items.some(function (b) { return chipMatch(b, GS.chip); })) GS.chip = null;
+
+    var list = el("div", "gs-list");
+    if (items.length && withN.length) {
+      var chips = el("div", "gs-chips");
+      chips.setAttribute("role", "tablist");
+      [{ c: null, n: items.length }].concat(withN).forEach(function (o) {
+        var ch = el("button", "gs-chip" + (GS.chip === o.c ? " is-on" : ""),
+          esc(o.c || "همه") + (o.n ? '<span class="gs-chip-n">' + faNum(o.n) + "</span>" : ""));
+        ch.type = "button";
+        ch.setAttribute("role", "tab");
+        ch.setAttribute("aria-selected", GS.chip === o.c ? "true" : "false");
+        if (!o.n) { ch.disabled = true; ch.classList.add("is-empty"); }
+        ch.addEventListener("click", function () {
+          GS.chip = o.c; sv.chip[g.key] = o.c; saveSv();
+          Array.prototype.forEach.call(chips.children, function (x) {
+            var on = x === ch; x.classList.toggle("is-on", on); x.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          ch.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+          fill();
+        });
+        chips.appendChild(ch);
+      });
+      body.appendChild(chips);
+      requestAnimationFrame(function () { var on = chips.querySelector(".is-on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); });
+    }
+    var scroll = el("div", "gs-scroll");
+    scroll.appendChild(list);
+    body.appendChild(scroll);
+
+    function fill() {
+      list.innerHTML = "";
+      var shown = items.filter(function (b) { return chipMatch(b, GS.chip); });
+      if (!shown.length) {
+        var e = el("div", "sv-empty");
+        e.innerHTML = '<span class="sv-empty-ic">' + SogIcon("biz", 22) + "</span><p>" +
+          (items.length ? "برای این زیرشاخه کسب‌وکاری پیدا نشد." :
+            "هنوز کسب‌وکاری در این بخش" + (state.city !== "all" ? " در " + esc(currentCityName()) : "") + " ثبت نشده است.") + "</p>";
+        var reg = el("a", "sv-empty-cta", "کسب‌وکار این حوزه را دارید؟ ثبت رایگان");
+        reg.href = "biz-register.html";
+        e.appendChild(reg);
+        list.appendChild(e);
+        return;
+      }
+      shown.forEach(function (b, i) { var r = svItem(b); r.style.setProperty("--i", Math.min(i, 8)); list.appendChild(r); });
+    }
+    fill();
+  }
+
+  /* ردیف کسب‌وکار در فهرست: لمس ← نمایش سریع؛ دکمه‌ی تماس مستقیم */
+  function svItem(b) {
+    var row = el("div", "sv-item");
+    var go = el("button", "sv-go");
+    go.type = "button";
+    go.innerHTML = '<span class="sv-av" style="' + bg(b.logo) + '"></span>' +
+      '<span class="sv-tx"><b><span class="sv-nm">' + esc(b.name) + "</span>" + SogUtil.badge(b) + "</b>" +
+      '<span class="sv-meta">' + (b.rating ? '<span class="sv-rate">' + STAR + esc(b.rating) + "</span>" : "") +
+        (b.reviews ? '<span class="sv-rev">(' + esc(b.reviews) + ")</span>" : "") +
+        '<span class="sv-dot"></span><span>' + esc(b.city || "") + "</span>" +
+        (b.price_from ? '<span class="sv-dot"></span><span class="sv-price">' + esc(b.price_from) + "</span>" : "") + "</span>" +
+      "<small>" + esc((b.services || []).join(" ، ")) + "</small></span>";
+    go.addEventListener("click", function () { showQuick(b); });
+    row.appendChild(go);
+    if (b.phone) {
+      var call = el("a", "sv-call", SogIcon("call", 18));
+      call.href = "tel:" + toEn(b.phone);
+      call.setAttribute("aria-label", "تماس با " + b.name);
+      row.appendChild(call);
+    }
     return row;
   }
 
-  function renderAccordion() {
-    var wrap = document.getElementById("accList");
-    if (!wrap) return;
-    wrap.innerHTML = "";
+  /* نمای ۲: نمایش سریع مشخصات کسب‌وکار */
+  function showQuick(b, restoring) {
+    var sh = GS.el, body = sh.querySelector(".gs-body");
+    GS.view = "quick"; GS.biz = b;
+    if (!restoring || (history.state || {}).gs !== "quick") history.pushState({ gs: "quick" }, "");
+    body.innerHTML = "";
+    body.className = "gs-body is-fwd";
+    body.appendChild(sheetHead(GS.group.title, "نمایش سریع", null, backToList));
 
-    /* دسته‌ها بر اساس تعداد کسب‌وکار مرتب می‌شوند (پرتعدادترین بالا) */
-    var rows = DATA.categories.map(function (cat) {
-      return { cat: cat, items: catItems(cat.slug, null) };
-    }).filter(function (r) { return r.items.length > 0; })
-      .sort(function (a, b) { return b.items.length - a.items.length; });
+    var scroll = el("div", "gs-scroll gs-quick");
+    var gal = (b.gallery || []).slice(0, 6);
+    if (!gal.length) gal = [cover(b)];
+    var hero = el("div", "gs-gallery");
+    gal.forEach(function (u) { hero.appendChild(el("span", "gs-shot", "")).setAttribute("style", bg(u)); });
+    scroll.appendChild(hero);
 
-    if (!rows.length) {
-      wrap.appendChild(el("p", "acc-empty", "کسب‌وکاری برای این بخش یافت نشد."));
-      return;
+    var id = el("div", "gs-id");
+    id.innerHTML = '<span class="sv-av is-lg" style="' + bg(b.logo) + '"></span>' +
+      '<span class="gs-id-tx"><b>' + esc(b.name) + " " + SogUtil.badge(b) + "</b>" +
+      '<span class="sv-meta">' + (b.rating ? '<span class="sv-rate">' + STAR + esc(b.rating) + "</span>" : "") +
+      (b.reviews ? '<span class="sv-rev">' + esc(b.reviews) + " نظر</span>" : "") + "</span></span>" +
+      (b.price_from ? '<span class="gs-price"><small>شروع قیمت</small><b>' + esc(String(b.price_from).replace(/^از\s*/, "")) + "</b></span>" : "");
+    scroll.appendChild(id);
+
+    if (b.description) scroll.appendChild(el("p", "gs-desc", esc(b.description)));
+
+    if ((b.services || []).length) {
+      var svw = el("div", "gs-block");
+      svw.innerHTML = "<h4>خدمات</h4>";
+      var tags = el("div", "gs-tags");
+      b.services.forEach(function (x) { tags.appendChild(el("span", "gs-tag", esc(x))); });
+      svw.appendChild(tags);
+      scroll.appendChild(svw);
     }
+    var facts = el("div", "gs-facts");
+    if (b.address || b.city) facts.innerHTML += '<div class="gs-fact">' + SogIcon("pin", 16) + "<span>" + esc(b.address || b.city) + "</span></div>";
+    if (b.hours) facts.innerHTML += '<div class="gs-fact">' + SogIcon("clock", 16) + "<span>" + esc(b.hours) + "</span></div>";
+    if (facts.innerHTML) scroll.appendChild(facts);
 
-    rows.forEach(function (r) {
-      var isOpen = state.open === r.cat.slug;
-      var subs = catSubs(r.cat.slug);
-      var sub = isOpen ? state.sub : null;
-      var item = el("div", "acc-item" + (isOpen ? " is-open" : ""));
+    var more = el("a", "gs-more", "<span>مشاهده‌ی صفحه‌ی کامل، نمونه‌کارها و نظرات</span>" + SogIcon("chevLeft", 16));
+    more.href = "business-detail.html?id=" + encodeURIComponent(b.id);
+    more.addEventListener("click", function () { sv.open = GS.group.key; sv.biz = b.id; saveSv(); });
+    scroll.appendChild(more);
+    body.appendChild(scroll);
 
-      var head = el("button", "acc-head"); head.type = "button";
-      head.setAttribute("aria-expanded", isOpen ? "true" : "false");
-      head.appendChild(el("span", "acc-ico", CAT_ICON[r.cat.icon] || CAT_ICON.candle));
-      var htext = el("span", "acc-head-text");
-      var titleLine = el("span", "acc-title-line");
-      titleLine.appendChild(el("span", "acc-title", esc(r.cat.name)));
-      titleLine.appendChild(el("span", "acc-count", "(" + faNum(r.items.length) + " مورد)"));
-      htext.appendChild(titleLine);
-      if (subs.length) htext.appendChild(el("span", "acc-subs-hint", esc(subs.slice(0, 3).join(" ، ")) + (subs.length > 3 ? " و …" : "")));
-      head.appendChild(htext);
-      head.appendChild(el("span", "acc-chev", CHEV));
-      head.addEventListener("click", function () {
-        state.open = isOpen ? null : r.cat.slug;
-        state.sub = null; state.openBiz = null;
-        renderAccordion();
+    /* نوار اقدام ثابت پایین */
+    var bar = el("div", "gs-actions");
+    if (b.phone) {
+      var call = el("a", "gs-act", SogIcon("call", 18) + "<span>تماس</span>");
+      call.href = "tel:" + toEn(b.phone); bar.appendChild(call);
+    }
+    if (b.whatsapp || b.phone) {
+      var wa = el("a", "gs-act is-wa", SogIcon("whatsapp", 18) + "<span>واتساپ</span>");
+      wa.href = SogUtil.waLink(b.whatsapp || b.phone, "سلام، از طریق سوگ با شما تماس می‌گیرم.");
+      wa.target = "_blank"; wa.rel = "noopener"; bar.appendChild(wa);
+    }
+    var order = el("button", "gs-act is-main", SogIcon("cart", 18) + "<span>سفارش سریع</span>");
+    order.type = "button";
+    order.addEventListener("click", function () { openOrder(b); });
+    bar.appendChild(order);
+    if (navigator.share) {
+      var share = el("button", "gs-act is-icon", SogIcon("share", 18));
+      share.type = "button"; share.setAttribute("aria-label", "اشتراک‌گذاری");
+      share.addEventListener("click", function () {
+        navigator.share({ title: b.name, url: new URL("business-detail.html?id=" + b.id, location.href).href }).catch(function () {});
       });
-      item.appendChild(head);
-
-      if (isOpen) {
-        var body = el("div", "acc-body");
-
-        if (subs.length) {
-          var chips = el("div", "acc-subs");
-          subs.forEach(function (sv) {
-            var chip = el("button", "acc-sub-chip" + (sub === sv ? " is-active" : ""), esc(sv));
-            chip.type = "button";
-            chip.addEventListener("click", function () {
-              state.sub = (sub === sv ? null : sv);
-              state.openBiz = null;
-              renderAccordion();
-            });
-            chips.appendChild(chip);
-          });
-          body.appendChild(chips);
-        }
-
-        var items = catItems(r.cat.slug, sub);
-        if (!items.length) body.appendChild(el("p", "acc-empty", "موردی در این زیرشاخه نیست."));
-        else items.forEach(function (b) { body.appendChild(accBiz(b)); });
-
-        item.appendChild(body);
-      }
-
-      wrap.appendChild(item);
-    });
+      bar.appendChild(share);
+    }
+    body.appendChild(bar);
+    scroll.scrollTop = 0;
   }
 
-  /* ---------- نمایش ---------- */
-  function applyView() {
-    var grid = document.getElementById("gridView");
-    var acc = document.getElementById("accView");
-    var list = document.getElementById("bizList");
-    var featured = document.getElementById("featuredSection");
-    var empty = document.getElementById("emptyState");
+  /* کارت بزرگ «منتخب»: کاور با اطلاعات روی تصویر و دکمه‌های تماس زیرش */
+  function spotCard(b) {
+    var card = el("article", "bh-spot");
+    var story = hasStory(b.id);
+    card.innerHTML =
+      '<div class="bh-spot-cover" style="' + bg(cover(b)) + '">' +
+        (b.partner ? '<span class="bh-flag is-gold">همکار رسمی سوگ</span>' : '<span class="bh-flag">ویژه</span>') +
+        '<div class="bh-spot-id">' +
+          '<span class="bh-logo' + (story ? " has-story" : "") + '" style="' + bg(b.logo) + '"></span>' +
+          '<span class="bh-spot-name"><b>' + esc(b.name) + "</b>" +
+          "<small>" + esc(b.category_name) + " · " + esc(b.city) + "</small></span>" +
+          '<span class="bh-rate">' + STAR + esc(b.rating || "—") + "</span>" +
+        "</div>" +
+      "</div>" +
+      '<div class="bh-spot-foot">' +
+        '<span class="bh-price">' + esc(b.price_from || "") + "</span>" +
+      "</div>";
+    card.querySelector(".bh-spot-foot").appendChild(actions(b, true));
+    card.querySelector(".bh-spot-cover").addEventListener("click", function (e) {
+      if (story && e.target.classList.contains("bh-logo")) return openStoriesFor(b.id);
+      goBiz(b);
+    });
+    return card;
+  }
 
-    if (grid) grid.hidden = true;
-    if (list) list.hidden = true;
-    if (featured) featured.hidden = true;
-    if (empty) empty.hidden = true;
-    if (acc) acc.hidden = false;
+  /* کارت کوچک ردیف‌های دسته */
+  function tileCard(b) {
+    var t = el("article", "bh-tile");
+    var story = hasStory(b.id);
+    t.innerHTML =
+      '<div class="bh-tile-cover" style="' + bg(cover(b)) + '">' +
+        '<span class="bh-logo is-sm' + (story ? " has-story" : "") + '" style="' + bg(b.logo) + '"></span>' +
+      "</div>" +
+      '<div class="bh-tile-body">' +
+        '<b class="bh-tile-name"><span>' + esc(b.name) + "</span>" + SogUtil.badge(b) + "</b>" +
+        '<span class="bh-tile-meta"><span class="bh-rate">' + STAR + esc(b.rating || "—") + "</span>" +
+        '<span class="bh-dot"></span><span>' + esc(b.city) + "</span></span>" +
+        '<span class="bh-tile-price">' + esc(b.price_from || "تماس بگیرید") + "</span>" +
+      "</div>";
+    t.addEventListener("click", function (e) {
+      if (story && e.target.classList.contains("bh-logo")) return openStoriesFor(b.id);
+      goBiz(b);
+    });
+    return t;
+  }
 
-    renderAccordion();
+  /* دکمه‌های تماس، واتساپ و سفارش */
+  function actions(b, compact) {
+    var row = el("div", "bh-acts" + (compact ? " is-compact" : ""));
+    var call = el("a", "bh-act", SogIcon("call", 18)); call.href = "tel:" + toEn(b.phone); call.setAttribute("aria-label", "تماس با " + b.name);
+    var wa = el("a", "bh-act is-wa", SogIcon("whatsapp", 18)); wa.href = SogUtil.waLink(b.whatsapp || b.phone, "");
+    wa.target = "_blank"; wa.rel = "noopener"; wa.setAttribute("aria-label", "واتساپ " + b.name);
+    var order = el("button", "bh-order", SogIcon("cart", 16) + "<span>سفارش سریع</span>"); order.type = "button";
+    order.addEventListener("click", function (e) { e.stopPropagation(); openOrder(b); });
+    [call, wa].forEach(function (a) { a.addEventListener("click", function (e) { e.stopPropagation(); }); });
+    row.appendChild(call); row.appendChild(wa); row.appendChild(order);
+    return row;
+  }
+
+  function joinBanner() {
+    var a = el("a", "bh-join");
+    a.href = "biz-register.html";
+    a.innerHTML = '<span class="bh-join-ic">' + SogIcon("biz", 24) + "</span>" +
+      '<span class="bh-join-tx"><b>کسب‌وکار مراسم دارید؟</b><small>ماه اول رایگان؛ سپس ماهانه ۳۰۰ هزار تومان</small></span>' +
+      '<span class="bh-join-go">ثبت رایگان</span>';
+    return a;
+  }
+
+  /* ---------- نتایج دسته یا جستجو ---------- */
+  function renderResults(main) {
+    var cat = state.category ? catOf(state.category) : null;
+    var items = pool().filter(function (b) {
+      if (state.category && b.category_slug !== state.category) return false;
+      if (state.sub && (b.services || []).indexOf(state.sub) === -1) return false;
+      return true;
+    }).sort(sorter);
+
+    var head = el("div", "bh-res-head");
+    head.innerHTML = '<span class="bh-res-tx"><b>' + esc(cat ? cat.name : "نتایج جستجو") + "</b><small>" +
+      faNum(items.length) + " کسب‌وکار" + (state.query ? " برای «" + esc(state.query) + "»" : "") +
+      (state.city !== "all" ? " در " + esc(currentCityName()) : "") + "</small></span>";
+    var clear = el("button", "bh-res-clear", SogIcon("close", 16) + "<span>همه‌ی خدمات</span>");
+    clear.type = "button";
+    clear.addEventListener("click", function () {
+      state.query = null; var s = document.getElementById("searchInput"); if (s) s.value = "";
+      setCategory(null);
+    });
+    head.appendChild(clear);
+    main.appendChild(head);
+
+    /* زیرشاخه‌ها */
+    if (cat) {
+      var subs = subsOf(cat.slug);
+      if (subs.length > 1) {
+        var chips = el("div", "bh-subs");
+        [null].concat(subs).forEach(function (sv) {
+          var c = el("button", "bh-sub" + (state.sub === sv ? " is-on" : ""), esc(sv || "همه"));
+          c.type = "button";
+          c.addEventListener("click", function () { state.sub = sv; render(); });
+          chips.appendChild(c);
+        });
+        main.appendChild(chips);
+      }
+    }
+
+    /* مرتب‌سازی */
+    var sort = el("div", "bh-sort");
+    sort.appendChild(el("span", "bh-sort-lb", SogIcon("sort", 16) + "<span>ترتیب</span>"));
+    SORTS.forEach(function (s) {
+      var b = el("button", "bh-sort-op" + (state.sort === s[0] ? " is-on" : ""), s[1]);
+      b.type = "button";
+      b.addEventListener("click", function () { state.sort = s[0]; render(); });
+      sort.appendChild(b);
+    });
+    main.appendChild(sort);
+
+    if (!items.length) return emptyState(main, "موردی با این فیلترها پیدا نشد.");
+    var list = el("div", "bh-list");
+    items.forEach(function (b) { list.appendChild(itemCard(b)); });
+    main.appendChild(list);
+    main.appendChild(joinBanner());
+  }
+
+  /* کارت فهرست نتایج: تصویر مربعی + اطلاعات + دکمه‌ها */
+  function itemCard(b) {
+    var card = el("article", "bh-item");
+    var story = hasStory(b.id);
+    var svc = (b.services || []).slice(0, 2).map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("") +
+      ((b.services || []).length > 2 ? '<span class="is-more">+' + faNum(b.services.length - 2) + "</span>" : "");
+    card.innerHTML =
+      '<div class="bh-item-top">' +
+        '<span class="bh-item-img" style="' + bg(cover(b)) + '">' +
+          '<span class="bh-logo is-xs' + (story ? " has-story" : "") + '" style="' + bg(b.logo) + '"></span>' +
+        "</span>" +
+        '<div class="bh-item-info">' +
+          '<b class="bh-item-name"><span>' + esc(b.name) + "</span>" + SogUtil.badge(b) + "</b>" +
+          '<span class="bh-item-meta">' + esc(b.category_name) + '<span class="bh-dot"></span>' + esc(b.city) + "</span>" +
+          '<span class="bh-item-meta"><span class="bh-rate">' + STAR + esc(b.rating || "—") + "</span>" +
+            '<i class="bh-rev">(' + esc(b.reviews || "۰") + " نظر)</i>" +
+            (b.price_from ? '<span class="bh-dot"></span><span class="bh-price">' + esc(b.price_from) + "</span>" : "") + "</span>" +
+          (svc ? '<span class="bh-item-svcs">' + svc + "</span>" : "") +
+        "</div>" +
+      "</div>";
+    card.appendChild(actions(b));
+    card.querySelector(".bh-item-top").addEventListener("click", function (e) {
+      if (story && e.target.classList.contains("bh-logo")) return openStoriesFor(b.id);
+      goBiz(b);
+    });
+    return card;
+  }
+
+  function emptyState(main, msg) {
+    var box = el("div", "bh-empty");
+    box.innerHTML = '<span class="bh-empty-ic">' + SogIcon("search", 28) + "</span><p>" + esc(msg) + "</p>";
+    if (state.city !== "all" || state.query || state.category) {
+      var b = el("button", "bh-empty-btn", "نمایش همه‌ی خدمات در کل ایران"); b.type = "button";
+      b.addEventListener("click", function () {
+        state.city = "all"; state.query = null; state.category = null; state.sub = null;
+        var s = document.getElementById("searchInput"); if (s) s.value = "";
+        render();
+      });
+      box.appendChild(b);
+    }
+    main.appendChild(box);
+    main.appendChild(joinBanner());
+  }
+
+  /* ---------- استوری کسب‌وکارها (مثل اینستاگرام) ---------- */
+  var SEEN_KEY = "sog:storySeen", DAY = 86400000;
+  function seenMap() { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (e) { return {}; } }
+  function markSeen(sid) { var m = seenMap(); m[sid] = Date.now(); try { localStorage.setItem(SEEN_KEY, JSON.stringify(m)); } catch (e) {} }
+  /* استوری‌های فعال (۲۴ ساعت اخیر): نمونه‌ها + استوری‌هایی که کسب‌وکارهای همین دستگاه گذاشته‌اند */
+  function storyGroups() {
+    var now = Date.now(), groups = {};
+    (DATA.storyData || []).forEach(function (g) {
+      (g.items || []).forEach(function (it, i) {
+        var at = it.at || (now - (it.hours || 0) * 3600000);
+        (groups[g.biz] = groups[g.biz] || []).push({ id: "s" + g.biz + "-" + i, img: it.img, text: it.text, at: at });
+      });
+    });
+    var mine = {};
+    try { mine = JSON.parse(localStorage.getItem("sog:bizStories")) || {}; } catch (e) {}
+    Object.keys(mine).forEach(function (bid) {
+      (mine[bid] || []).forEach(function (it) { (groups[bid] = groups[bid] || []).push({ id: it.id, img: it.img, text: it.text, at: it.at, mine: true }); });
+    });
+    var seen = seenMap();
+    return Object.keys(groups).map(function (bid) {
+      var biz = DATA.businesses.filter(function (b) { return String(b.id) === String(bid); })[0];
+      var items = groups[bid].filter(function (it) { return now - it.at < DAY; }).sort(function (a, b) { return a.at - b.at; });
+      if (!biz || !items.length) return null;
+      if (state.city !== "all" && biz.city_slug !== state.city) return null;
+      var unseen = items.some(function (it) { return !seen[it.id]; });
+      return { biz: biz, items: items, unseen: unseen, last: items[items.length - 1].at };
+    }).filter(Boolean).sort(function (a, b) { return (b.unseen - a.unseen) || (b.last - a.last); });
+  }
+  function hasStory(bid) { return storyGroups().some(function (g) { return String(g.biz.id) === String(bid); }); }
+  function ago(at) {
+    var m = Math.max(1, Math.round((Date.now() - at) / 60000));
+    return m < 60 ? faNum(m) + " دقیقه پیش" : faNum(Math.round(m / 60)) + " ساعت پیش";
+  }
+
+  function renderStories() {
+    var bar = document.getElementById("storyBar");
+    if (!bar) return;
+    var groups = storyGroups();
+    bar.hidden = false;
+    bar.innerHTML = "";
+    var track = el("div", "st-track");
+    /* اول نوار: «استوری شما» برای صاحبان کسب‌وکار */
+    var add = el("button", "st-item st-add");
+    add.type = "button";
+    add.innerHTML = '<span class="st-ring"><span class="st-logo"></span><span class="st-plus">' + SogIcon("plus", 16) + "</span></span>" +
+      '<span class="st-name">استوری شما</span>';
+    var myBiz = DATA.businesses.filter(function (b) { return SogBizStore.get(b.id); });
+    if (myBiz[0] && myBiz[0].logo) add.querySelector(".st-logo").style.backgroundImage = 'url("' + myBiz[0].logo + '")';
+    add.addEventListener("click", function () { composeStory(myBiz); });
+    track.appendChild(add);
+    groups.forEach(function (g, i) {
+      var b = el("button", "st-item" + (g.unseen ? " is-new" : ""));
+      b.type = "button";
+      b.innerHTML = '<span class="st-ring"><span class="st-logo" style="background-image:url(\'' + esc(g.biz.logo) + '\')"></span></span>' +
+        '<span class="st-name">' + esc(g.biz.name) + "</span>";
+      b.addEventListener("click", function () { openStories(groups, i); });
+      track.appendChild(b);
+    });
+    bar.appendChild(track);
+  }
+  function openStoriesFor(bid) {
+    var groups = storyGroups();
+    for (var i = 0; i < groups.length; i++) if (String(groups[i].biz.id) === String(bid)) return openStories(groups, i);
+  }
+
+  /* نمایشگر تمام‌صفحه: نوار پیشرفت، ۵ ثانیه برای هر استوری، لمس چپ = بعدی، لمس راست = قبلی،
+     نگه داشتن = توقف، کشیدن به پایین = بستن */
+  function openStories(groups, gi) {
+    var DUR = 5000, ii = 0, t0 = 0, elapsed = 0, paused = false, raf = 0;
+    var g = groups[gi];
+    var first = g.items.findIndex ? g.items.findIndex(function (it) { return !seenMap()[it.id]; }) : -1;
+    ii = first > 0 ? first : 0;
+    var ov = el("div", "st-viewer");
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.innerHTML = '<div class="st-stage"><div class="st-img"></div><div class="st-shade"></div>' +
+      '<div class="st-bars"></div>' +
+      '<div class="st-top"><span class="st-av"></span><span class="st-who"><b></b><small></small></span>' +
+      '<button type="button" class="st-del" hidden>حذف</button>' +
+      '<button type="button" class="st-x" aria-label="بستن">' + SogIcon("close", 24) + "</button></div>" +
+      '<p class="st-text"></p>' +
+      '<div class="st-cta"><a class="st-go">مشاهده‌ی کسب‌وکار</a><a class="st-call" aria-label="تماس">' + SogIcon("call", 20) + "</a></div>" +
+      '<button type="button" class="st-zone is-prev" aria-label="قبلی"></button><button type="button" class="st-zone is-next" aria-label="بعدی"></button></div>';
+    document.body.appendChild(ov);
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(function () { ov.classList.add("is-in"); });
+    var q = function (s) { return ov.querySelector(s); };
+
+    function paint() {
+      g = groups[gi];
+      var it = g.items[ii];
+      q(".st-img").style.backgroundImage = 'url("' + it.img + '")';
+      q(".st-av").style.backgroundImage = 'url("' + g.biz.logo + '")';
+      q(".st-who b").textContent = g.biz.name;
+      q(".st-who small").textContent = ago(it.at);
+      q(".st-text").textContent = it.text || "";
+      q(".st-text").hidden = !it.text;
+      q(".st-del").hidden = !it.mine;
+      q(".st-go").href = "business-detail.html?id=" + g.biz.id;
+      q(".st-call").href = "tel:" + toEn(g.biz.phone || "");
+      var bars = q(".st-bars"); bars.innerHTML = "";
+      g.items.forEach(function (x, k) {
+        var bb = el("span", "st-bar", "<i></i>");
+        if (k < ii) bb.firstChild.style.width = "100%";
+        bars.appendChild(bb);
+      });
+      markSeen(it.id);
+      t0 = performance.now(); elapsed = 0;
+    }
+    function tick(now) {
+      if (!paused) {
+        var p = Math.min(1, (elapsed + now - t0) / DUR);
+        var cur = q(".st-bars").children[ii];
+        if (cur) cur.firstChild.style.width = (p * 100) + "%";
+        if (p >= 1) { next(); }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function next() {
+      if (ii < groups[gi].items.length - 1) ii++;
+      else if (gi < groups.length - 1) { gi++; ii = 0; }
+      else return close();
+      paint();
+    }
+    function prev() {
+      if (ii > 0) ii--;
+      else if (gi > 0) { gi--; ii = groups[gi].items.length - 1; }
+      paint();
+    }
+    function pause(on) {
+      if (on && !paused) { elapsed += performance.now() - t0; paused = true; ov.classList.add("is-paused"); }
+      else if (!on && paused) { t0 = performance.now(); paused = false; ov.classList.remove("is-paused"); }
+    }
+    function close() {
+      cancelAnimationFrame(raf);
+      ov.classList.remove("is-in");
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
+      setTimeout(function () { ov.remove(); }, 220);
+      render();
+    }
+    function onKey(e) {
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") next();
+      else if (e.key === "ArrowRight") prev();
+    }
+    document.addEventListener("keydown", onKey);
+    q(".st-x").addEventListener("click", close);
+    q(".st-del").addEventListener("click", function () {
+      var it = groups[gi].items[ii];
+      if (!confirm("این استوری حذف شود؟")) return;
+      removeMyStory(groups[gi].biz.id, it.id);
+      groups[gi].items.splice(ii, 1);
+      if (!groups[gi].items.length) { groups.splice(gi, 1); ii = 0; if (gi >= groups.length) return close(); }
+      else if (ii >= groups[gi].items.length) ii = groups[gi].items.length - 1;
+      paint();
+    });
+    /* لمس کوتاه = جابه‌جایی؛ نگه‌داشتن = توقف؛ کشیدن به پایین = بستن */
+    var downAt = 0, downY = 0, held = false, holdT;
+    ["is-prev", "is-next"].forEach(function (cls) {
+      var z = q(".st-zone." + cls);
+      z.addEventListener("pointerdown", function (e) {
+        downAt = Date.now(); downY = e.clientY; held = false;
+        holdT = setTimeout(function () { held = true; pause(true); }, 220);
+      });
+      z.addEventListener("pointerup", function (e) {
+        clearTimeout(holdT);
+        if (e.clientY - downY > 80) return close();
+        if (held) { pause(false); return; }
+        if (cls === "is-next") next(); else prev();
+      });
+      z.addEventListener("pointercancel", function () { clearTimeout(holdT); pause(false); });
+    });
+    paint();
+    raf = requestAnimationFrame(tick);
+  }
+
+  /* ---------- گذاشتن استوری (فعلاً روی همین دستگاه؛ با اتصال پایگاه داده برای همه) ---------- */
+  var MY_KEY = "sog:bizStories";
+  function myStories() { try { return JSON.parse(localStorage.getItem(MY_KEY)) || {}; } catch (e) { return {}; } }
+  function saveMyStories(m) {
+    var now = Date.now();
+    Object.keys(m).forEach(function (k) {
+      m[k] = (m[k] || []).filter(function (it) { return now - it.at < DAY; });
+      if (!m[k].length) delete m[k];
+    });
+    try { localStorage.setItem(MY_KEY, JSON.stringify(m)); return true; } catch (e) { return false; }
+  }
+  function removeMyStory(bid, sid) {
+    var m = myStories();
+    m[bid] = (m[bid] || []).filter(function (it) { return it.id !== sid; });
+    saveMyStories(m);
+  }
+  function composeStory(myBiz) {
+    if (!myBiz.length) {
+      if (confirm("برای گذاشتن استوری، اول کسب‌وکارتان را ثبت کنید. به صفحه‌ی ثبت کسب‌وکار بروید؟")) location.href = "biz-register.html";
+      return;
+    }
+    var file = el("input"); file.type = "file"; file.accept = "image/*";
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      SogBizStore.storyImage(f).then(function (data) { composeSheet(myBiz, data); }).catch(function () { alert("این تصویر خوانده نشد."); });
+    });
+    file.click();
+  }
+  function composeSheet(myBiz, data) {
+    var ov = el("div", "st-compose");
+    ov.innerHTML = '<div class="stc-card"><div class="stc-prev" style="background-image:url(\'' + data + '\')"></div>' +
+      '<div class="stc-form"><b class="stc-title">استوری تازه</b>' +
+      (myBiz.length > 1 ? '<select class="stc-biz">' + myBiz.map(function (b) { return '<option value="' + esc(b.id) + '">' + esc(b.name) + "</option>"; }).join("") + "</select>" : '<span class="stc-who">' + esc(myBiz[0].name) + "</span>") +
+      '<textarea class="stc-text" rows="3" maxlength="120" placeholder="یک جمله‌ی کوتاه روی استوری (اختیاری)"></textarea>' +
+      '<p class="stc-note">استوری ۲۴ ساعت دیده می‌شود.</p>' +
+      '<div class="stc-acts"><button type="button" class="stc-cancel">انصراف</button><button type="button" class="stc-ok">انتشار استوری</button></div></div></div>';
+    document.body.appendChild(ov);
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(function () { ov.classList.add("is-in"); });
+    function done() { ov.classList.remove("is-in"); document.body.style.overflow = ""; setTimeout(function () { ov.remove(); }, 220); }
+    ov.querySelector(".stc-cancel").addEventListener("click", done);
+    ov.addEventListener("click", function (e) { if (e.target === ov) done(); });
+    ov.querySelector(".stc-ok").addEventListener("click", function () {
+      var sel = ov.querySelector(".stc-biz"), bid = sel ? sel.value : myBiz[0].id;
+      var m = myStories();
+      (m[bid] = m[bid] || []).push({ id: "m" + Date.now(), img: data, text: ov.querySelector(".stc-text").value.trim(), at: Date.now() });
+      if (!saveMyStories(m)) { alert("حافظه‌ی مرورگر پر است؛ یک استوری قبلی را حذف کنید."); return; }
+      done(); render();
+      openStoriesFor(bid);
+    });
   }
 
   /* ---------- بۀ‌شیت سفارش ---------- */
@@ -574,7 +1050,7 @@
       localStorage.setItem("sog:orders", JSON.stringify(orders));
     } catch (e) {}
     e.target.replaceWith(el("div", "order-success",
-      '<div class="ok-ico"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+      '<div class="ok-ico">' + SogIcon("check", 30) + '</div>' +
       '<p>در حال انتقال به واتساپ برای ارسال سفارش به «' + esc(currentBiz.name) + '»…</p>'));
     window.open(link, "_blank");
     setTimeout(closeOrder, 2200);
@@ -587,7 +1063,9 @@
     /* بدون تأخیر: با هر حرف، نتیجه‌ها به‌روز می‌شوند */
     input.addEventListener("input", function () {
       state.query = input.value || null;
-      applyView();
+      /* جستجو در همه‌ی دسته‌ها */
+      if (state.query) { state.category = null; state.sub = null; }
+      render();
     });
     bindVoice(input);
   }
@@ -631,7 +1109,7 @@
     });
     rec.onresult = function (e) {
       var text = e.results[0][0].transcript;
-      input.value = text; state.query = text; applyView();
+      input.value = text; state.query = text; state.category = null; state.sub = null; render();
     };
     rec.onend = function () { mic.classList.remove("is-listening"); stopCountdown(); };
     rec.onerror = function () { mic.classList.remove("is-listening"); stopCountdown(); };
@@ -639,9 +1117,14 @@
 
   /* ---------- راه‌اندازی ---------- */
   load().then(function () {
-    renderCities(); renderCategories(); bindCityPicker(); applyView(); bindSearch();
+    bindCityPicker(); render(); bindSearch();
+    /* از «کسب‌وکارهای من»: عکس انتخاب‌شده آنجا، این‌جا منتشر می‌شود */
+    var sq = new URLSearchParams(location.search).get("story"), draft = null;
+    try { draft = sessionStorage.getItem("sog:storyDraft"); sessionStorage.removeItem("sog:storyDraft"); } catch (e) {}
+    var mineB = DATA.businesses.filter(function (b) { return String(b.id) === sq && SogBizStore.get(b.id); });
+    if (sq && draft && mineB.length) { history.replaceState(null, "", "business.html"); composeSheet(mineB, draft); }
   }).catch(function (e) {
-    document.getElementById("bizList").innerHTML = '<p style="color:#c66;text-align:center;padding:30px">خطا در بارگذاری کسب‌وکارها.</p>';
+    document.getElementById("bzMain").innerHTML = '<p class="bh-empty">خطا در بارگذاری کسب‌وکارها.</p>';
     console.error(e);
   });
 

@@ -1,5 +1,6 @@
 /* ===== صفحه جزئیات آگهی ===== */
-.detail { padding-bottom: 30px; }
+.detail { padding-bottom: 30px; --gap-y: 24px; }
+.has-bottom-nav .detail { padding-bottom: 96px; }   /* جا برای نوار پایین */
 
 /* ---- هدر قهرمان ---- */
 .detail-hero { position: relative; }
@@ -9,8 +10,15 @@
   background: #000 center/cover no-repeat;
   overflow: hidden;
 }
-.hero-slides { display: flex; height: 100%; transition: transform .35s ease; }
-.hero-slide { flex: 0 0 100%; height: 100%; background: #000 center/cover no-repeat; }
+/* تعویض نرم تصویرها: محو شدن آرام (۱.۲ ثانیه) به‌همراه بزرگ‌نمایی خیلی ملایم */
+.hero-slides { position: relative; height: 100%; }
+.hero-slide {
+  position: absolute; inset: 0; background: #000 center/cover no-repeat;
+  opacity: 0; transform: scale(1.04);
+  transition: opacity 1.2s cubic-bezier(.4, 0, .2, 1), transform 6s ease-out;
+}
+.hero-slide.is-active { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { .hero-slide { transition: opacity .3s linear; transform: none; } }
 .hero-photo::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(to top, var(--bg) 2%, rgba(13,13,13,0) 32%);
@@ -35,13 +43,12 @@
 .hero-dots .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.35); }
 .hero-dots .dot.is-active { background: #fff; width: 18px; border-radius: 4px; }
 
-.detail-name { text-align: center; font-size: 26px; font-weight: 700; margin: 2px 14px 4px; }
+.detail-name { text-align: center; font-size: 26px; font-weight: 700; margin: 22px 14px 4px; }
 .detail-subtitle { text-align: center; color: var(--text-dim); font-size: 14px; margin: 0 14px 16px; }
 
 /* ---- جعبه اطلاعات تولد/وفات ---- */
 .info-box {
-  /* فاصله‌ی بالای کادر هم‌اندازه‌ی فاصله‌ی زیر کادر خانواده */
-  margin: 36px 14px 12px;
+  margin: 16px 14px 12px;
   display: flex; align-items: stretch;
   background: var(--surface); border: 1px solid var(--card-border);
   border-radius: 14px; overflow: hidden;
@@ -57,31 +64,46 @@
 .info-line .val .sep-dash { color: var(--text-mute); margin: 0 4px; }
 
 /* ---- خانواده ---- */
-/* فاصله‌ی زیر کادر خانواده دوبرابر شد تا دکمه‌های گرد در نمای اولِ لود دیده نشوند */
-.family-grid { margin: 0 14px 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.family-grid { margin: 0 12px var(--gap-y); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .family-card {
   position: relative;
   background: var(--surface-2); border: none;
-  border-radius: 14px; padding: 12px 14px;
-  display: flex; flex-direction: column; gap: 7px;
+  /* اندازه‌ها روی شبکه‌ی ۴ پیکسلی و همه از همین سه متغیر:
+     برچسب ۳۲ ← ۱۲ ← خط ۱ ← ۱۲ ← مقدار */
+  --fam-pad: 12px; --fam-lbl: 32px; --fam-gap: 12px;   /* ۳۲ = پهنای بلندترین برچسب («طایفه») */
+  border-radius: 16px; padding: 16px 12px;
+  padding-inline-start: var(--fam-pad);
+  display: flex; flex-direction: column; gap: 10px;
 }
 /* یک خط عمودیِ یکپارچه برای کل کارت (به‌جای سه خط جدا) */
 .family-card::before {
   content: ""; position: absolute; top: 12px; bottom: 12px;
-  inset-inline-start: 62px;            /* کمی به سمت چپِ برچسب‌ها */
+  inset-inline-start: calc(var(--fam-pad) + var(--fam-lbl) + var(--fam-gap));
   width: 1px; background: #3a3a3a;
 }
 /* هر سه ردیف هم‌راستا: ستون برچسب با عرض ثابت */
-.family-row { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; font-size: 13px; }
+/* بدون شمارنده؛ ارتفاع ردیف همان ارتفاع قبلی (۲۰) می‌ماند تا اندازه‌ی کادر عوض نشود */
+.family-row { display: grid; grid-template-columns: var(--fam-lbl) 1fr; align-items: center; font-size: 14px; min-height: 20px; }
 .family-row .lbl {
   color: var(--accent); font-weight: 700;
   display: flex; align-items: center;
   align-self: stretch;
 }
 .family-row .val {
-  color: var(--text); justify-self: start; text-align: start;
-  min-width: 0; overflow-wrap: anywhere;
-  padding-inline-start: 16px;          /* فاصله از خط جداکننده */
+  color: var(--text); justify-self: stretch; text-align: start;
+  min-width: 0;
+  padding-inline-start: calc(var(--fam-gap) * 2 + 1px);   /* ۱۲ تا خط + ۱ خط + ۱۲ بعد از خط */
+  /* همیشه یک‌خطی، حتی پیش از آماده شدن چرخش؛ هرگز به خط دوم نمی‌رود */
+  overflow: hidden; white-space: nowrap;
+}
+/* متن تک‌خطی است و اگر جا نشد می‌چرخد، به‌جای اینکه چند سطر شود */
+.family-row .val.mq { overflow: hidden; white-space: nowrap; }
+.family-row .val .mq-inner { display: inline-block; will-change: transform; }
+.family-row .val.is-marquee .mq-inner {
+  animation: mq-slide var(--mq-dur, 8s) ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .family-row .val.is-marquee .mq-inner { animation: none; }
 }
 .family-row .val.is-empty { color: var(--text-mute); }
 .family-grid.is-single { grid-template-columns: 1fr; }
@@ -94,26 +116,31 @@
 /* ---- دکمه‌های عمل ---- */
 .action-row {
   display: flex; justify-content: center; gap: 26px;
-  margin: 6px 14px 10px;
+  margin: 0 14px;
 }
 .action-item { display: flex; flex-direction: column; align-items: center; gap: 7px; }
 .action-item button {
   width: 54px; height: 54px; border-radius: 50%;
-  background: var(--surface-2); border: 1px solid #2f2f2f; color: var(--text);
+  /* آیکون‌ها به رنگ اصلی سایت */
+  background: var(--surface-2); border: 1px solid #2f2f2f; color: var(--accent);
   display: grid; place-items: center;
 }
 .action-item button.is-active { color: var(--accent); border-color: var(--accent); }
-.action-item span { font-size: 12px; color: var(--text-dim); }
+.action-item span { font-size: 12px; color: var(--accent); }   /* هم‌رنگ آیکون */
 
 .report-error {
   display: flex; align-items: center; gap: 6px;
   width: fit-content;
   margin-inline-start: auto;   /* در چیدمان راست‌چین یعنی چسبیده به سمت چپ */
   margin-inline-end: 14px;
-  margin-bottom: 2px;
-  color: var(--text-mute); font-size: 12.5px;
+  /* کوچک‌تر از قبل و وسط فاصله‌ی ۳۶ پیکسلی زیر دکمه‌ها: ۱۲ + ۱۲ + ۱۲ */
+  margin-top: 12px; margin-bottom: 12px;
+  height: 12px; padding: 0; line-height: 12px;
+  color: var(--text-mute); font-size: 11px;
   background: none; border: none;
 }
+.report-error .report-art { height: 12px; }
+.report-error svg { width: 12px; height: 12px; }
 
 /* ===== یادداشت خصوصی کاربر (پیش‌فرض بسته) ===== */
 .note-box {
@@ -321,6 +348,7 @@
 
 /* ---- سپاسگزاری ---- */
 .ack-text { font-size: 14px; line-height: 2.1; text-align: center; color: var(--text); margin-bottom: 16px; }
+.ack-sched { font-size: 12.5px; line-height: 1.9; text-align: center; color: var(--accent); background: rgba(217,154,91,.10); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; }
 .ack-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .ack-sign { text-align: start; font-size: 14px; color: var(--text); line-height: 1.9; }
 .ack-story { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -339,11 +367,11 @@
 
 /* ---- ارتباط با خانواده ---- */
 /* فاصله‌ی بالا و پایینِ عنوان و ردیف آیکون‌ها برابر است */
-.section-title { text-align: start; color: var(--accent); font-weight: 700; font-size: 16px; margin: 24px 14px; }
+.section-title { text-align: start; color: var(--accent); font-weight: 700; font-size: 16px; margin: var(--gap-y) 30px 16px; }
 .contact-row {
-  display: flex; gap: 14px; overflow-x: auto; padding: 0 14px 4px;
+  display: flex; gap: 14px; overflow-x: auto; padding: 0 30px 4px;
   scrollbar-width: none; justify-content: flex-start;
-  margin-bottom: 24px;
+  margin-bottom: var(--gap-y);
 }
 .contact-row::-webkit-scrollbar { display: none; }
 .contact-item { display: flex; flex-direction: column; align-items: center; gap: 7px; flex: 0 0 auto; }
@@ -357,12 +385,17 @@
 .c-sms     { color: #c6c6c6 !important; }
 
 /* ---- همدردی ---- */
-.condolence-item { border-top: 1px solid #4d4d4d; }
-.condolence-item:first-child { border-top: none; }
+.cond-box { background: #262626; border-radius: 18px; overflow: hidden; }
+.cond-box .condolence-item { border-top: 1px solid #333; }
+.cond-box .condolence-item:first-child { border-top: none; }
+.cond-box .cond-head { padding: 11px 14px; }
+.cond-box .cond-message { padding: 0 14px 14px; }
 .cond-head {
   width: 100%; display: flex; align-items: center; gap: 12px;
   padding: 14px 4px; background: none; border: none; color: var(--text);
 }
+.cond-box .cond-head .cond-logo { width: 36px; height: 36px; }
+.cond-head .cond-name { font-size: 14px; }
 .cond-head .cond-logo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #222; flex: 0 0 auto; }
 .cond-head .cond-name { flex: 0 1 auto; text-align: start; font-weight: 700; font-size: 14.5px; min-width: 0; }
 .cond-head .chev { color: var(--text-dim); transition: transform .25s; margin-inline-start: auto; }
@@ -374,18 +407,42 @@
 .cond-message { padding: 0 4px 14px; }
 .cond-message p {
   font-size: 13.5px; line-height: 1.75; color: var(--text-dim); margin: 0 0 8px;
-  text-align: justify;
+  text-align: start;
+  white-space: pre-line;   /* خط جدید و پاراگرافِ نوشته‌شده توسط کاربر حفظ می‌شود */
   overflow-wrap: anywhere; word-break: break-word;   /* متن‌های طولانیِ بدون فاصله هم می‌شکنند */
 }
 /* تاریخ در سمت چپ کادر */
 .cond-message time { display: block; width: fit-content; margin-inline-start: auto; font-size: 12px; color: var(--text-mute); }
 
 .cond-more {
-  display: block; margin: 14px auto 4px; background: var(--surface-2);
-  border: 1px solid #2f2f2f; color: var(--text); border-radius: 999px;
-  padding: 9px 30px; font-size: 13px; font-weight: 700;
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 14px 0 0; background: #121212; border: none; color: var(--text-dim);
+  border-radius: 18px; padding: 16px; font-family: inherit; font-size: 13px; font-weight: 500;
 }
-.cond-actions { display: flex; justify-content: center; gap: 60px; margin: 18px 0 6px; }
+/* «خیریه» و «ثبت همدردی»: دو دکمه‌ی دایره‌ای کنار هم، بدون کادر دور */
+.cond-tiles { display: flex; justify-content: center; gap: 56px; margin: 22px 0 6px; }
+.cond-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  background: none; border: none; padding: 0; cursor: pointer; min-width: 84px;
+  font-family: inherit; font-size: 14px; font-weight: 500; color: var(--accent);
+}
+.cond-tile .ct-ic {
+  width: 66px; height: 66px; border-radius: 50%; background: #121212;
+  display: grid; place-items: center; color: var(--accent);
+}
+.cond-tile .ct-ic svg { width: 30px; height: 30px; }
+.cond-tile .ct-ic svg.ic-charity, .cond-tile:first-child .ct-ic svg { width: 36px; height: 36px; }
+.cond-tile .ct-note { margin-top: -6px; font-size: 11px; color: var(--text-dim); }
+.cond-more .chev { color: var(--text-dim); }
+.cond-actions { display: flex; justify-content: center; gap: 60px; margin: 22px 0 6px; }
+/* ثبت همدردی: دایره‌ی نارنجیِ پررنگ و کمی بزرگ‌تر */
+.cond-action .ca-btn.is-primary {
+  width: 66px; height: 66px;
+  background: var(--accent);
+  border: none; color: #1c1206;
+  box-shadow: 0 4px 14px rgba(217,154,91,.35);
+}
+.cond-action .ca-btn.is-primary svg { width: 30px; height: 30px; }
 .cond-action { display: flex; flex-direction: column; align-items: center; gap: 7px; }
 .cond-action .ca-btn { width: 58px; height: 58px; border-radius: 50%; background: var(--surface-2); border: 1px solid #2f2f2f; color: var(--text); display: grid; place-items: center; }
 .cond-action .ca-btn.candle { color: var(--accent); }
@@ -400,7 +457,7 @@
 /* ---- فوتر نیازمندی‌ها ---- */
 .needs-banner {
   display: block; margin: 20px 14px 6px; text-align: center;
-  background: linear-gradient(180deg, #e9c39a, #d99a5b);
+  background: var(--accent);
   color: #2a1a0a; border-radius: 14px; padding: 12px 16px; text-decoration: none;
 }
 .needs-banner b { display: block; font-size: 15px; }
@@ -425,44 +482,6 @@
 .ca-btn.candle.lit { animation: candle-pop .5s ease; color: #ffb43d; }
 @keyframes candle-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
 
-
-/* ===== پیش‌نمایش استوری ===== */
-.story-modal {
-  position: fixed; inset-inline: 0; bottom: 0; z-index: 71;
-  max-width: var(--frame-w); margin: 0 auto;
-  background: var(--card); border: 1px solid var(--card-border);
-  border-radius: 20px 20px 0 0;
-  padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
-  max-height: 96vh; overflow-y: auto; text-align: center;
-  transform: translateY(100%); transition: transform .25s ease;
-}
-.story-modal.is-in { transform: translateY(0); }
-.story-close {
-  position: absolute; top: 12px; inset-inline-end: 12px;   /* گوشه‌ی چپ در راست‌چین */
-  background: none; border: none; color: var(--text-dim); padding: 4px;
-}
-.story-img {
-  width: auto; max-width: 100%; max-height: 74vh;      /* پیش‌نمایش بزرگ‌تر */
-  margin: 22px auto 8px; border-radius: 14px; border: 1px solid var(--card-border);
-}
-.story-hint { font-size: 12px; color: var(--text-mute); margin: 0 0 14px; }
-.story-actions { display: flex; gap: 10px; }
-.story-actions .btn-primary, .story-actions .btn-ghost {
-  border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700;
-  text-decoration: none; display: grid; place-items: center;
-}
-/* «استوری» دو سوم و «ذخیره‌ی تصویر» یک سوم عرض */
-.story-actions .btn-ghost { flex: 2 1 0; }
-.story-actions .btn-primary { flex: 1 1 0; }
-/* «استوری» دکمه‌ی اصلی و رنگی است؛ «ذخیره‌ی تصویر» طلاییِ ملایم */
-.story-actions .btn-primary {
-  background: #2a2016; border: 1px solid var(--accent); color: var(--accent);
-}
-.story-actions .btn-ghost {
-  background: linear-gradient(180deg, #e9c88a, var(--accent));
-  border: 1px solid var(--accent); color: #1c1206;
-  box-shadow: 0 4px 12px rgba(217,154,91,.28);
-}
 
 /* شمع روشن‌شده‌ی کاربر (هر کاربر فقط یک‌بار) */
 .cond-action .ca-btn.candle.is-lit {
@@ -507,9 +526,9 @@
 .mine-badge {
   font-size: 10.5px; font-weight: 700; color: #1c1206; background: var(--accent);
   border-radius: 999px; padding: 2px 9px;
-  margin-inline-start: 8px; margin-inline-end: auto;   /* کنار نام، نه چسبیده به لبه */
+  margin-inline-start: 8px; flex: 0 0 auto;   /* کنار نام و نشان‌ها */
 }
-.mine-tools { display: flex; align-items: center; gap: 8px; margin-top: 30px; }
+.mine-tools { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
 /* دکمه‌ها سمت راست، تاریخ سمت چپ */
 .mine-date { font-size: 12px; color: var(--text-mute); order: 2; margin-inline-start: auto; }
 .mine-btn {
@@ -567,7 +586,8 @@
 .event-add-hint { font-size: 11.5px; color: var(--text-mute); text-align: center; margin: 8px 0 0; line-height: 1.9; }
 
 /* راه ارتباطی بدون مقدار */
-.contact-item .c-btn.is-off { opacity: .4; }
+.contact-item .c-btn.is-off { opacity: .28; filter: grayscale(1); }
+.contact-item:has(.c-btn.is-off) span { opacity: .4; }
 .contact-item a.c-btn { text-decoration: none; }
 
 /* ===== دفتر یادبود ===== */
@@ -620,17 +640,32 @@
 
 .anniv-empty-text { color: var(--text-mute); font-size: 13px; margin: 0 0 12px; text-align: center; }
 
-/* لینک اینستاگرام درگذشته در زندگی‌نامه */
+/* لینک اینستاگرام درگذشته در زندگی‌نامه — کارت ۶۴ پیکسلی روی شبکه‌ی ۴ پیکسلی:
+   آیکون دایره‌ای ۴۰ با رنگ‌های اینستاگرام، نام و شناسه در دو خط، دکمه‌ی «مشاهده» */
 .bio-instagram {
-  display: flex; align-items: center; gap: 10px;
-  background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
-  margin: 4px 0 16px; text-decoration: none; color: var(--text);
+  display: flex; align-items: center; gap: 12px;
+  min-height: 64px; padding: 11px 12px; margin: 4px 0 16px;   /* ۱۱ + ۴۰ + ۱۱ + ۲ کادر = ۶۴ */
+  border-radius: 16px; text-decoration: none; color: var(--text);
+  background: #151515;
+  border: 1px solid #d62976;
 }
-.bio-instagram .bi-ico { color: var(--accent); display: grid; place-items: center; flex: 0 0 auto; }
-.bio-instagram .bi-text { font-size: 13.5px; font-weight: 700; }
+.bio-instagram:active { transform: scale(.99); }
+.bio-instagram .bi-ico {
+  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff;
+  background: #d62976;
+}
+.bio-instagram .bi-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.bio-instagram .bi-text { font-size: 14px; font-weight: 700; line-height: 20px; }
 .bio-instagram .bi-handle {
-  margin-inline-start: auto; font-size: 12.5px; color: var(--text-mute);
-  direction: ltr; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%;
+  font-size: 13px; line-height: 16px; color: #e9a6c9; text-align: start;
+  direction: ltr; unicode-bidi: isolate; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bio-instagram .bi-handle { align-self: flex-start; max-width: 100%; }
+.bio-instagram .bi-go {
+  flex: 0 0 auto; height: 32px; padding: 0 12px; border-radius: 8px;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff;
+  background: #d62976;
 }
 
 /* ===== مراسمِ تمام‌شده: نمای خلاصه ===== */
@@ -668,7 +703,7 @@
 .remind-row.is-on .rr-check { background: var(--accent); border-color: var(--accent); color: #1c1206; }
 .remind-save {
   width: 100%; height: 46px; border-radius: 12px; border: none;
-  background: linear-gradient(180deg, #e9c88a, var(--accent)); color: #1c1206;
+  background: var(--accent); color: #1c1206;
   font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
 }
 
@@ -682,11 +717,212 @@
 }
 
 
-/* شمارنده‌ی آگهی‌های طایفه و ایل: خاکستری و هم‌تراز در ستون چپ */
-.family-row .clan-count {
-  display: inline-grid; place-items: center;
-  min-width: 22px; height: 22px; padding: 0 6px; margin-inline-start: 8px;
-  border-radius: 999px; background: #33373b; color: var(--text-dim);
-  font-size: 11px; font-weight: 700;
+
+/* ---------- کاروسل افقی ---------- */
+.carousel { margin: 0 0 18px; }
+.car-track {
+  display: flex; gap: 10px; overflow-x: auto; padding: 2px 0 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
-.family-row .clan-count.is-none { background: transparent; }
+.car-track::-webkit-scrollbar { display: none; }
+.car-slide {
+  position: relative;
+  /* کمتر از تمام عرض، تا بخشی از تصویر بعدی هم دیده شود */
+  flex: 0 0 78%;
+  scroll-snap-align: center;
+}
+.car-img {
+  display: block; width: 100%; aspect-ratio: 4/3; border-radius: 14px;
+  background: #222 center/cover no-repeat; border: 1px solid #2c2c2c;
+  padding: 0; cursor: pointer;
+}
+.car-dots { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
+.car-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #3f3a33;
+  transition: background .2s, width .2s;
+}
+.car-dot.is-on { background: var(--accent); width: 16px; border-radius: 3px; }
+
+/* نمایشگر تمام‌صفحه به styles.css منتقل شد (مشترک با صفحه‌ی اصلی) */
+
+
+.report-sub { margin: -4px 0 12px; font-size: 12.5px; color: var(--text-mute); line-height: 1.7; }
+.mine-btn svg { width: 14px; height: 14px; vertical-align: -2px; }
+.cond-report { display: inline-flex; align-items: center; gap: 6px; color: #b65a5a; border-color: rgba(182,90,90,.55); background: transparent; padding: 6px 14px; }
+.cond-date { margin-inline-start: auto; font-size: 12.5px; color: var(--text-mute); }
+
+/* ===== نوار ثابت بالای صفحه‌ی آگهی (پس از اسکرول) — ارتفاع ۵۶ روی شبکه‌ی ۴ پیکسلی ===== */
+.detail-bar {
+  position: fixed; top: 0; left: 50%; z-index: 60;
+  width: 100%; max-width: var(--frame-w);
+  height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0;
+  display: flex; align-items: center; gap: 8px;
+  /* شیشه‌ی تیره‌ی مات: محتوای زیر نوار محو دیده می‌شود؛ گوشه‌های پایین گرد */
+  border-radius: 0 0 24px 24px;
+  /* فقط blur (ترکیب با saturate در برخی مرورگرها افکت را خاموش می‌کرد)؛ ملایم: ۸ پیکسل */
+  background: rgba(24,24,24,.5);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.08); border-top: none;
+  box-shadow: 0 8px 24px rgba(0,0,0,.55);
+  transform: translate(-50%, -100%); opacity: 0; pointer-events: none;
+  transition: transform .22s ease, opacity .22s ease;
+}
+.detail-bar.is-in { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.detail-bar .db-info {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px;
+  background: none; border: none; color: var(--text); text-align: start; padding: 0; font-family: inherit; cursor: pointer;
+}
+.detail-bar .db-photo {
+  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
+  background: #222 center top/cover no-repeat; border: 1px solid rgba(217,154,91,.5);
+}
+.detail-bar .db-text { min-width: 0; display: flex; flex-direction: column; }
+.detail-bar .db-text b { font-size: 15px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.detail-bar .db-text small { font-size: 12px; line-height: 16px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.detail-bar .db-back {
+  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff;
+  background: rgba(20,20,20,.5); border: 1px solid rgba(255,255,255,.12);
+}
+.detail-bar .db-text b { text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.detail-bar .db-text small { color: var(--text-dim); }
+
+/* ===== خیرات به نیت درگذشته ===== */
+/* کارت ۶۴ پیکسلی زیر دکمه‌های عمل، پیش از زندگی‌نامه */
+.charity-card {
+  display: flex; align-items: center; gap: 12px; width: calc(100% - 28px);
+  min-height: 64px; margin: 24px 14px 0; padding: 11px 12px;   /* ۲۴ زیر دکمه‌ها؛ زیرش «گزارش خطا» */
+  border-radius: 16px; border: 1px solid rgba(217,154,91,.45);
+  background: rgba(217,154,91,.1);
+  color: var(--text); font-family: inherit; text-align: start; cursor: pointer;
+}
+.charity-card .cc-ico {
+  flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: #1c1206;
+}
+.charity-card .cc-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.charity-card .cc-text b { font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.charity-card .cc-text small { font-size: 11.5px; line-height: 16px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.charity-card .cc-go {
+  flex: 0 0 auto; height: 32px; padding: 0 16px; border-radius: 8px;
+  display: grid; place-items: center; background: var(--accent); color: #1c1206; font-size: 13px; font-weight: 700;
+}
+
+.charity-sheet .ch-label { margin: 16px 0 8px; font-size: 13px; font-weight: 700; color: var(--text-dim); }
+.charity-sheet .ch-orgs { display: flex; flex-direction: column; gap: 8px; }
+.charity-sheet .ch-org {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px;
+  border-radius: 12px; border: 1px solid #2c2c2c; background: var(--surface-2);
+  color: var(--text); font-family: inherit; text-align: start; cursor: pointer;
+}
+.charity-sheet .ch-org > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.charity-sheet .ch-org b { font-size: 14px; }
+.charity-sheet .ch-org small { font-size: 11.5px; color: var(--text-mute); }
+.charity-sheet .ch-dot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; }
+.charity-sheet .ch-org.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.charity-sheet .ch-amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.charity-sheet .ch-amt {
+  height: 44px; border-radius: 12px; border: 1px solid #2c2c2c; background: var(--surface-2);
+  color: var(--text); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.charity-sheet .ch-amt.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.charity-sheet .ch-custom {
+  display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 8px; padding: 0 12px;
+  border-radius: 12px; border: 1px solid #2a2a2a; background: #0e0e0e; color: var(--text-mute); font-size: 13px;
+}
+.charity-sheet .ch-custom input { flex: 1 1 auto; min-width: 0; background: none; border: none; outline: none; color: var(--text); font-family: inherit; font-size: 14px; }
+.charity-sheet .ch-note { margin: 12px 0 0; font-size: 11.5px; color: var(--text-mute); text-align: center; }
+.charity-sheet .ch-pay:disabled { opacity: .5; }
+
+/* نشان «نیکوکار» کنار نام نویسنده‌ی همدردی (به نیت درگذشته خیرات کرده) */
+.donor-badge {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+  height: 20px; padding: 0 8px; margin-inline-start: 8px; border-radius: 999px;
+  background: rgba(63,166,107,.16); color: #5cc98a; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+}
+/* نام همیشه یک‌خطی: اگر بلند بود با «…» کوتاه می‌شود و نشان‌ها سر جایشان می‌مانند */
+.cond-head .cond-name {
+  flex: 0 1 auto; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cond-head .cond-verified, .cond-head .mine-badge { flex: 0 0 auto; }
+.cond-head .chev { flex: 0 0 auto; }
+
+/* خیرات‌های به نیت درگذشته — فقط برای ثبت‌کننده‌ی سوگ */
+.donations-box {
+  margin: 12px 14px 0; padding: 14px; border-radius: 16px;
+  background: #161616; border: 1px solid #262626;
+}
+.donations-box .db-title { margin: 0 0 4px; font-size: 14.5px; color: var(--accent); }
+.donations-box .db-sub { margin: 0 0 12px; font-size: 11.5px; color: var(--text-mute, #6f6f6f); }
+.donations-box .db-empty { margin: 0; font-size: 13px; color: var(--text-dim); }
+.donations-box .db-total {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px; border-radius: 12px; background: rgba(217,154,91,.12);
+  font-size: 13px; color: var(--text-dim);
+}
+.donations-box .db-total b { color: var(--accent); font-size: 15px; }
+.donations-box .db-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.donations-box .db-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 10px 2px; border-bottom: 1px solid #222;
+}
+.donations-box .db-list li:last-child { border-bottom: 0; }
+.donations-box .db-list span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.donations-box .db-list b { font-size: 13.5px; font-weight: 500; color: var(--text); }
+.donations-box .db-list small { font-size: 11.5px; color: var(--text-dim); }
+.donations-box .db-list em { font-style: normal; font-size: 13px; color: var(--accent); white-space: nowrap; }
+
+/* متن همدردی دیگران: بدون انتخاب و کپی */
+.cond-message.no-copy, .cond-message.no-copy * {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+
+/* همدردی‌ها به تفکیک دوره: ختم / چهلم / سالگرد */
+.cond-period + .cond-period { margin-top: 14px; }
+.cond-period .cp-head {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  margin: 0 0 10px; padding: 0 4px; background: none; border: 0;
+  font-family: inherit; color: var(--text); text-align: start;
+}
+.cond-period .cp-title { font-size: 14px; font-weight: 700; }
+.cond-period .cp-meta {
+  font-size: 11px; padding: 2px 9px; border-radius: 999px;
+  background: #2a2a2a; color: var(--text-dim); white-space: nowrap;
+}
+.cond-period.is-current .cp-meta { background: rgba(217,154,91,.16); color: var(--accent); }
+.cond-period:not(.is-current) .cp-head {
+  cursor: pointer; margin: 0; padding: 14px 16px; border-radius: 16px; background: #1c1c1c;
+}
+.cond-period:not(.is-current) .cp-head .chev { margin-inline-start: auto; transition: transform .2s; }
+.cond-period.is-open .cp-head .chev { transform: rotate(180deg); }
+.cond-period:not(.is-current) .cp-body { padding-top: 10px; }
+.cond-period .cp-empty { margin: 0 4px 6px; font-size: 12.5px; color: var(--text-mute); }
+
+/* مدیران همکار آگهی */
+.managers-sheet .sheet-handle { width: 42px; height: 4px; border-radius: 3px; background: #444; margin: 0 auto 12px; }
+.managers-sheet .mg-sub { margin: -6px 0 14px; font-size: 12.5px; line-height: 1.9; color: var(--text-dim); text-align: center; }
+.managers-sheet .mg-list { margin-bottom: 16px; border-radius: 14px; background: var(--surface-2); }
+.managers-sheet .mg-empty { margin: 0; padding: 14px; font-size: 13px; color: var(--text-mute); text-align: center; }
+.managers-sheet .mg-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; border-bottom: 1px solid #2c2c2c;
+}
+.managers-sheet .mg-row:last-child { border-bottom: 0; }
+.managers-sheet .mg-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.managers-sheet .mg-who b { font-size: 14px; font-weight: 700; }
+.managers-sheet .mg-who small { font-size: 11.5px; color: var(--text-dim); }
+.managers-sheet .mg-acts { display: flex; gap: 6px; flex: none; }
+.managers-sheet .mg-rm { color: #e06a6a; }
+
+/* بزرگ‌نمایی درجای تصویر همدردی‌کننده */
+.av-pop {
+  position: fixed; z-index: 120; border-radius: 50%;
+  background: #222 center/cover no-repeat;
+  border: 2px solid rgba(217,154,91,.6);
+  box-shadow: 0 14px 40px rgba(0,0,0,.7);
+  opacity: .4;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
+}
+.av-pop.is-in { opacity: 1; }
