@@ -1252,14 +1252,12 @@
       var dq = toEn(dDate).split("/");
       var dWeek = dq.length === 3 && window.SogUtil ? SogUtil.jalaliWeekday(+dq[0], +dq[1], +dq[2]) : (item.event_weekday || "");
       var dText = dDate ? (dWeek ? dWeek + " " : "") + dDate + (item.death_time ? " ـ ساعت " + faNum(item.death_time) : "") : "";
-      /* ساعت ثبت آگهی، روبروی درگذشت (سمت چپ همان ردیف) */
+      /* ساعت ثبت آگهی: نوار پایین روی عکس */
       var postedAt = postedTime(item);
       var deathRow = "";
-      if (dText || postedAt) {
-        deathRow = '<ul class="pop-facts pop-facts-wide pop-death">' +
-          (dText ? '<li><span class="pf-k">درگذشت</span> : ' + esc(dText) + "</li>" : "") +
-          (postedAt ? '<li class="pf-posted"><span class="pf-k">ساعت ثبت</span> : ' + esc(postedAt) + "</li>" : "") +
-          "</ul>";
+      if (dText) {
+        deathRow = dText ? '<ul class="pop-facts pop-facts-wide pop-death">' +
+          '<li><span class="pf-k">درگذشت</span> : ' + esc(dText) + "</li></ul>" : "";
       }
       sheet.innerHTML =
         '<div class="pop-handle"></div>' +
@@ -1271,7 +1269,7 @@
                 '<h3 class="pop-name">' + martyrTag(item) + esc(item.deceased_name) + "</h3>" +
                 facts +
               "</div>" +
-              popPhoto(item) +
+              popPhoto(item).replace(/<\/span>$/, postedAt ? '<span class="pop-posted">ساعت ثبت ' + esc(postedAt) + "</span></span>" : "</span>") +
             "</div>" +
             deathRow +
             '<div class="pop-sec"><p class="pop-thanks">' + esc(item.notice_text || "جزئیات مراسم متعاقباً اعلام خواهد شد") + "</p></div>" +
