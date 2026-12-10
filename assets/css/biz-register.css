@@ -150,3 +150,5 @@
 }
 .br-renew-x { background: #2a2a2a; color: var(--text-dim); }
 .br-renew-go { background: var(--accent); color: #1a1206; }
+
+.br-svc-hint { margin: 0 2px 10px; line-height: 1.9; }

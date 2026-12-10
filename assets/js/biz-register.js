@@ -154,10 +154,13 @@
     var wrap = el("div", "field");
     wrap.appendChild(el("label", "field-label", "خدمات"));
     var line = el("div", "br-svc-line");
-    var i = input("svc", "مثال: پذیرایی");
+    var i = input("svc", "مثال: تاج گل");
     var add = el("button", "br-svc-add", "افزودن"); add.type = "button";
     line.appendChild(i); line.appendChild(add);
     var chips = el("div", "br-chips");
+    wrap.appendChild(el("p", "br-hint br-svc-hint",
+      "کارهایی را که انجام می‌دهید یکی‌یکی بنویسید و «افزودن» را بزنید؛ مثلاً: تاج گل، دسته گل، گل‌آرایی مزار. " +
+      "این‌ها در صفحه‌ی کسب‌وکار شما نشان داده می‌شوند و مشتری هنگام سفارش، یکی را انتخاب می‌کند."));
     wrap.appendChild(line); wrap.appendChild(chips);
     function paint() {
       chips.innerHTML = "";
@@ -176,6 +179,12 @@
     i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); push(); } });
     wrap.paint = paint;
     servicesField.paint = paint;
+    /* اگر چیزی نوشته شده ولی «افزودن» زده نشده، هنگام ثبت از دست نرود */
+    servicesField.flush = function () {
+      var v = i.value.trim();
+      if (v && services.indexOf(v) === -1 && services.length < 12) services.push(v);
+      i.value = ""; paint();
+    };
     return wrap;
   }
 
@@ -372,7 +381,7 @@
         phone: phone, whatsapp: wa ? faNum(wa) : phone,
         eitaa: v("eitaa"), telegram: v("telegram").replace(/^@/, ""),
         address: v("address"), hours: v("hours"),
-        description: v("description"), services: services.slice(), price_from: v("price_from"),
+        description: v("description"), services: (servicesField.flush && servicesField.flush(), services.slice()), price_from: v("price_from"),
         logo: r[0] || "assets/img/logo.png", cover: r[1] || "",
         gallery: r[2], audio: r[3],
         rating: editing ? editing.rating : "—", reviews: editing ? editing.reviews : "۰",
