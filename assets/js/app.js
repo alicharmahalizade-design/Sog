@@ -1057,8 +1057,8 @@
     }).join("");
     return li ? '<ul class="pop-facts">' + li + "</ul>" : "";
   }
-  /* دکمه‌ی «بستن» پاپ‌آپ‌ها: آیکون ضربدر در دایره کنار کلمه */
-  var CLOSE_HTML = '<span class="pc-x" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>بستن</span>';
+  /* دکمه‌ی «بستن» پاپ‌آپ‌ها: فقط کلمه، بدون ضربدر */
+  var CLOSE_HTML = '<span>بستن</span>';
   function popPhoto(item) {
     return '<span class="nt-photo pop-photo' + (item.photo ? ' zoomable" role="button" aria-label="نمایش بزرگ تصویر" data-full="' +
       esc(item.photo).replace(/"/g, "&quot;") + '" style="background-image:url(\'' + item.photo + '\')"' : '"') + "></span>";
