@@ -1580,7 +1580,7 @@
       var b = el("button", null, ICON.story);
       b.setAttribute("aria-label", "ساخت استوری سپاسگزاری");
       b.addEventListener("click", function () { openStory(currentDetail, live); });
-      st.appendChild(b); st.appendChild(el("span", null, "استوری"));
+      st.appendChild(b); st.appendChild(el("span", null, "استوری / اشتراک"));
       foot.appendChild(st);
       foot.appendChild(el("div", "ack-sign", esc(live.signature) + "<br>" + esc(live.date)));
       view.appendChild(foot);
