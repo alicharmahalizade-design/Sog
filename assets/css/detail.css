@@ -936,3 +936,7 @@
   transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
 }
 .av-pop.is-in { opacity: 1; }
+
+/* خط جداکننده بین سالگردهای سال‌های پیش */
+.anniv-older > .accordion { margin-bottom: 0; border-radius: 0; }
+.anniv-older > .accordion + .accordion { border-top: 1px solid #333; }
