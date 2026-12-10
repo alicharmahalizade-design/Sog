@@ -252,9 +252,10 @@ option { direction: rtl; text-align: right; }
   margin: -4px -6px 0 0;
 }
 .bookmark-btn.is-saved { color: var(--accent); }
-.tags { display: flex; gap: 6px; flex-wrap: wrap; order: 1; }
+.tags { display: flex; gap: 5px; flex-wrap: nowrap; order: 1; flex: 1 1 auto; min-width: 0; overflow: hidden; }
 .tag {
-  padding: 3px 12px; border-radius: 8px;
+  flex: 0 0 auto; white-space: nowrap;
+  padding: 3px 10px; border-radius: 8px;
   font-size: 12px; font-weight: 500;
   background: var(--accent-soft); color: var(--accent);
 }
