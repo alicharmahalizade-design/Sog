@@ -1495,3 +1495,6 @@ input:autofill, textarea:autofill, select:autofill {
 #sogSplash .splash-mark::before { display: none; }
 #sogSplash .splash-mark img { width: 76px; height: 76px; border-radius: 0; }
 #sogSplash .splash-tag { margin-top: 26px; font-size: 15px; font-weight: 500; color: #fff; text-shadow: none; }
+/* متن بلند اطلاعیه: چهار خط، با دکمه‌ی «ادامه‌ی متن» */
+.pop-thanks.pop-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.pop-more { margin-top: 6px; padding: 0; background: none; border: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); cursor: pointer; }

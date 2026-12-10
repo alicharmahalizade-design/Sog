@@ -1291,11 +1291,22 @@
               popPhoto(item) +
             "</div>" +
             deathRow +
-            '<div class="pop-sec"><p class="pop-thanks">' + esc(item.notice_text || "جزئیات مراسم متعاقباً اعلام خواهد شد") + "</p></div>" +
+            '<div class="pop-sec"><p class="pop-thanks pop-clamp">' + esc(String(item.notice_text || "جزئیات مراسم متعاقباً اعلام خواهد شد").trim().replace(/\n\s*\n+/g, "\n")) + "</p></div>" +
           "</div>" +
           '<div class="pop-acts"></div>' +
         "</div>";
 
+      /* متن بلند اطلاعیه فقط چند خط نمایش داده می‌شود؛ «ادامه‌ی متن» بقیه را باز می‌کند */
+      var clampP = sheet.querySelector(".pop-clamp");
+      if (clampP) requestAnimationFrame(function () {
+        if (clampP.scrollHeight - clampP.clientHeight < 4) { clampP.classList.remove("pop-clamp"); return; }
+        var more = el("button", "pop-more", "ادامه‌ی متن"); more.type = "button";
+        more.addEventListener("click", function () {
+          var open = clampP.classList.toggle("pop-clamp");
+          more.textContent = open ? "ادامه‌ی متن" : "بستن متن";
+        });
+        clampP.parentNode.appendChild(more);
+      });
       var acts = sheet.querySelector(".pop-acts");
       /* استوری / اشتراک: تصویر استوری همین‌جا ساخته می‌شود (سوگ فوری صفحه‌ی تکی ندارد) */
       var story = popAct(POP_ICON.share, "اشتراک / استوری", "is-share");
@@ -1549,7 +1560,8 @@
 
     var tabs = [];
     items.forEach(function (it) {
-      (it.ceremony_labels || []).forEach(function (l) { if (tabs.indexOf(l) === -1) tabs.push(l); });
+      /* تب «خاکسپاری» در این بخش نمایش داده نمی‌شود */
+      (it.ceremony_labels || []).forEach(function (l) { if (l !== "خاکسپاری" && tabs.indexOf(l) === -1) tabs.push(l); });
     });
     if (fortyTab && tabs.indexOf(fortyTab) === -1) fortyTab = null;
 

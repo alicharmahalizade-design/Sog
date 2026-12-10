@@ -523,3 +523,16 @@
 .martyr-chip .lbl { color: #e5484d; font-weight: 700; }
 .martyr-chip.is-checked { background: rgba(229,72,77,.12); border-color: #e5484d; }
 .martyr-chip.is-checked .box { border-color: #e5484d; color: #e5484d; }
+/* پیام‌رسان‌ها: دکمه‌های سریع زیر هر کادر لینک */
+.msg-link { align-items: flex-start; }
+.msg-link-name { padding-top: 15px; }
+.msg-link-box { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.msg-link-box input { width: 100%; text-align: right; }
+.msg-link-box input:placeholder-shown { direction: rtl; }
+.msg-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.msg-q {
+  padding: 6px 11px; border-radius: 999px; font: inherit; font-size: 12px;
+  background: #1c1c1c; border: 1px solid #333; color: #d8d8d8; cursor: pointer;
+}
+.msg-q:active { background: #262626; }
+.msg-q.is-clear { color: #9a9a9a; }

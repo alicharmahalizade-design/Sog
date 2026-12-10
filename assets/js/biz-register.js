@@ -218,6 +218,7 @@
     form.appendChild(actions);
 
     if (editing) fill(editing);
+    else bizAutoRestore();
     syncAudio();
   }
 
@@ -410,6 +411,33 @@
     return f;
   }
 
+  /* ---------- ذخیره‌ی خودکار ثبتِ نیمه‌کاره (فقط ثبت جدید، نه ویرایش) ---------- */
+  var BIZ_AUTO = "sog:bizAutosave", BIZ_FIELDS = ["name", "category", "city", "manager", "phone", "whatsapp", "eitaa", "telegram", "rubika", "instagram", "address", "hours", "description", "price_from"];
+  var bizAutoDone = false, bizLast = "";
+  function bizAutoSave() {
+    if (editing || bizAutoDone || !form.elements.name) return;
+    var o = { services: services.slice() }, any = services.length > 0;
+    BIZ_FIELDS.forEach(function (k) { var e = form.elements[k]; if (e) { o[k] = e.value; if (String(e.value).trim()) any = true; } });
+    var json = JSON.stringify(o);
+    if (json === bizLast) return;
+    bizLast = json;
+    try { if (any) localStorage.setItem(BIZ_AUTO, json); else localStorage.removeItem(BIZ_AUTO); } catch (e) {}
+  }
+  function bizAutoRestore() {
+    var o = null; try { o = JSON.parse(localStorage.getItem(BIZ_AUTO)); } catch (e) {}
+    if (o) {
+      BIZ_FIELDS.forEach(function (k) { var e = form.elements[k]; if (e && o[k] != null) e.value = o[k]; });
+      if (o.services && o.services.length) { services = o.services.slice(); servicesField.paint(); }
+      bizLast = JSON.stringify(o);
+      setTimeout(function () { toast("ادامه‌ی ثبت نیمه‌کاره؛ اطلاعات قبلی شما بازگردانی شد."); }, 2700);
+    }
+    form.addEventListener("input", bizAutoSave);
+    form.addEventListener("change", bizAutoSave);
+    setInterval(bizAutoSave, 1500);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) bizAutoSave(); });
+    window.addEventListener("pagehide", bizAutoSave);
+  }
+
   /* ---------- پر کردن فرم هنگام ویرایش ---------- */
   function fill(b) {
     document.getElementById("brTitle").textContent = "ویرایش کسب‌وکار";
@@ -524,6 +552,7 @@
         document.getElementById("brView").href = "business-detail.html?id=" + encodeURIComponent(biz.id);
         if (!editing) document.getElementById("brPlanNote").textContent =
           "ماه اول رایگان است (تا " + SogBizStore.faDate(biz.paid_until) + ")؛ برای ادامه‌ی نمایش، ماهانه " + SogBizStore.PLAN.priceLabel + " تمدید می‌شود.";
+        bizAutoDone = true; try { localStorage.removeItem(BIZ_AUTO); } catch (e) {}
         document.getElementById("brSuccess").classList.add("show");
       }, function (err) {
         console.error(err);

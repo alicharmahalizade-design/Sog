@@ -25,6 +25,7 @@
     { key: "shabe-sal", name: "شب سال" }
   ];
   var NOTES = ["به صرف ناهار", "به صرف شام", "به صرف پذیرایی", "به صرف افطار"];
+  var BURIAL_NOTES = ["وسیله رفت و آمد"];
   var MESSENGERS = ["روبیکا", "اینستاگرام", "بله", "واتساپ", "ایتا", "تلگرام"];
   var READY_THANKS = [
     "از تمامی عزیزانی که در این مصیبت ما را تنها نگذاشتند و با حضور یا پیام خود موجب تسلی خاطر خانواده شدند، صمیمانه سپاسگزاریم.",
@@ -725,7 +726,10 @@
           })));
 
         var grid = el("div", "check-grid");
-        NOTES.forEach(function (n) {
+        /* خاکسپاری فقط یک گزینه دارد: «وسیله رفت و آمد» */
+        var noteList = /خاکسپاری/.test(ins.name) ? BURIAL_NOTES : NOTES;
+        ev.notes = ev.notes.filter(function (n) { return noteList.indexOf(n) !== -1; });
+        noteList.forEach(function (n) {
           var chip = el("button", "check-chip" + (ev.notes.indexOf(n) !== -1 ? " is-checked" : ""));
           chip.type = "button";
           chip.innerHTML = '<span class="lbl">' + esc(n) + '</span><span class="box">✓</span>';
@@ -775,11 +779,41 @@
         data.messengers.forEach(function (m) {
           var row = el("div", "msg-link");
           row.appendChild(el("span", "msg-link-name", esc(m)));
-          var inp = textInput(null, "لینک یا شناسه‌ی " + m + " (اختیاری)", {
+          var ph = m === "واتساپ" || m === "بله" ? "شماره یا لینک " + m : "آیدی یا لینک " + m;
+          var inp = textInput(null, ph, {
             get: function () { return data.messenger_links[m]; },
             set: function (v) { data.messenger_links[m] = v; }
           });
-          row.appendChild(inp);
+          inp.setAttribute("dir", "ltr");
+          function setVal(v) {
+            inp.value = String(v || "").trim();
+            data.messenger_links[m] = inp.value;
+          }
+          inp.addEventListener("blur", function () { setVal(inp.value.replace(/\s+/g, "")); });
+          var box = el("div", "msg-link-box");
+          box.appendChild(inp);
+          /* دکمه‌های سریع: چسباندن لینکِ کپی‌شده، یا همان شماره‌ی موبایل */
+          var quick = el("div", "msg-quick");
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            var paste = el("button", "msg-q", "چسباندن لینک"); paste.type = "button";
+            paste.addEventListener("click", function () {
+              navigator.clipboard.readText().then(function (t) {
+                if (t && t.trim()) setVal(t.replace(/\s+/g, "")); else toast("چیزی کپی نشده است.");
+              }).catch(function () { inp.focus(); toast("لینک را نگه دارید و «چسباندن» را بزنید."); });
+            });
+            quick.appendChild(paste);
+          }
+          var mine = el("button", "msg-q", "شماره‌ی موبایل من"); mine.type = "button";
+          mine.addEventListener("click", function () {
+            if (!data.phone) { toast("اول شماره‌ی موبایل را بنویسید."); return; }
+            setVal(data.phone);
+          });
+          quick.appendChild(mine);
+          var clr = el("button", "msg-q is-clear", "پاک کردن"); clr.type = "button";
+          clr.addEventListener("click", function () { setVal(""); });
+          quick.appendChild(clr);
+          box.appendChild(quick);
+          row.appendChild(box);
           links.appendChild(row);
         });
         links.appendChild(el("p", "field-hint", "اگر خالی بماند، به‌صورت پیش‌فرض از همان شماره‌ی موبایل شما استفاده می‌شود."));
@@ -1335,7 +1369,47 @@
     setTimeout(function () { draftBtn.classList.remove("saved"); }, 1200);
   });
 
-  /* در حالت ویرایش، مراحل با نوع ثبتِ ذخیره‌شده ساخته می‌شوند */
-  if (editingId) steps = buildSteps();
-  show(0);
+  /* ذخیره‌ی خودکار ثبتِ نیمه‌کاره: اگر کاربر صفحه را ببندد یا برگردد،
+     دفعه‌ی بعد از همان مرحله و با همان اطلاعات ادامه می‌دهد. */
+  var AUTO_KEY = "sog:regAutosave";
+  var lastAuto = "", autoDone = false;
+  function autoSave() {
+    if (editingId || autoDone || !data.mode) return;
+    var json;
+    try { json = JSON.stringify({ data: data, step: current }); } catch (e) { return; }
+    if (json === lastAuto) return;
+    lastAuto = json;
+    try { localStorage.setItem(AUTO_KEY, json); }
+    catch (e) {
+      /* اگر جا کم بود (عکس‌ها حجیم‌اند)، بدون عکس ذخیره می‌شود */
+      try {
+        var lite = JSON.parse(json);
+        lite.data.photos = [null, null, null]; lite.data.bio_photos = [];
+        Object.keys(lite.data.events || {}).forEach(function (k) { if (lite.data.events[k]) lite.data.events[k].photos = []; });
+        localStorage.setItem(AUTO_KEY, JSON.stringify(lite));
+      } catch (e2) {}
+    }
+  }
+  function clearAutoSave() { try { localStorage.removeItem(AUTO_KEY); } catch (e) {} lastAuto = ""; }
+  var restored = null;
+  if (!editingId) {
+    try { restored = JSON.parse(localStorage.getItem(AUTO_KEY)); } catch (e) {}
+  }
+  if (restored && restored.data && restored.data.mode) {
+    Object.keys(restored.data).forEach(function (k) { data[k] = restored.data[k]; });
+    steps = buildSteps();
+    show(+restored.step || 0);
+    setTimeout(function () { toast("ادامه‌ی ثبت نیمه‌کاره؛ اطلاعات قبلی شما بازگردانی شد."); }, 2700);
+  } else {
+    /* در حالت ویرایش، مراحل با نوع ثبتِ ذخیره‌شده ساخته می‌شوند */
+    if (editingId) steps = buildSteps();
+    show(0);
+  }
+  setInterval(autoSave, 1500);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) autoSave(); });
+  window.addEventListener("pagehide", autoSave);
+  /* پس از ثبت موفق، پیش‌نویس خودکار پاک می‌شود */
+  document.getElementById("regSuccess") && new MutationObserver(function () {
+    if (document.getElementById("regSuccess").classList.contains("show")) { autoDone = true; clearAutoSave(); }
+  }).observe(document.getElementById("regSuccess"), { attributes: true, attributeFilter: ["class"] });
 })();
