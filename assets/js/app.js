@@ -1476,6 +1476,7 @@
     if (fortyTab && tabs.indexOf(fortyTab) === -1) fortyTab = null;
 
     var wrap = el("section", "forty-section");
+    ensureSecSticky(); setTimeout(syncSecSticky, 0);
     var head = el("div", "forty-head");
     head.appendChild(el("h2", "collection-title", "مراسمات برگزار شده چهل روز گذشته"));
     wrap.appendChild(head);
@@ -1549,6 +1550,7 @@
     if (yearTab == null || years.indexOf(yearTab) === -1) yearTab = years[0];
 
     var wrap = el("section", "forty-section year-collection");
+    ensureSecSticky(); setTimeout(syncSecSticky, 0);
     var head = el("div", "forty-head");
     head.appendChild(el("h2", "collection-title", "سوگ‌های سال‌های گذشته"));
     wrap.appendChild(head);
@@ -1693,6 +1695,74 @@
     arcSticky.style.top = Math.max(0, hb) + "px";
     arcSticky.classList.toggle("is-in", show);
   }
+  /* نوار ثابت بخش‌های صفحه اول («چهل روز گذشته» و «سال‌های گذشته»):
+     وقتی عنوان بخش از بالای صفحه رد شد و هنوز داخل همان بخش هستیم،
+     عنوان بخش و تب انتخاب‌شده بالای صفحه می‌آید؛ با زدنش به ابتدای بخش برمی‌گردد */
+  var secSticky = null, secStickyFor = null;
+  function ensureSecSticky() {
+    if (secSticky) return secSticky;
+    secSticky = el("button", "arc-sticky sec-sticky");
+    secSticky.type = "button";
+    secSticky.setAttribute("aria-label", "بازگشت به ابتدای بخش");
+    secSticky.addEventListener("click", function () {
+      if (!secStickyFor) return;
+      var head = document.querySelector(".app-header");
+      var hb = head ? head.getBoundingClientRect().height : 62;
+      var y = secStickyFor.getBoundingClientRect().top + window.pageYOffset - hb - 8;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    });
+    document.body.appendChild(secSticky);
+    window.addEventListener("scroll", syncSecSticky, { passive: true });
+    window.addEventListener("resize", syncSecSticky);
+    /* با عوض شدن تب، متن نوار هم به‌روز شود */
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest(".forty-tab")) setTimeout(syncSecSticky, 0);
+    });
+    return secSticky;
+  }
+  var SEC_ICON = {
+    forty: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+    year: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.6 2 2.4 3.4 2.4 4.6A2.4 2.4 0 0 1 12 10a2.4 2.4 0 0 1-2.4-2.4C9.6 6.4 10.4 5 12 3z"/><rect x="8.5" y="12" width="7" height="9" rx="1.2"/></svg>'
+  };
+  function syncSecSticky() {
+    if (!secSticky) return;
+    var head = document.querySelector(".app-header");
+    var hb = head ? head.getBoundingClientRect().bottom : 62;
+    var found = null;
+    if (!document.body.classList.contains("is-archive")) {
+      Array.prototype.forEach.call(document.querySelectorAll(".forty-section"), function (sec) {
+        if (found || !sec.offsetParent) return;
+        var t = sec.querySelector(".forty-head");
+        var r = sec.getBoundingClientRect();
+        if (t && t.getBoundingClientRect().bottom < hb && r.bottom > hb + 90) found = sec;
+      });
+    }
+    if (found) {
+      var isYear = found.classList.contains("year-collection");
+      var title = (found.querySelector(".collection-title") || {}).textContent || "";
+      var on = found.querySelector(".forty-tab.is-on");
+      var tab = "";
+      if (on) {
+        var c = on.cloneNode(true), cnt = c.querySelector(".forty-count");
+        if (cnt) cnt.remove();
+        tab = c.textContent.trim();
+        if (isYear && tab) tab = "سال " + tab;
+      }
+      var key = title + "|" + tab;
+      if (secSticky.dataset.key !== key) {
+        secSticky.dataset.key = key;
+        secSticky.innerHTML =
+          '<span class="as-ico" aria-hidden="true">' + SEC_ICON[isYear ? "year" : "forty"] + "</span>" +
+          '<span class="as-text"><b>' + esc(title) + "</b>" +
+            (tab ? '<small><span class="as-when">' + esc(tab) + "</span></small>" : "") + "</span>" +
+          '<span class="as-up" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></span>';
+      }
+      secSticky.style.top = Math.max(0, hb) + "px";
+    }
+    secStickyFor = found;
+    secSticky.classList.toggle("is-in", !!found);
+  }
+
   /* آخرین ماهِ دارای آگهی در یک سال (برای انتخاب پیش‌فرض) */
   function latestMonth(all, y) {
     var best = null;
