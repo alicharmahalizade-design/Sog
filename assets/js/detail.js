@@ -2134,7 +2134,7 @@
         bar.appendChild(mg);
       }
       var hideAll = el("button", "owner-btn" + (hidden.all ? " is-on" : ""),
-        hidden.all ? "نمایش همه‌ی همدردی‌ها" : "مخفی‌کردن همه‌ی همدردی‌ها");
+        hidden.all ? "نمایش همدردی‌ها" : "مخفی‌کردن همدردی‌ها");
       hideAll.type = "button";
       hideAll.addEventListener("click", function () {
         SogStore.toggleHideAll(id);

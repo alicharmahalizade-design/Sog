@@ -500,14 +500,24 @@
 
 /* ===== همدردی: نوار صاحب عزا، همدردی خودِ کاربر و متن‌های آماده ===== */
 .owner-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  background: rgba(217,154,91,.10); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  background: rgba(217,154,91,.10); border: 1px solid rgba(217,154,91,.22);
+  border-radius: 14px; padding: 12px; margin-bottom: 12px;
 }
-.owner-tag { font-size: 11.5px; color: var(--accent); font-weight: 700; }
+/* عنوان در یک خط بالا، دکمه‌ها زیر آن هم‌اندازه کنار هم */
+.owner-tag {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 6px;
+  font-size: 12.5px; color: var(--accent); font-weight: 700; line-height: 1.6;
+}
+.owner-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
 .owner-btn {
-  background: var(--surface-2); border: 1px solid #3a3a3a; color: var(--text-dim);
-  border-radius: 999px; padding: 7px 12px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center; min-height: 40px;
+  background: var(--surface-2); border: 1px solid #3a3a3a; color: var(--text);
+  border-radius: 12px; padding: 8px 10px; font-family: inherit; font-size: 12.5px; font-weight: 700;
+  text-align: center; line-height: 1.4; cursor: pointer;
 }
+/* اگر فقط یک دکمه باشد (مدیر آگهی)، تمام‌عرض */
+.owner-btn:only-of-type { grid-column: 1 / -1; }
 .owner-btn.is-on { border-color: var(--accent); color: var(--accent); }
 .cond-hidden-note {
   font-size: 12px; color: var(--text-mute); text-align: center;
