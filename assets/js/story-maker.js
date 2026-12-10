@@ -219,7 +219,7 @@
           var actions = el("div", "story-actions");
           var save = el("a", "btn-primary", "ذخیره‌ی تصویر");
           save.href = url; save.download = fileName;
-          var share = el("button", "btn-ghost", opts.shareLabel || "استوری"); share.type = "button";
+          var share = el("button", "btn-ghost", opts.shareLabel || "استوری / اشتراک"); share.type = "button";
           share.addEventListener("click", function () {
             var file = new File([blob], fileName, { type: "image/png" });
             var payload = { title: d.deceased_name, text: (opts.text || "آگهی ترحیم " + d.deceased_name + " — سایت سوگ"), url: opts.url || location.href };

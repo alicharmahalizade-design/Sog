@@ -1158,7 +1158,7 @@
           SogStoryMaker.open({
             deceased_name: item.deceased_name, photo: item.photo,
             family: { father: { name: father, tayefe: tayefe } }
-          }, { label: labels.join(" / ") || "آگهی سوگ", shareLabel: "اشتراک / استوری",
+          }, { label: labels.join(" / ") || "آگهی سوگ", shareLabel: "استوری / اشتراک",
                text: "آگهی سوگ " + item.deceased_name + " — سایت سوگ", url: full });
         } else if (navigator.share) navigator.share({ title: item.deceased_name, url: full }).catch(function () {});
         else if (navigator.clipboard) navigator.clipboard.writeText(full).then(function () { toast("پیوند آگهی کپی شد."); });
