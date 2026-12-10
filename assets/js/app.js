@@ -1057,7 +1057,24 @@
     }).join("");
     return li ? '<ul class="pop-facts">' + li + "</ul>" : "";
   }
-  /* ساعت ثبت آگهی (HH:MM به وقت دستگاه)؛ اگر ثبت ساعت نداشت، خالی */
+  /* زمان نسبی: کمتر از ۱۵ دقیقه «دقایقی پیش»، ۱۵–۲۹ «یک ربع پیش»، ۳۰–۵۹ «۳۰ دقیقه پیش»،
+     بعد ساعت‌ها، دیروز، n روز پیش، هفته پیش، ماه پیش، سال پیش */
+  function agoText(d) {
+    var now = new Date(), min = Math.floor((now - d) / 60000);
+    if (min < 15) return "دقایقی پیش";
+    if (min < 30) return "یک ربع پیش";
+    if (min < 60) return "۳۰ دقیقه پیش";
+    var h = Math.floor(min / 60);
+    if (h < 24) return h === 1 ? "یک ساعت پیش" : h === 2 ? "دو ساعت پیش" : faNum(h) + " ساعت پیش";
+    var a = new Date(now.getFullYear(), now.getMonth(), now.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var days = Math.max(1, Math.round((a - b) / 86400000));
+    if (days === 1) return "دیروز";
+    if (days < 7) return faNum(days) + " روز پیش";
+    if (days < 30) { var w = Math.floor(days / 7); return w === 1 ? "هفته پیش" : faNum(w) + " هفته پیش"; }
+    if (days < 365) { var m = Math.floor(days / 30); return m === 1 ? "ماه پیش" : faNum(m) + " ماه پیش"; }
+    var y = Math.floor(days / 365); return y === 1 ? "سال پیش" : faNum(y) + " سال پیش";
+  }
+  /* زمان ثبت آگهی؛ اگر ثبت ساعت نداشت، خالی */
   function postedTime(item) {
     var v = item.posted_at || (/T\d/.test(item.created_at || "") ? item.created_at : "");
     /* آگهی‌های قدیمیِ ثبت‌شده روی همین دستگاه: شناسه‌شان (draft-زمان) ساعت ثبت را دارد */
@@ -1066,8 +1083,7 @@
     if (!v) return "";
     var d = new Date(v);
     if (isNaN(d.getTime())) return "";
-    var hh = String(d.getHours()), mm = String(d.getMinutes());
-    return faNum((hh.length < 2 ? "0" + hh : hh) + ":" + (mm.length < 2 ? "0" + mm : mm));
+    return agoText(d);
   }
   /* دکمه‌ی «بستن» پاپ‌آپ‌ها: فقط کلمه، بدون ضربدر */
   var CLOSE_HTML = '<span>بستن</span>';
@@ -1252,12 +1268,14 @@
       var dq = toEn(dDate).split("/");
       var dWeek = dq.length === 3 && window.SogUtil ? SogUtil.jalaliWeekday(+dq[0], +dq[1], +dq[2]) : (item.event_weekday || "");
       var dText = dDate ? (dWeek ? dWeek + " " : "") + dDate + (item.death_time ? " ـ ساعت " + faNum(item.death_time) : "") : "";
-      /* ساعت ثبت آگهی: نوار پایین روی عکس */
+      /* زمان ثبت آگهی (نسبی: دقایقی پیش، یک ربع پیش، دیروز…)، روبروی درگذشت */
       var postedAt = postedTime(item);
       var deathRow = "";
-      if (dText) {
-        deathRow = dText ? '<ul class="pop-facts pop-facts-wide pop-death">' +
-          '<li><span class="pf-k">درگذشت</span> : ' + esc(dText) + "</li></ul>" : "";
+      if (dText || postedAt) {
+        deathRow = '<ul class="pop-facts pop-facts-wide pop-death">' +
+          (dText ? '<li><span class="pf-k">درگذشت</span> : ' + esc(dText) + "</li>" : "") +
+          (postedAt ? '<li class="pf-posted"><span class="pf-k">ثبت</span> : ' + esc(postedAt) + "</li>" : "") +
+          "</ul>";
       }
       sheet.innerHTML =
         '<div class="pop-handle"></div>' +
@@ -1269,7 +1287,7 @@
                 '<h3 class="pop-name">' + martyrTag(item) + esc(item.deceased_name) + "</h3>" +
                 facts +
               "</div>" +
-              popPhoto(item).replace(/<\/span>$/, postedAt ? '<span class="pop-posted">ساعت ثبت ' + esc(postedAt) + "</span></span>" : "</span>") +
+              popPhoto(item) +
             "</div>" +
             deathRow +
             '<div class="pop-sec"><p class="pop-thanks">' + esc(item.notice_text || "جزئیات مراسم متعاقباً اعلام خواهد شد") + "</p></div>" +
