@@ -14,11 +14,11 @@
   var CEREMONIES = [
     { key: "tashi", name: "خاکسپاری", on: true },
     { key: "shame-ghariban", name: "شام غریبان" },
-    { key: "sevom", name: "سوم" },
-    { key: "haftom", name: "هفتم" },
-    { key: "sevom-haftom", name: "سوم / هفتم", note: "برگزاری در یک روز" },
-    { key: "khatm", name: "ختم" },
-    { key: "sevom-haftom-khatm", name: "سوم / هفتم / ختم", note: "برگزاری در یک روز" },
+    { key: "sevom", name: "سوم", group: "sevom" },
+    { key: "haftom", name: "هفتم", group: "sevom" },
+    { key: "sevom-haftom", name: "سوم / هفتم", group: "sevom", note: "برگزاری در یک روز" },
+    { key: "khatm", name: "ختم", group: "sevom" },
+    { key: "sevom-haftom-khatm", name: "سوم / هفتم / ختم", group: "sevom", note: "برگزاری در یک روز" },
     { key: "bozorgdasht", name: "بزرگداشت", on: true, multi: true },
     { key: "chehelom", name: "چهلم" },
     { key: "salgard", name: "سالگرد" },
@@ -642,6 +642,8 @@
       var p = el("section", "reg-panel");
       p.appendChild(el("p", "panel-sub", "مراسمات انتخاب‌شده را در صفحه‌های بعدی تکمیل کنید"));
       var list = el("div", "cer-list");
+      /* از گروه سوم/هفتم/ختم فقط یک گزینه انتخاب می‌شود */
+      var painters = [];
       CEREMONIES.forEach(function (c) {
         var row = el("div", "cer-row" + (data.picked[c.key] ? " is-on" : ""));
         var chk = el("button", "cer-check"); chk.type = "button";
@@ -680,11 +682,17 @@
 
         chk.addEventListener("click", function () {
           if (data.picked[c.key]) delete data.picked[c.key];
-          else data.picked[c.key] = 1;
-          paintRow(); refreshSteps();
+          else {
+            if (c.group) CEREMONIES.forEach(function (o) {
+              if (o.group === c.group && o.key !== c.key) delete data.picked[o.key];
+            });
+            data.picked[c.key] = 1;
+          }
+          painters.forEach(function (fn) { fn(); }); refreshSteps();
         });
         row.appendChild(chk);
         if (count) row.appendChild(count);
+        painters.push(paintRow);
         paintRow();
         list.appendChild(row);
       });
