@@ -1275,7 +1275,7 @@
       if (dText || postedAt) {
         deathRow = '<ul class="pop-facts pop-facts-wide pop-death">' +
           (dText ? '<li><span class="pf-k">درگذشت</span> : ' + esc(dText) + "</li>" : "") +
-          (postedAt ? '<li class="pf-posted">' + esc(postedAt) + "</li>" : "") +
+          (postedAt ? (dText ? '<li class="pf-sep" aria-hidden="true"></li>' : "") + '<li class="pf-posted">' + esc(postedAt) + "</li>" : "") +
           "</ul>";
       }
       sheet.innerHTML =

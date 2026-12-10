@@ -1499,3 +1499,7 @@ input:autofill, textarea:autofill, select:autofill {
 .pop-facts.pop-death .pf-posted { margin-right: auto; }
 /* جداکننده‌ی میان «درگذشت» و زمان ثبت */
 .pop-facts.pop-death .pf-posted { color: #9a9a9a; padding-right: 12px; border-right: 1px solid #4a4a4a; }
+/* جداکننده دقیقاً وسط فاصله‌ی «درگذشت» و زمان ثبت */
+.pop-facts.pop-death { justify-content: space-between; align-items: center; }
+.pop-facts.pop-death .pf-posted { margin-right: 0; padding-right: 0; border-right: 0; }
+.pop-facts.pop-death .pf-sep { align-self: stretch; width: 1px; min-height: 16px; margin: 3px 0; background: #4a4a4a; }
