@@ -49,6 +49,75 @@
     });
   }
 
+  /* ویرایشگر برش: جابه‌جایی با انگشت + بزرگ‌نمایی؛ ratio = عرض/ارتفاع، outW = عرض خروجی */
+  function cropImage(file, ratio, outW, title) {
+    return new Promise(function (res) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var back = el("div", "crop-backdrop");
+        var modal = el("div", "crop-modal");
+        modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true");
+        modal.appendChild(el("h3", "crop-title", esc(title || "برش تصویر")));
+        var stage = el("div", "crop-stage");
+        var canvas = document.createElement("canvas"); canvas.className = "crop-canvas";
+        canvas.style.touchAction = "none";
+        stage.appendChild(canvas); modal.appendChild(stage);
+        var zoomWrap = el("div", "crop-zoom");
+        zoomWrap.appendChild(el("span", null, "بزرگ‌نمایی"));
+        var zoom = document.createElement("input");
+        zoom.type = "range"; zoom.min = "100"; zoom.max = "300"; zoom.value = "100";
+        zoomWrap.appendChild(zoom); modal.appendChild(zoomWrap);
+        modal.appendChild(el("p", "crop-hint", "تصویر را با انگشت جابه‌جا کنید تا قسمت دلخواه داخل کادر قرار بگیرد."));
+        var actions = el("div", "crop-actions");
+        var cancel = el("button", "btn-ghost", "بی‌خیال"); cancel.type = "button";
+        var ok = el("button", "btn-primary", "برش و تأیید"); ok.type = "button";
+        actions.appendChild(cancel); actions.appendChild(ok); modal.appendChild(actions);
+        document.body.appendChild(back); document.body.appendChild(modal);
+        document.body.style.overflow = "hidden";
+
+        var VW = Math.min(320, window.innerWidth - 80), VH = Math.round(VW / ratio);
+        canvas.width = VW; canvas.height = VH;
+        var ctx = canvas.getContext("2d");
+        var minScale = Math.max(VW / img.width, VH / img.height);
+        var scale = minScale, ox = 0, oy = 0;
+        function draw() {
+          var w = img.width * scale, h = img.height * scale;
+          var mx = Math.max(0, (w - VW) / 2), my = Math.max(0, (h - VH) / 2);
+          ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy));
+          ctx.fillStyle = "#000"; ctx.fillRect(0, 0, VW, VH);
+          ctx.drawImage(img, (VW - w) / 2 + ox, (VH - h) / 2 + oy, w, h);
+        }
+        draw();
+        zoom.addEventListener("input", function () { scale = minScale * (+zoom.value / 100); draw(); });
+        var drag = false, lx = 0, ly = 0;
+        canvas.addEventListener("pointerdown", function (e) { drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+        canvas.addEventListener("pointermove", function (e) {
+          if (!drag) return;
+          ox += e.clientX - lx; oy += e.clientY - ly; lx = e.clientX; ly = e.clientY; draw();
+        });
+        ["pointerup", "pointercancel"].forEach(function (ev) { canvas.addEventListener(ev, function () { drag = false; }); });
+
+        function close(val) {
+          modal.remove(); back.remove(); document.body.style.overflow = "";
+          URL.revokeObjectURL(url); res(val || null);
+        }
+        cancel.addEventListener("click", function () { close(null); });
+        back.addEventListener("click", function () { close(null); });
+        ok.addEventListener("click", function () {
+          var out = document.createElement("canvas");
+          out.width = outW; out.height = Math.round(outW / ratio);
+          var k = out.width / VW, o = out.getContext("2d");
+          var w = img.width * scale * k, h = img.height * scale * k;
+          o.fillStyle = "#000"; o.fillRect(0, 0, out.width, out.height);
+          o.drawImage(img, (out.width - w) / 2 + ox * k, (out.height - h) / 2 + oy * k, w, h);
+          out.toBlob(function (b) { close(b); }, "image/jpeg", 0.86);
+        });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); res(file); };
+      img.src = url;
+    });
+  }
+
   /* پیش‌نمایش هر مورد: فایل تازه یا ذخیره‌شده */
   function previewURL(item) {
     if (!item) return Promise.resolve("");
@@ -259,7 +328,10 @@
     }
     file.addEventListener("change", function () {
       var fl = file.files && file.files[0]; if (!fl) return;
-      shrink(fl, key === "logo" ? 400 : 1200).then(function (b) {
+      /* لوگو مربعی، کاور افقی ۱۶:۹ — قبل از ذخیره برش داده می‌شود */
+      var crop = key === "logo" ? cropImage(fl, 1, 400, "برش لوگو (مربعی)") : cropImage(fl, 16 / 9, 1200, "برش تصویر کاور");
+      crop.then(function (b) {
+        if (!b) return;   /* «بی‌خیال» */
         if (media[key] && media[key].ref) removed.push(media[key].ref);
         media[key] = { blob: b }; paint();
       });
