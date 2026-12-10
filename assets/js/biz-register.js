@@ -178,7 +178,11 @@
     row.appendChild(field("واتساپ", input("whatsapp", "۰۹…", "tel")));
     row.appendChild(field("ایتا", input("eitaa", "۰۹… یا آیدی")));
     s2.appendChild(row);
-    s2.appendChild(field("تلگرام", input("telegram", "آیدی بدون @")));
+    var row2 = el("div", "field-row");
+    row2.appendChild(field("تلگرام", input("telegram", "آیدی بدون @")));
+    row2.appendChild(field("روبیکا", input("rubika", "۰۹… یا آیدی")));
+    s2.appendChild(row2);
+    s2.appendChild(field("اینستاگرام", input("instagram", "آیدی بدون @")));
 
     var s3 = section("آدرس و ساعات کاری");
     var addr = el("textarea"); addr.name = "address"; addr.rows = 2; addr.placeholder = "شهر - خیابان - پلاک";
@@ -409,7 +413,7 @@
   /* ---------- پر کردن فرم هنگام ویرایش ---------- */
   function fill(b) {
     document.getElementById("brTitle").textContent = "ویرایش کسب‌وکار";
-    ["name", "manager", "phone", "whatsapp", "eitaa", "telegram", "address", "hours", "description", "price_from"].forEach(function (k) {
+    ["name", "manager", "phone", "whatsapp", "eitaa", "telegram", "rubika", "instagram", "address", "hours", "description", "price_from"].forEach(function (k) {
       if (form.elements[k]) form.elements[k].value = b[k] || "";
     });
     form.elements.category.value = b.category_slug || "";
@@ -503,7 +507,7 @@
         category_slug: cat.slug, category_name: cat.name,
         city: city.name, city_slug: city.slug,
         phone: phone, whatsapp: wa ? faNum(wa) : phone,
-        eitaa: v("eitaa"), telegram: v("telegram").replace(/^@/, ""),
+        eitaa: v("eitaa"), telegram: v("telegram").replace(/^@/, ""), rubika: v("rubika"), instagram: v("instagram").replace(/^@/, ""),
         address: v("address"), hours: v("hours"),
         description: v("description"), services: (servicesField.flush && servicesField.flush(), services.slice()), price_from: v("price_from"),
         logo: r[0] || "assets/img/logo.png", cover: r[1] || "",

@@ -870,3 +870,6 @@ body.gs-lock { overflow: hidden; }
   .gs-sheet, .gs-backdrop { transition: none; }
   .gs-body.is-fwd, .gs-body.is-back, .gs-list .sv-item { animation: none; }
 }
+.bp-socials { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 14px 4px; }
+.bp-soc { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #1e1e1e; border: 1px solid #333; color: #ddd; font-size: 13px; text-decoration: none; }
+.bp-soc svg { width: 16px; height: 16px; fill: currentColor; }

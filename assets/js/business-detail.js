@@ -321,6 +321,23 @@
     actions.appendChild(wa); actions.appendChild(call); actions.appendChild(map); actions.appendChild(save);
     root.appendChild(actions);
 
+    /* شبکه‌های اجتماعی (اگر خدمات‌دهنده وارد کرده باشد) */
+    var socials = [];
+    function idOf(x) { return SogUtil.toEn(String(x || "").trim()).replace(/^@/, ""); }
+    if (b.instagram) socials.push(["اینستاگرام", "https://instagram.com/" + encodeURIComponent(idOf(b.instagram)), SogIcon("instagram", 18)]);
+    if (b.telegram) socials.push(["تلگرام", (/^0?9\d{9}$/.test(idOf(b.telegram)) ? "https://t.me/+98" + idOf(b.telegram).replace(/^0/, "") : "https://t.me/" + encodeURIComponent(idOf(b.telegram))), SogIcon("telegram", 18)]);
+    if (b.eitaa) socials.push(["ایتا", "https://eitaa.com/" + encodeURIComponent(idOf(b.eitaa)), ""]);
+    if (b.rubika) socials.push(["روبیکا", "https://rubika.ir/" + encodeURIComponent(idOf(b.rubika)), ""]);
+    if (socials.length) {
+      var soc = el("div", "bp-socials");
+      socials.forEach(function (s) {
+        var a = el("a", "bp-soc", s[2] + "<span>" + s[0] + "</span>");
+        a.href = s[1]; a.target = "_blank"; a.rel = "noopener";
+        soc.appendChild(a);
+      });
+      root.appendChild(soc);
+    }
+
     // درباره
     if (b.description) { var s1 = el("div", "bp-section"); s1.appendChild(el("h2", null, "درباره")); s1.appendChild(el("p", "bp-desc", esc(b.description))); root.appendChild(s1); }
 
