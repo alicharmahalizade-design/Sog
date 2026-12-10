@@ -328,6 +328,14 @@
       writeMap(NOTIFY_KEY, m);
       return m[id];
     },
+    removeNotify: function (id, phone) {
+      var m = readMap(NOTIFY_KEY), k = phoneKey(phone);
+      if (!m[id]) return [];
+      m[id] = m[id].filter(function (x) { return phoneKey(x) !== k; });
+      if (!m[id].length) delete m[id];
+      writeMap(NOTIFY_KEY, m);
+      return m[id] || [];
+    },
     /* آگهی تکمیل شد: شماره‌ها به صف پیامک می‌روند و فهرست خالی می‌شود */
     completeNotice: function (id, name) {
       var m = readMap(NOTIFY_KEY), list = m[id] || [];

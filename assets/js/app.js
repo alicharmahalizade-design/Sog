@@ -1018,6 +1018,13 @@
     } catch (e) {}
   }
 
+  function unmarkNoticeMine(id) {
+    try {
+      var a = (JSON.parse(localStorage.getItem("sog:notifyMine")) || []).filter(function (x) { return x !== String(id); });
+      localStorage.setItem("sog:notifyMine", JSON.stringify(a));
+    } catch (e) {}
+  }
+
   function bellSvg(filled) {
     var svg = SogIcon("bell", 20);
     return filled ? svg.replace('fill="none"', 'fill="currentColor"') : svg;
@@ -1268,15 +1275,16 @@
       });
       acts.appendChild(story);
       var bell = popAct(SogIcon("bell", 24), "به من اطلاع بده");
-      function bellOn() {
-        bell.classList.add("is-on");
-        bell.querySelector(".pa-ic").innerHTML = SogIcon("bell", 24).replace('fill="none"', 'fill="currentColor"');
-        bell.querySelector(".pa-lbl").textContent = "خبرتان می‌کنیم ✓";
+      function paintBell(on) {
+        bell.classList.toggle("is-on", on);
+        bell.querySelector(".pa-ic").innerHTML = on ? SogIcon("bell", 24).replace('fill="none"', 'fill="currentColor"') : SogIcon("bell", 24);
+        bell.querySelector(".pa-lbl").textContent = on ? "خبرتان می‌کنیم ✓" : "به من اطلاع بده";
       }
-      if (alreadyNotified(item)) bellOn();
+      if (alreadyNotified(item)) paintBell(true);
       bell.addEventListener("click", function () {
-        /* با حساب کاربری: همین‌جا ثبت می‌شود و پاپ‌آپ باز می‌ماند */
-        if (notifyWithAccount(item)) { bellOn(); needRender = true; return; }
+        /* با حساب کاربری: همین‌جا روشن/خاموش می‌شود و پاپ‌آپ باز می‌ماند */
+        var res = notifyWithAccount(item);
+        if (res) { paintBell(res === "on"); needRender = true; return; }
         paintPhone();
       });
       acts.appendChild(bell);
@@ -1330,11 +1338,17 @@
     var user = (window.SogStore && SogStore.getUser && SogStore.getUser()) || null;
     var k = user && user.phone ? SogStore.phoneKey(user.phone) : "";
     if (!/^09\d{9}$/.test(k)) return false;
-    if (SogStore.hasNotified(item.id, k)) { toast("قبلاً ثبت شده است؛ به‌محض مشخص شدن مراسم خبرتان می‌کنیم."); return true; }
+    /* زدن دوباره: یادآوری خاموش می‌شود */
+    if (SogStore.hasNotified(item.id, k)) {
+      if (SogStore.removeNotify) SogStore.removeNotify(item.id, k);
+      unmarkNoticeMine(item.id);
+      toast("یادآوری غیرفعال شد.");
+      return "off";
+    }
     SogStore.addNotify(item.id, k);
     markNoticeMine(item.id);
     toast("ثبت شد؛ به‌محض مشخص شدن مراسم خبرتان می‌کنیم.");
-    return true;
+    return "on";
   }
   function notifyInviteHtml(item) {
     return '<h3 class="ns-title">خبرم کنید</h3>' +
@@ -1349,9 +1363,10 @@
   function goMakeAccount() { location.href = "account.html"; }
 
   function openNotifySheet(item, bell) {
-    if (notifyWithAccount(item)) {
-      bell.classList.add("is-saved");
-      bell.innerHTML = bellSvg(true);
+    var res = notifyWithAccount(item);
+    if (res) {
+      bell.classList.toggle("is-saved", res === "on");
+      bell.innerHTML = bellSvg(res === "on");
       return;
     }
     var back = el("div", "sheet-backdrop");
