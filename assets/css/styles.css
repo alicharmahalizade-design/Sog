@@ -1065,7 +1065,7 @@ body .report-actions .btn-ghost, body .crop-actions .btn-ghost, body .ack-edit-a
 }
 .arc-name { font-size: 15px; font-weight: 700; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .arc-sub { font-size: 12.5px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.arc-tayefe { color: #cf9c63; }
+.arc-tayefe { color: inherit; }
 .arc-sep { display: inline-block; width: 1px; height: 11px; margin: 0 8px; background: #4a4a4a; vertical-align: -1px; }
 .arc-bm { flex: 0 0 auto; width: 52px; display: grid; place-items: center; background: none; border: 0; color: var(--text-mute); cursor: pointer; }
 .arc-bm.is-saved { color: var(--accent); }
@@ -1194,7 +1194,7 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
 }
 .forty-row-meta { margin: 0; font-size: 12.5px; color: #8c8c8c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .forty-row-dot { display: inline-block; width: 1px; height: 12px; margin: 0 8px; background: #4a4a4a; vertical-align: -1px; }
-.forty-row-cer { color: #cf9c63; }
+.forty-row-cer { color: inherit; }
 .forty-row-bm { flex: 0 0 auto; align-self: center; margin-inline-end: 10px; }
 /* پیش‌نمایش ۵تایی: ردیف بعدی زیر سایه‌ی محو، با دکمه‌ی نمایش بیشتر */
 .forty-track.is-list { position: relative; }

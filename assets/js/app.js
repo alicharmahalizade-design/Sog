@@ -1421,7 +1421,17 @@
   /* همیشه نمای فهرستی (دکمه‌های تغییر نما حذف شد) */
   var fortyView = "list";
 
-  /* ردیف فهرستی: نام، زیر آن آخرین مراسم | طایفه | شهر */
+  /* مکان برای ردیف‌ها: «روستای سلطان‌آباد، رامهرمز» یا فقط «رامهرمز» */
+  function placeText(item) {
+    var city = String(item.city || "").replace(/^\s*شهرستان\s+/, "").trim();
+    var loc = String(item.location || "");
+    var vil = String(item.village || ((loc.match(/روستای\s+([^،,]+)/) || [])[1]) || "").replace(/^\s*روستای\s+/, "").trim();
+    if (!city && vil) city = loc.split(/[،,]/)[0].replace(/^\s*شهرستان\s+/, "").trim();
+    if (vil && vil !== city) return "روستای " + vil + (city ? "، " + city : "");
+    return city;
+  }
+
+  /* ردیف فهرستی: نام، زیر آن آخرین مراسم | طایفه | شهر و روستا */
   function fortyRow(item, opts) {
     opts = opts || {};
     var c = el("article", "forty-row");
@@ -1434,11 +1444,9 @@
     var nm = el("h3", "forty-row-name", '<span class="mq-inner">' + martyrTag(item) + esc(item.deceased_name) + '</span>');
     top.appendChild(nm);
     body.appendChild(top);
-    /* فقط نام شهر (بدون روستا و «شهرستان») */
-    var place = oneCitySelected() ? "" : String(item.city || "").replace(/^\s*شهرستان\s+/, "").trim();
-    /* زیر نام: آخرین مراسم | طایفه | شهر */
-    var meta = [last ? '<span class="forty-row-cer">' + esc(last) + "</span>" : "",
-      item.tayefe ? (opts.noCer ? '<span class="forty-row-cer">' + esc(item.tayefe) + "</span>" : esc(item.tayefe)) : "", esc(place)]
+    var place = placeText(item);
+    /* زیر نام (همه طوسی): مراسم | طایفه | روستا، شهر — در سال‌های گذشته بدون مراسم */
+    var meta = [esc(last), esc(item.tayefe || ""), esc(place)]
       .filter(Boolean).join('<span class="forty-row-dot" aria-hidden="true"></span>');
     if (meta) body.appendChild(el("p", "forty-row-meta", meta));
     var saved = SogStore.isSaved(item.id);
@@ -1897,9 +1905,8 @@
     a.appendChild(ph);
     var body = el("span", "arc-body");
     body.appendChild(el("span", "arc-name", martyrTag(it) + esc(it.deceased_name || "")));
-    /* زیر نام: اول طایفه (نارنجی)، دوم شهر (با یک شهرِ انتخاب‌شده، شهر تکراری است و نمی‌آید) */
-    var city = oneCitySelected() ? "" : String(it.city || "").replace(/^\s*شهرستان\s+/, "").trim();
-    var parts = [it.tayefe ? '<span class="arc-tayefe">' + esc(it.tayefe) + "</span>" : "", esc(city)]
+    /* زیر نام (همه طوسی): طایفه | روستا، شهر */
+    var parts = [esc(it.tayefe || ""), esc(placeText(it))]
       .filter(Boolean);
     if (parts.length) body.appendChild(el("span", "arc-sub", parts.join('<i class="arc-sep" aria-hidden="true"></i>')));
     a.appendChild(body);
