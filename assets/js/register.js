@@ -1318,7 +1318,7 @@
       sp.textContent = "آگهی تکمیل شد و به " + faNum(lastNotified) +
         " نفر که منتظر خبر مراسم بودند پیامک اطلاع‌رسانی ارسال می‌شود.";
     } else if (sp) {
-      sp.innerHTML = "آگهی شما ثبت شد و<br>در سایت سوگ منتشر شد";
+      sp.innerHTML = "آگهی سوگ شما ثبت شد و<br>در سایت سوگ منتشر شد";
     }
     document.getElementById("regSuccess").classList.add("show");
   }
