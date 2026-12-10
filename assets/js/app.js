@@ -239,6 +239,13 @@
       slugs.push(n.dataset.slug);
     });
     SogStore.setCityOrder(slugs);
+    /* نوار صفحه اول از فهرست شهرهای کاربر ساخته می‌شود؛ همان فهرست هم هم‌ترتیب شود */
+    var mine = myCities();
+    mine.sort(function (a, b) {
+      var ia = slugs.indexOf(a.slug || ""), ib = slugs.indexOf(b.slug || "");
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
+    SogStore.setMyCities(mine);
   }
 
   function makeChipDraggable(chip, bar) {
@@ -429,6 +436,9 @@
       state.year = null;
       SogStore.setCityPicked();
       renderCities(); renderFeed();
+      /* نوار شهرها از ابتدا (شهر شماره‌ی ۱) دیده شود */
+      var cb = document.getElementById("cityBar");
+      if (cb) cb.scrollLeft = 0;
     }
 
     /* اگر کاربر چیزی انتخاب نکند، پیش‌فرض «کل ایران» می‌ماند */
@@ -483,7 +493,17 @@
       var keys = Object.keys(picked);
       selBox.innerHTML = "";
       if (!keys.length) { selBox.hidden = true; return; }
-      selBox.appendChild(el("span", "cob-sel-title", "انتخاب‌شده"));
+      var titleRow = el("div", "cob-sel-head");
+      titleRow.appendChild(el("span", "cob-sel-title", "انتخاب‌شده"));
+      if (keys.length > 1) {
+        var ordBtn = el("button", "cob-order-btn",
+          '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 4v16M8 4 4.5 7.5M8 4l3.5 3.5M16 20V4M16 20l-3.5-3.5M16 20l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          "<span>ترتیب نمایش در صفحه اول</span>");
+        ordBtn.type = "button";
+        ordBtn.addEventListener("click", openOrder);
+        titleRow.appendChild(ordBtn);
+      }
+      selBox.appendChild(titleRow);
       var row = el("div", "cob-sel-row");
       keys.forEach(function (k) {
         var c = picked[k];
@@ -503,6 +523,54 @@
       });
       selBox.appendChild(row);
       selBox.hidden = false;
+    }
+
+    /* صفحه‌ی ساده‌ی ترتیب شهرها: هر شهر یک ردیف با شماره و دکمه‌های بزرگ بالا/پایین */
+    function openOrder() {
+      var keys = Object.keys(picked);
+      var pane = el("div", "cob-order");
+      pane.innerHTML =
+        '<div class="co-head"><h3>ترتیب شهرها در صفحه اول</h3>' +
+        '<p>شهری که بالاتر باشد، در صفحه اول جلوتر نشان داده می‌شود. با دکمه‌های ▲ و ▼ جابه‌جا کنید.</p></div>';
+      var list = el("div", "co-list");
+      pane.appendChild(list);
+
+      function paintOrder(moved) {
+        list.innerHTML = "";
+        keys.forEach(function (k, i) {
+          var c = picked[k];
+          var row = el("div", "co-row" + (k === moved ? " is-moved" : ""));
+          row.appendChild(el("span", "co-num", toFa(i + 1)));
+          row.appendChild(el("span", "co-name", esc(c.name) + (c.isProvince ? ' <small>(کل استان)</small>' : "")));
+          var up = el("button", "co-btn", "▲"); up.type = "button";
+          up.setAttribute("aria-label", "بالاتر");
+          up.disabled = i === 0;
+          var dn = el("button", "co-btn", "▼"); dn.type = "button";
+          dn.setAttribute("aria-label", "پایین‌تر");
+          dn.disabled = i === keys.length - 1;
+          up.addEventListener("click", function () { keys.splice(i, 1); keys.splice(i - 1, 0, k); paintOrder(k); });
+          dn.addEventListener("click", function () { keys.splice(i, 1); keys.splice(i + 1, 0, k); paintOrder(k); });
+          row.appendChild(up); row.appendChild(dn);
+          list.appendChild(row);
+        });
+      }
+      paintOrder();
+
+      var foot = el("div", "cob-foot");
+      var back = el("button", "cob-skip", "بازگشت"); back.type = "button";
+      back.addEventListener("click", function () { pane.remove(); });
+      var save = el("button", "cob-confirm", "ذخیره ترتیب"); save.type = "button";
+      save.addEventListener("click", function () {
+        var next = {};
+        keys.forEach(function (k) { next[k] = picked[k]; });
+        picked = next;
+        applyPicked(keys.map(function (k) { return picked[k]; }));
+        close();
+        if (typeof toast === "function") toast("ترتیب شهرها ذخیره شد");
+      });
+      foot.appendChild(back); foot.appendChild(save);
+      pane.appendChild(foot);
+      wrap.appendChild(pane);
     }
 
     fetch("data/provinces.json").then(function (r) { return r.json(); }).then(function (d) {
