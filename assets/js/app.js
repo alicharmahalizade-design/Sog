@@ -1157,8 +1157,13 @@
 
     function paintInfo() {
       sheet.classList.add("pop-sheet");
-      var facts = popFacts([["پدر", item.father], ["طایفه", item.tayefe],
-                            ["درگذشت", item.event_date_jalali], ["شهر", item.city]]);
+      var facts = popFacts([["پدر", item.father], ["طایفه", item.tayefe], ["شهر", item.city]]);
+      /* درگذشت: روز هفته + تاریخ + ساعت، در یک ردیف تمام‌عرض زیر عکس */
+      var dDate = item.death_date || item.event_date_jalali || "";
+      var dq = toEn(dDate).split("/");
+      var dWeek = dq.length === 3 && window.SogUtil ? SogUtil.jalaliWeekday(+dq[0], +dq[1], +dq[2]) : (item.event_weekday || "");
+      var dText = dDate ? (dWeek ? dWeek + " " : "") + dDate + (item.death_time ? " ـ ساعت " + faNum(item.death_time) : "") : "";
+      var deathRow = dText ? popFacts([["درگذشت", dText]]).replace('class="pop-facts"', 'class="pop-facts pop-facts-wide"') : "";
       sheet.innerHTML =
         '<div class="pop-handle"></div>' +
         '<div class="pop-panel">' +
@@ -1171,6 +1176,7 @@
               "</div>" +
               popPhoto(item) +
             "</div>" +
+            deathRow +
             '<div class="pop-sec"><p class="pop-thanks">' + esc(item.notice_text || "جزئیات مراسم متعاقباً اعلام خواهد شد") + "</p></div>" +
           "</div>" +
           '<div class="pop-acts"></div>' +

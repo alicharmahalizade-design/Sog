@@ -350,7 +350,7 @@
   }
 
   /* کادر تاریخ شمسی (و در صورت نیاز ساعت) */
-  function dateBox(getter, setter, withTime) {
+  function dateBox(getter, setter, withTime, minuteStep) {
     var box = el("div", "datetime-box");
     var prev = el("p", "dt-preview");
     var row = el("div", "date-row");
@@ -367,7 +367,7 @@
       hour = document.createElement("select"); hour.className = "sel-hour";
       for (var h = 0; h <= 23; h++) hour.appendChild(new Option(pad2(h), h));
       min = document.createElement("select"); min.className = "sel-minute";
-      for (var m2 = 0; m2 < 60; m2 += 5) min.appendChild(new Option(pad2(m2), m2));
+      for (var m2 = 0; m2 < 60; m2 += (minuteStep || 5)) min.appendChild(new Option(pad2(m2), m2));
       /* در چیدمان راست‌چین، دقیقه سمت راست و ساعت سمت چپ می‌نشیند */
       trow.appendChild(min); trow.appendChild(el("span", "dt-colon", ":")); trow.appendChild(hour);
       box.appendChild(trow);
@@ -940,6 +940,12 @@
       field("طایفه", false, textInput("father_tayefe", "نام طایفه"))
     ));
     p.appendChild(field("شهر یا روستا", true, placeInput()));
+    /* تاریخ و ساعت درگذشت؛ پیش‌فرض: همین لحظه */
+    p.appendChild(field("تاریخ و ساعت درگذشت", true, dateBox(function () {
+      if (data.death) return data.death;
+      var now = new Date();
+      return { y: TODAY.y, m: TODAY.m, d: TODAY.d, h: now.getHours(), i: now.getMinutes() };
+    }, function (v) { data.death = v; }, true, 1)));
 
     /* متن اطلاعیه با متن‌های آماده.
        textInput برای textareaِ دارای شمارنده، یک پوشش برمی‌گرداند نه خود فیلد. */
@@ -1140,6 +1146,8 @@
       /* تاریخ کامل درگذشت: مبنای دوره‌های همدردی (ختم، چهلم، سالگرد) */
       death_date: data.death && data.death.y && data.death.m && data.death.d
         ? faNum(+toEnNum(data.death.y)) + "/" + pad2(+toEnNum(data.death.m)) + "/" + pad2(+toEnNum(data.death.d)) : "",
+      death_time: data.mode === "quick" && data.death && data.death.h != null
+        ? pad2(+data.death.h) + ":" + pad2(+data.death.i || 0) : "",
       event_date_jalali: ev,
       event_weekday: (function () { var q = toEnNum(ev).split("/"); return q.length === 3 ? SogUtil.jalaliWeekday(+q[0], +q[1], +q[2]) : ""; })(),
       city: data.city || "",
