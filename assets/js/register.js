@@ -897,7 +897,7 @@
         }, 60);
       });
 
-      p.appendChild(field("همدردی و سپاسگزاری", false, pair));
+      p.appendChild(field("سپاسگزاری", false, pair));
       p.appendChild(thanksBox);
       return p;
     }});
