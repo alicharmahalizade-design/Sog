@@ -907,8 +907,8 @@
       var hasKhatm = !!khatmEvent();
       var when = el("div", "thanks-when");
       when.appendChild(el("p", "field-hint", hasKhatm
-        ? "متن سپاسگزاری چند ساعت پس از پایان مراسم ختم، خودکار در آگهی نمایش داده شود؟"
-        : "مراسم ختم انتخاب نشده است؛ متن سپاسگزاری همراه آگهی نمایش داده می‌شود."));
+        ? "متن سپاسگزاری چند ساعت پس از پایان آخرین مراسم، خودکار در آگهی نمایش داده شود؟"
+        : "تاریخ مراسم هنوز مشخص نشده؛ متن سپاسگزاری پس از ثبت تاریخ، بعد از پایان مراسم نمایش داده می‌شود."));
       if (hasKhatm) {
         var dl = el("div", "check-grid");
         [1, 2, 3, 6, 12, 24].forEach(function (h) {
@@ -1181,6 +1181,17 @@
         var t = new Date(g.y, g.m - 1, g.d, e.when.h || 0, e.when.i || 0).getTime();
         if (!best || t > best) best = t;
       } else if (!best) best = -1;    /* انتخاب شده ولی هنوز تاریخ ندارد */
+    });
+    if (best) return best;
+    /* بدون ختم: آخرین مراسمِ تاریخ‌دار */
+    Object.keys(data.events || {}).forEach(function (k) {
+      if (!data.picked[String(k).split("#")[0]]) return;
+      var e = data.events[k];
+      if (e && e.when && e.when.y) {
+        var g = SogUtil.jalaliToGregorian(e.when.y, e.when.m, e.when.d);
+        var t = new Date(g.y, g.m - 1, g.d, e.when.h || 0, e.when.i || 0).getTime();
+        if (!best || t > best) best = t;
+      }
     });
     return best;
   }
