@@ -541,6 +541,42 @@
   }
 
   /* ---------- ساخت مرحله‌ها ---------- */
+  /* مکان جداگانه‌ی آقایان / بانوان: با تیک هرکدام، کادر آدرس و لینک نقشه‌اش باز می‌شود */
+  function sepPlaces(ev, name) {
+    ev.sep = ev.sep || {};
+    var wrap = el("div", "sep-places");
+    var grid = el("div", "check-grid");
+    var boxes = el("div", "sep-boxes");
+    [["men", "آقایان"], ["women", "بانوان"]].forEach(function (g) {
+      var st = ev.sep[g[0]] = ev.sep[g[0]] || { on: false, address: "", map_link: "" };
+      var chip = el("button", "check-chip" + (st.on ? " is-checked" : ""));
+      chip.type = "button";
+      chip.innerHTML = '<span class="lbl">مکان ' + g[1] + '</span><span class="box">✓</span>';
+      var box = el("div", "sep-box");
+      box.hidden = !st.on;
+      box.appendChild(el("div", "sep-title", "مکان مراسم " + esc(name) + " — " + g[1]));
+      box.appendChild(textInput(null, "آدرس محل " + g[1] + " (مثلاً: حسینیه‌ی …، خیابان …)", {
+        tag: "textarea", rows: 2, max: 250,
+        get: function () { return st.address; }, set: function (v) { st.address = v; }
+      }));
+      var link = textInput(null, "لینک موقعیت در نقشه (اختیاری)", {
+        get: function () { return st.map_link; }, set: function (v) { st.map_link = v; }
+      });
+      link.setAttribute("dir", "ltr");
+      box.appendChild(link);
+      chip.addEventListener("click", function () {
+        st.on = !st.on;
+        chip.classList.toggle("is-checked", st.on);
+        box.hidden = !st.on;
+        if (st.on) { var t = box.querySelector("textarea"); if (t) t.focus(); }
+      });
+      grid.appendChild(chip);
+      boxes.appendChild(box);
+    });
+    wrap.appendChild(grid); wrap.appendChild(boxes);
+    return wrap;
+  }
+
   function ceremonyInstances() {
     var out = [];
     CEREMONIES.forEach(function (c) {
@@ -750,6 +786,8 @@
           p.appendChild(card);
         }
         p.appendChild(locFields);
+        p.appendChild(field("مکان جداگانه آقایان و بانوان", false, sepPlaces(ev, ins.name),
+          "اگر محل آقایان یا بانوان جداست، تیک بزنید تا آدرس آن را وارد کنید."));
         return p;
       }});
 

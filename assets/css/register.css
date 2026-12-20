@@ -541,3 +541,10 @@
 .same-burial b { color: var(--accent); font-size: 14px; }
 .same-burial span { color: #cfcfcf; font-size: 13px; line-height: 1.8; }
 .same-burial-btn { align-self: flex-start; margin-top: 4px; padding: 7px 14px; border-radius: 999px; background: #222; border: 1px solid #3a3a3a; color: #e5e5e5; font: inherit; font-size: 12.5px; cursor: pointer; }
+/* مکان جداگانه‌ی آقایان و بانوان */
+.sep-boxes { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.sep-box { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; border: 1px solid rgba(217,154,91,.4); background: #15130f; animation: ss-fade .2s ease both; }
+.sep-box[hidden] { display: none; }
+.sep-title { font-size: 13px; font-weight: 700; color: var(--accent); }
+.sep-box input { text-align: right; }
+.sep-box input:placeholder-shown { direction: rtl; }
