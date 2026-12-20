@@ -709,11 +709,47 @@
         var p = el("section", "reg-panel");
         p.appendChild(field("تاریخ و ساعت مراسم " + ins.name, true,
           dateBox(function () { return ev.when; }, function (v) { ev.when = v; }, true)));
-        p.appendChild(field("موقعیت مراسم " + ins.name + " در نقشه", false, mapPicker(ev)));
-        p.appendChild(field("آدرس مراسم " + ins.name, true, textInput(null, "آدرس مراسم " + ins.name + " را بنویسید", {
+        /* چهلم و سالگرد معمولاً سر همان آرامگاه است: مکان خاکسپاری خودکار استفاده می‌شود */
+        var burial = data.events.tashi;
+        var base = String(ins.id).split("#")[0];
+        var canReuse = (base === "chehelom" || base === "salgard") && burial && (burial.address || burial.lat || burial.map_link);
+        var locFields = el("div");
+        locFields.appendChild(field("موقعیت مراسم " + ins.name + " در نقشه", false, mapPicker(ev)));
+        locFields.appendChild(field("آدرس مراسم " + ins.name, true, textInput(null, "آدرس مراسم " + ins.name + " را بنویسید", {
           tag: "textarea", rows: 3, max: 250,
           get: function () { return ev.address; }, set: function (v) { ev.address = v; }
         })));
+        if (canReuse) {
+          if (ev.same_burial == null) ev.same_burial = true;
+          var copyBurial = function () { ev.address = burial.address || ""; ev.lat = burial.lat; ev.lng = burial.lng; ev.map_link = burial.map_link || ""; };
+          var card = el("div", "same-burial");
+          var paintSame = function () {
+            if (ev.same_burial) copyBurial();
+            card.innerHTML = ev.same_burial
+              ? '<b>مکان مراسم: همان آرامگاه (محل خاکسپاری)</b><span>' + esc(burial.address || "موقعیت ثبت‌شده در نقشه") + "</span>"
+              : "<b>مکان مراسم با محل خاکسپاری فرق دارد</b><span>موقعیت و آدرس را پایین وارد کنید.</span>";
+            var t = el("button", "same-burial-btn", ev.same_burial ? "مکان دیگری است" : "همان محل خاکسپاری");
+            t.type = "button";
+            t.addEventListener("click", function () {
+              ev.same_burial = !ev.same_burial;
+              if (!ev.same_burial) { ev.address = ""; ev.lat = null; ev.lng = null; ev.map_link = ""; }
+              var nf = el("div");
+              nf.appendChild(field("موقعیت مراسم " + ins.name + " در نقشه", false, mapPicker(ev)));
+              nf.appendChild(field("آدرس مراسم " + ins.name, true, textInput(null, "آدرس مراسم " + ins.name + " را بنویسید", {
+                tag: "textarea", rows: 3, max: 250,
+                get: function () { return ev.address; }, set: function (v) { ev.address = v; }
+              })));
+              locFields.replaceWith(nf); locFields = nf;
+              locFields.hidden = ev.same_burial;
+              paintSame();
+            });
+            card.appendChild(t);
+          };
+          paintSame();
+          locFields.hidden = ev.same_burial;
+          p.appendChild(card);
+        }
+        p.appendChild(locFields);
         return p;
       }});
 
