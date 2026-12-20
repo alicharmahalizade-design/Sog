@@ -392,13 +392,6 @@
       s4.appendChild(track);
     }
 
-    /* راهنما */
-    var tips = section("می‌توانید این‌طور هم جستجو کنید");
-    var tw = h("div", "ss-chips");
-    ["دهقان بهبهان", "چهلم آذر", "امروز", "این هفته", "شهید"].forEach(function (ex) {
-      tw.appendChild(btn("ss-chip is-tip", ico("search", 13) + "<span>" + ex + "</span>", function () { UI.input.value = ex; refresh(); }));
-    });
-    tips.appendChild(tw);
   }
 
   function findNear(box, b) {
