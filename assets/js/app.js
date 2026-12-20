@@ -5,7 +5,7 @@
   "use strict";
 
   var DATA = { listings: [], cities: [] };
-  var state = { sel: [], city: "all", query: "", year: null, month: null, ceremony: null, sort: "newest", followOnly: false, savedOnly: false, tayefe: null, il: null };
+  var state = { adv: null, sel: [], city: "all", query: "", year: null, month: null, ceremony: null, sort: "newest", followOnly: false, savedOnly: false, tayefe: null, il: null };
   var PARAMS = new URLSearchParams(location.search);
   if (PARAMS.get("view") === "saved") state.savedOnly = true;
   // ورود از لینک «طایفه» / «ایل» در صفحه‌ی آگهی
@@ -152,7 +152,7 @@
   /* ---------- فیلترها ---------- */
   function matchesFilters(item) {
     /* در نمای پیش‌فرض، آگهی‌های تمام‌شده فقط در کالکشن سال‌ها دیده می‌شوند */
-    if (state.year == null && !state.query && !state.tayefe && !state.il &&
+    if (state.year == null && !state.query && !state.adv && !state.tayefe && !state.il &&
         !state.followOnly && !state.savedOnly && !isCurrent(item)) return false;
     if (state.sel.length && !state.sel.some(function (sel) { return chipMatches(sel, item); })) return false;
     if (state.year != null && item.death_year !== state.year) return false;
@@ -161,7 +161,20 @@
     if (state.il && item.il !== state.il) return false;
     if (state.followOnly && !SogStore.isFollowing(item.id)) return false;
     if (state.savedOnly && !SogStore.isSaved(item.id)) return false;
-    if (state.query) {
+    /* فیلترهای جستجوی پیشرفته (search.js) */
+    if (state.adv) {
+      var a = state.adv;
+      if (a.martyr && !item.martyr) return false;
+      if (a.label && (item.ceremony_labels || []).indexOf(a.label) === -1) return false;
+      if (a.from || a.to) {
+        var jn = jalaliNum(item);
+        if (a.from && jn < a.from) return false;
+        if (a.to && jn > a.to) return false;
+      }
+    }
+    if (state.query && window.SogSearch && SogSearch.matchItem) {
+      if (!SogSearch.matchItem(state.query, item)) return false;
+    } else if (state.query) {
       var q = normalize(state.query);
       var hay = normalize((item.martyr || "") + " " + item.deceased_name + " " + item.city + " " + (item.tayefe || "") + " " + (item.il || "") + " " + (item.ceremony_labels || []).join(" "));
       if (q && hay.indexOf(q) === -1) return false;
@@ -887,6 +900,11 @@
     }
     function stopCountdown() { clearInterval(tick); timer.hidden = true; }
 
+    if (window.SogSearch) {
+      mic.hidden = false;
+      mic.addEventListener("click", function () { SogSearch.open({ voice: true }); });
+      return;
+    }
     mic.addEventListener("click", function () {
       try { rec.start(); mic.classList.add("is-listening"); startCountdown(); } catch (e) {}
     });
@@ -1680,7 +1698,7 @@
 
   /* ---------- بنر فیلتر فعال ---------- */
   function filterBanner() {
-    if (state.year == null && !state.sel.length && !state.query && !state.ceremony && !state.followOnly && !state.savedOnly && !state.tayefe && !state.il) return null;
+    if (state.year == null && !state.sel.length && !state.query && !state.adv && !state.ceremony && !state.followOnly && !state.savedOnly && !state.tayefe && !state.il) return null;
     var label = [];
     if (state.savedOnly) label.push("ذخیره‌شده‌ها");
     if (state.followOnly) label.push("دنبال‌شده‌ها");
@@ -1696,13 +1714,14 @@
     }
     if (state.year != null) label.push("سال فوت: " + toFa(state.year));
     if (state.query) label.push("جستجو: «" + state.query + "»");
+    if (state.adv && state.adv.title) label.push(state.adv.title);
     var b = el("div", "filter-banner");
     b.appendChild(el("span", null, label.join(" • ")));
     var btn = el("button", null, "حذف فیلتر");
     btn.type = "button";
     btn.addEventListener("click", function () {
       state.sel = []; state.city = "all"; state.year = null; state.query = ""; state.ceremony = null; state.followOnly = false; state.savedOnly = false;
-      state.tayefe = null; state.il = null;
+      state.tayefe = null; state.il = null; state.adv = null;
       // پارامترهای فیلتر را از URL هم پاک کن تا رفرش دوباره فیلتر نکند
       if (history.replaceState) history.replaceState(null, "", location.pathname);
       var s = document.getElementById("searchInput"); if (s) s.value = "";
@@ -1994,7 +2013,7 @@
     setArchiveMode(false);
 
     /* نمای آرشیو وقتی سالی از «سوگ‌های سال‌های گذشته» انتخاب شده و فیلتر دیگری فعال نیست */
-    if (state.year != null && !state.query && !state.sel.length && !state.ceremony && !state.followOnly && !state.savedOnly && !state.tayefe && !state.il) {
+    if (state.year != null && !state.query && !state.adv && !state.sel.length && !state.ceremony && !state.followOnly && !state.savedOnly && !state.tayefe && !state.il) {
       empty.hidden = true;
       renderArchive(feed);
       return;
@@ -2007,7 +2026,7 @@
 
 
     // بخش‌های چهل روز و سال‌ها فقط در نمای پیش‌فرض (بعد از اولین کارت، طبق طرح)
-    var showCollection = (state.year == null && !state.query && !state.ceremony && !state.followOnly && !state.savedOnly && !state.tayefe && !state.il);
+    var showCollection = (state.year == null && !state.query && !state.adv && !state.ceremony && !state.followOnly && !state.savedOnly && !state.tayefe && !state.il);
     /* ترتیب: ۱۰ کارت ← چهل روز گذشته ← سوگ‌های سال‌های گذشته ← بقیه */
     var forty = showCollection ? buildFortySection() : null;
     var years = showCollection ? buildYearCollection() : null;
@@ -2060,10 +2079,37 @@
   window.addEventListener("resize", fitAllTags);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAllTags);
 
+  /* رابط برای ماژول جستجو (search.js) */
+  window.SogApp = {
+    state: state, data: DATA, normalize: normalize, esc: esc, toFa: toFa,
+    jalaliNum: jalaliNum, isNotice: isNotice, isCurrent: isCurrent, chipMatches: chipMatches,
+    placeText: placeText, martyrTag: martyrTag, citySlugFor: citySlugFor, addMyCities: addMyCities,
+    open: function (item) {
+      SogStore.markSeen(item.id);
+      if (isNotice(item)) openNoticeSheet(item);
+      else if (isCurrent(item)) openListingSheet(item);
+      else location.href = "listing.html?id=" + encodeURIComponent(item.id);
+    },
+    apply: function () {
+      var s = document.getElementById("searchInput"); if (s) s.value = state.query || "";
+      renderCities(); renderToolbar(); renderFeed();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
   /* ---------- جستجو ---------- */
   function bindSearch() {
     var input = document.getElementById("searchInput");
     if (!input) return;
+    /* جستجوی تمام‌صفحه (search.js) */
+    if (window.SogSearch) {
+      input.readOnly = true;
+      input.setAttribute("inputmode", "none");
+      var openS = function (e) { if (e) e.preventDefault(); input.blur(); SogSearch.open(); };
+      input.addEventListener("click", openS);
+      input.addEventListener("focus", openS);
+      return;
+    }
     var t, saveT;
 
     /* پنل تاریخچه‌ی جستجو زیر کادر جستجو */
