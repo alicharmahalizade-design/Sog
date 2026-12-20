@@ -1196,7 +1196,7 @@
       });
       wrap.appendChild(r);
     }
-    return accordion("زندگی‌نامه", wrap);
+    return accordion("زندگی‌نامه / خانواده", wrap);
   }
 
   /* مراسم پس از نیمه‌شبِ روز برگزاری «تمام‌شده» حساب می‌شود.
