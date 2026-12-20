@@ -2114,6 +2114,50 @@
     return { key: "salgard" + years, order: 1 + years, title: "همدردی‌های " + name, short: name };
   }
 
+  /* جستجو در همدردی‌ها: فقط یک آیکون در سرتیتر؛ با لمس، کادر جستجو باز می‌شود */
+  function addCondSearch(acc, inner) {
+    var head = acc.querySelector(".acc-head");
+    var ico = el("span", "cond-search-ico", SogIcon("search", 18));
+    ico.setAttribute("role", "button"); ico.setAttribute("aria-label", "جستجو در همدردی‌ها"); ico.tabIndex = 0;
+    head.insertBefore(ico, head.lastChild);
+    var box = el("div", "cond-search"); box.hidden = true;
+    var inp = document.createElement("input");
+    inp.type = "search"; inp.placeholder = "جستجوی نام یا متن همدردی…";
+    var note = el("p", "cond-search-note"); note.hidden = true;
+    box.appendChild(inp); box.appendChild(note);
+    inner.insertBefore(box, inner.firstChild);
+    function nz(v) { return String(v || "").replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[\u200c\s]+/g, " ").trim().toLowerCase(); }
+    function run() {
+      var q = nz(inp.value);
+      if (q) {   /* همه‌ی صفحه‌ها و دوره‌ها باز شوند تا جستجو کامل باشد */
+        var guard = 0, m;
+        while ((m = inner.querySelector(".cond-more")) && guard++ < 50) m.click();
+        Array.prototype.forEach.call(inner.querySelectorAll(".cond-period"), function (p) { p.classList.add("is-open", "is-searching"); });
+      } else {
+        Array.prototype.forEach.call(inner.querySelectorAll(".cond-period.is-searching"), function (p) { p.classList.remove("is-searching"); });
+      }
+      var n = 0;
+      Array.prototype.forEach.call(inner.querySelectorAll(".condolence-item"), function (it) {
+        var ok = !q || nz(it.textContent).indexOf(q) !== -1;
+        it.classList.toggle("cond-hit-hide", !ok);
+        if (ok && q) n++;
+      });
+      note.hidden = !q;
+      note.textContent = n ? n.toLocaleString("fa-IR") + " همدردی پیدا شد" : "همدردی‌ای با این نام یا متن پیدا نشد";
+    }
+    inp.addEventListener("input", run);
+    function toggle(e) {
+      e.stopPropagation(); e.preventDefault();
+      if (!acc.classList.contains("is-open")) head.click();
+      box.hidden = !box.hidden;
+      ico.classList.toggle("is-on", !box.hidden);
+      if (!box.hidden) setTimeout(function () { inp.focus(); }, 50);
+      else { inp.value = ""; run(); }
+    }
+    ico.addEventListener("click", toggle);
+    ico.addEventListener("keydown", function (e) { if (e.key === "Enter") toggle(e); });
+  }
+
   function condolenceSection(d) {
     var wrap = el("div");
     var inner = el("div");
@@ -2247,7 +2291,9 @@
       inner.appendChild(actions);
     }
 
-    return accordion("همدردی با خانواده سوگوار", inner, { open: true });
+    var acc = accordion("همدردی با خانواده سوگوار", inner, { open: true });
+    addCondSearch(acc, inner);
+    return acc;
   }
   /* شمع مجازی / صلوات‌شمار — فعلاً نمایش داده نمی‌شود (LATER.candle) */
   function candleAction(d) {
