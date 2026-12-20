@@ -1661,3 +1661,21 @@ input:autofill, textarea:autofill, select:autofill {
 .ss-toggle.is-on .ss-sw { background: rgba(217,154,91,.45); }
 .ss-toggle.is-on .ss-sw::after { transform: translateX(-18px); background: var(--accent); }
 .ss-clear[hidden], .ss-mic[hidden], .ss-foot[hidden] { display: none; }
+/* جستجو: پاپ‌آپ کشویی از بالا (به‌جای تمام‌صفحه) */
+.ss-backdrop { position: fixed; inset: 0; z-index: 899; background: rgba(0,0,0,.6); opacity: 0; transition: opacity .25s ease; }
+.ss-backdrop.is-in { opacity: 1; }
+.ss-backdrop[hidden] { display: none; }
+.ss-root {
+  inset: 0 0 auto 0; max-height: 82vh; border-radius: 0 0 26px 26px; overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0,0,0,.6); border-bottom: 1px solid #222;
+  opacity: 1; transform: translateY(-105%); transition: transform .3s cubic-bezier(.25,.8,.3,1);
+}
+.ss-root.is-in { transform: none; }
+.ss-top { padding-bottom: 12px; }
+.ss-body { flex: 1 1 auto; min-height: 0; padding-bottom: 16px; }
+.ss-root.has-foot .ss-body { padding-bottom: 84px; }
+.ss-root::after { content: ""; position: absolute; bottom: 7px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: #333; pointer-events: none; }
+/* ردیف تکی با اسکرول افقی */
+.ss-chips.is-row { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 0 14px 4px; scrollbar-width: none; }
+.ss-chips.is-row::-webkit-scrollbar { display: none; }
+.ss-chips.is-row .ss-chip { flex: 0 0 auto; white-space: nowrap; }

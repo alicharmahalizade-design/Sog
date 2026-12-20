@@ -206,16 +206,14 @@
             '<button class="ss-mic" type="button" aria-label="جستجوی صوتی" hidden>' + ico("mic", 18) + "</button>" +
           "</div>" +
         "</div>" +
-        '<div class="ss-tabs" role="tablist">' +
-          '<button type="button" class="ss-tab is-on" data-tab="normal">جستجوی عادی</button>' +
-          '<button type="button" class="ss-tab" data-tab="adv">جستجوی پیشرفته</button>' +
-          '<span class="ss-ink"></span>' +
-        "</div>" +
       "</div>" +
       '<div class="ss-body"></div>' +
       '<div class="ss-foot" hidden></div>';
+    var back = h("div", "ss-backdrop"); back.hidden = true;
+    back.addEventListener("click", function () { close(); });
+    document.body.appendChild(back);
     document.body.appendChild(root);
-    UI.root = root;
+    UI.root = root; UI.back = back;
     UI.input = root.querySelector(".ss-input");
     UI.body = root.querySelector(".ss-body");
     UI.foot = root.querySelector(".ss-foot");
@@ -228,9 +226,6 @@
     UI.input.addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); applyQuery(UI.input.value); }
       if (e.key === "Escape") close();
-    });
-    Array.prototype.forEach.call(root.querySelectorAll(".ss-tab"), function (b) {
-      b.addEventListener("click", function () { setTab(b.dataset.tab); });
     });
     bindVoice();
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !root.hidden) close(); });
@@ -248,9 +243,9 @@
     loadExtras();
     var st = SogApp.state;
     UI.input.value = st.query || "";
-    UI.root.hidden = false;
+    UI.root.hidden = false; UI.back.hidden = false;
     document.body.style.overflow = "hidden";
-    requestAnimationFrame(function () { UI.root.classList.add("is-in"); });
+    requestAnimationFrame(function () { UI.root.classList.add("is-in"); UI.back.classList.add("is-in"); });
     setTab("normal");
     if (opts && opts.voice) startVoice();
     else setTimeout(function () { UI.input.focus(); }, 80);
@@ -259,9 +254,9 @@
   function close(fromPop) {
     if (!UI.root || UI.root.hidden) return;
     stopVoice();
-    UI.root.classList.remove("is-in");
+    UI.root.classList.remove("is-in"); UI.back.classList.remove("is-in");
     document.body.style.overflow = "";
-    setTimeout(function () { UI.root.hidden = true; }, 220);
+    setTimeout(function () { UI.root.hidden = true; UI.back.hidden = true; }, 260);
     if (UI.pushed && fromPop !== true) { UI.pushed = false; history.back(); }
     UI.pushed = false;
   }
@@ -270,7 +265,7 @@
   function refresh() {
     UI.clear.hidden = !UI.input.value;
     UI.body.innerHTML = "";
-    UI.foot.hidden = true;
+    UI.foot.hidden = true; UI.root.classList.remove("has-foot");
     UI.body.scrollTop = 0;
     if (tab === "adv") return renderAdv();
     var q = UI.input.value.trim();
@@ -355,15 +350,10 @@
       s.appendChild(wrap);
     }
 
-    /* نزدیک من و شهرهای من */
-    var s2 = section("شهرها");
-    var near = h("div", "ss-near");
-    var nb = btn("ss-near-btn", ico("pin", 16) + "<span>آگهی‌های نزدیک من</span>", function () { findNear(near, nb); });
-    near.appendChild(nb);
-    s2.appendChild(near);
     var mine = SogStore.getMyCities() || [];
     if (mine.length) {
-      var mc = h("div", "ss-chips");
+      var s2 = section("شهرهای من");
+      var mc = h("div", "ss-chips is-row");
       mine.slice(0, 10).forEach(function (c) {
         var n = A.data.listings.filter(function (it) { return A.chipMatches(c, it); }).length;
         mc.appendChild(btn("ss-chip", A.esc(c.name) + (n ? '<i class="ss-n">' + fa(n) + "</i>" : ""), function () {
@@ -377,7 +367,7 @@
     var tm = countBy("tayefe"), tl = Object.keys(tm).sort(function (a, b) { return tm[b] - tm[a]; }).slice(0, 12);
     if (tl.length) {
       var s3 = section("طایفه‌های پرتکرار");
-      var tc = h("div", "ss-chips");
+      var tc = h("div", "ss-chips is-row");
       tl.forEach(function (v) { tc.appendChild(btn("ss-chip", A.esc(v) + '<i class="ss-n">' + fa(tm[v]) + "</i>", function () { applyClan("tayefe", v); })); });
       s3.appendChild(tc);
     }
@@ -548,7 +538,7 @@
     if (!any) return renderNothing(q, p);
 
     /* دکمه‌ی پایین: نمایش همه‌ی نتیجه‌ها روی صفحه */
-    UI.foot.hidden = false;
+    UI.foot.hidden = false; UI.root.classList.add("has-foot");
     UI.foot.innerHTML = "";
     UI.foot.appendChild(btn("ss-go", ico("search", 18) + "<span>نمایش " + fa(people.length) + " نتیجه برای «" + A.esc(q) + "»</span>", function () { applyQuery(q); }));
   }
