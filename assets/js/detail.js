@@ -650,7 +650,8 @@
   function infoBox(d) {
     var box = el("div", "info-box");
     var rows = el("div", "info-rows");
-    if (d.birth) rows.appendChild(infoLine("تولد", d.birth));
+    /* ردیف تولد همیشه نمایش داده می‌شود؛ اگر ثبت نشده، خط تیره */
+    rows.appendChild(infoLine("تولد", d.birth || {}));
     if (d.death) rows.appendChild(infoLine("وفات", d.death));
     box.appendChild(rows);
     if (d.age) box.appendChild(el("div", "info-age", esc(d.age)));
@@ -659,7 +660,8 @@
   function infoLine(lbl, o) {
     var line = el("div", "info-line");
     line.appendChild(el("span", "lbl", lbl));
-    line.appendChild(el("span", "val", esc(o.date) + ' <span class="sep-dash">ـ</span> ' + esc(o.place)));
+    var parts = [o.date, o.place].filter(function (x) { return x && String(x).trim(); }).map(esc);
+    line.appendChild(el("span", "val", parts.length ? parts.join(' <span class="sep-dash">ـ</span> ') : "—"));
     return line;
   }
 
