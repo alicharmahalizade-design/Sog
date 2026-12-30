@@ -4,12 +4,12 @@
 /* پروفایل */
 .profile-card {
   display: flex; align-items: center; gap: 14px;
-  background: #1c1813;
+  background: #21202f;
   border: 1px solid var(--card-border); border-radius: 18px; padding: 16px;
 }
 .profile-avatar {
   width: 74px; height: 74px; border-radius: 50%; flex: 0 0 auto;
-  background: var(--surface-2); border: 1px solid #3a332b; color: var(--accent);
+  background: var(--surface-2); border: 1px solid #353345; color: var(--accent);
   display: grid; place-items: center;
 }
 .profile-info { flex: 1 1 auto; min-width: 0; }
@@ -17,10 +17,10 @@
 .profile-phone { font-size: 13px; color: var(--text-dim); margin: 4px 0 10px; }
 .profile-login, .profile-edit {
   display: inline-flex; align-items: center; gap: 6px;
-  background: var(--accent); color: #1a1206; border: none; border-radius: 10px;
+  background: var(--accent-fill); color: #ffffff; border: none; border-radius: 10px;
   padding: 8px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
 }
-.profile-edit { background: var(--surface-2); color: var(--text); border: 1px solid #3a332b; }
+.profile-edit { background: var(--surface-2); color: var(--text); border: 1px solid #353345; }
 
 /* آمار */
 .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
@@ -37,7 +37,7 @@
 }
 .qa-btn .qa-ic { width: 46px; height: 46px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; color: var(--accent); }
 .qa-primary { background: var(--accent-soft); border-color: var(--accent); }
-.qa-primary .qa-ic { background: var(--accent); color: #1a1206; }
+.qa-primary .qa-ic { background: var(--accent-fill); color: #ffffff; }
 
 .acc-section-title { font-size: 14px; font-weight: 700; color: var(--text-dim); margin: 20px 4px 10px; }
 
@@ -45,7 +45,7 @@
 .acc-menu { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; overflow: hidden; }
 .acc-row {
   width: 100%; display: flex; align-items: center; gap: 12px; padding: 15px 14px;
-  background: transparent; border: none; border-top: 1px solid #232323; color: var(--text);
+  background: transparent; border: none; border-top: 1px solid #2d2c31; color: var(--text);
   text-decoration: none; cursor: pointer; font-family: inherit;
 }
 .acc-row:first-child { border-top: none; }
@@ -55,7 +55,7 @@
 .acc-row .ar-go { color: var(--text-mute); }
 
 /* کلید تنظیمات */
-.switch { width: 44px; height: 26px; border-radius: 999px; background: #333; border: none; position: relative; cursor: pointer; flex: 0 0 auto; transition: background .2s; }
+.switch { width: 44px; height: 26px; border-radius: 999px; background: #3a393e; border: none; position: relative; cursor: pointer; flex: 0 0 auto; transition: background .2s; }
 .switch { overflow: hidden; }
 .switch .knob {
   position: absolute; top: 3px; inset-inline-start: 3px;
@@ -63,7 +63,7 @@
   box-shadow: 0 1px 3px rgba(0,0,0,.4);
   transition: inset-inline-start .2s ease;
 }
-.switch.on { background: var(--accent); }
+.switch.on { background: var(--accent-fill); }
 .switch.on .knob { inset-inline-start: 21px; }
 
 .acc-logout {
@@ -75,42 +75,42 @@
 
 /* بۀ‌شیت ورود */
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 90; }
-.sheet-handle { width: 42px; height: 4px; border-radius: 3px; background: #444; margin: 6px auto 12px; }
+.sheet-handle { width: 42px; height: 4px; border-radius: 3px; background: #49484d; margin: 6px auto 12px; }
 .login-sheet {
   position: fixed; z-index: 100; left: 50%; bottom: 0; transform: translateX(-50%);
   width: 100%; max-width: var(--frame-w);
-  background: var(--surface); border-radius: 20px 20px 0 0; border: 1px solid #2c2c2c; border-bottom: none;
+  background: var(--surface); border-radius: 20px 20px 0 0; border: 1px solid #343238; border-bottom: none;
   padding: 8px 18px calc(22px + env(safe-area-inset-bottom)); animation: sheet-up .25s ease;
 }
 .login-title { font-size: 18px; font-weight: 700; text-align: center; margin: 8px 0 6px; }
 .login-hint { font-size: 13px; color: var(--text-dim); text-align: center; line-height: 1.9; margin: 0 0 16px; }
 .login-input {
-  width: 100%; background: #0e0e0e; border: 1px solid #2a2a2a; border-radius: 12px;
+  width: 100%; background: #1b1b1d; border: 1px solid #323136; border-radius: 12px;
   padding: 14px; color: var(--text); font-family: inherit; font-size: 15px; outline: none; margin-bottom: 12px;
 }
 .login-input:focus { border-color: var(--accent); }
 .login-input.otp { text-align: center; letter-spacing: 12px; font-size: 22px; }
-.login-btn { width: 100%; background: var(--accent); color: #1a1206; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.login-btn { width: 100%; background: var(--accent-fill); color: #ffffff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
 .login-back { width: 100%; background: transparent; border: none; color: var(--text-dim); padding: 12px; font-size: 13px; cursor: pointer; margin-top: 6px; }
 
 /* لیست مینی آگهی */
-.mini-listing { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-top: 1px solid #232323; text-decoration: none; color: var(--text); }
+.mini-listing { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-top: 1px solid #2d2c31; text-decoration: none; color: var(--text); }
 .mini-listing:first-of-type { border-top: none; }
-.ml-photo { width: 50px; height: 50px; border-radius: 12px; background: #222 center/cover no-repeat; flex: 0 0 auto; }
+.ml-photo { width: 50px; height: 50px; border-radius: 12px; background: #2c2b30 center/cover no-repeat; flex: 0 0 auto; }
 .ml-name { font-weight: 700; font-size: 14px; display: block; }
 .ml-sub { font-size: 12px; color: var(--text-dim); }
 
 /* توست */
 .toast {
   position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%) translateY(20px);
-  background: #2a2a2a; color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 13px;
+  background: #323136; color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 13px;
   opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 300; white-space: nowrap;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* ===== همدردی‌های من ===== */
 .stat-box.is-link { cursor: pointer; }
-.stat-box.is-link:active { background: #262626; }
+.stat-box.is-link:active { background: #2f2e33; }
 .cond-list { margin: 0 14px 18px; display: flex; flex-direction: column; gap: 8px; }
 .cond-item {
   display: flex; align-items: center; gap: 10px;
@@ -119,7 +119,7 @@
 }
 .cond-photo {
   flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%;
-  background: #2b2b2b center/cover no-repeat;
+  background: #333237 center/cover no-repeat;
 }
 .cond-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .cond-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -137,7 +137,7 @@
 .avatar-cam {
   position: absolute; z-index: 2; bottom: -2px; inset-inline-start: -2px;
   width: 26px; height: 26px; border-radius: 50%;
-  background: var(--accent); color: #1c1206;
+  background: var(--accent-fill); color: #ffffff;
   display: grid; place-items: center; border: 2px solid var(--surface-2);
 }
 
@@ -168,7 +168,7 @@
 
 /* کارت فعالیت‌ها و تنظیمات */
 .acc-menu { background: var(--surface-2); border: none; border-radius: 18px; overflow: hidden; }
-.acc-item + .acc-item > .acc-row, .acc-menu > .acc-row + .acc-row { border-top: 1px solid #2a2a2a; }
+.acc-item + .acc-item > .acc-row, .acc-menu > .acc-row + .acc-row { border-top: 1px solid #323136; }
 .acc-row {
   width: 100%; display: flex; align-items: center; gap: 12px;
   padding: 11px 14px; background: transparent; border: none;
@@ -181,7 +181,7 @@
 .ar-count {
   width: 26px; min-width: 26px; height: 26px; padding: 0; border-radius: 50%;
   flex: 0 0 26px;
-  background: #333; color: var(--text); font-size: 12px; font-weight: 700;
+  background: #3a393e; color: var(--text); font-size: 12px; font-weight: 700;
   display: inline-grid; place-items: center; flex: 0 0 auto;
 }
 .ar-chev { color: var(--text-dim); display: grid; place-items: center; flex: 0 0 auto; transition: transform .25s; }
@@ -192,12 +192,12 @@
 .acc-item.is-open .acc-body { display: flex; flex-direction: column; gap: 8px; }
 .acc-sub {
   display: flex; align-items: center; gap: 10px;
-  background: #2b2b2b; border-radius: 12px; padding: 10px 12px;
+  background: #333237; border-radius: 12px; padding: 10px 12px;
   color: var(--text); text-decoration: none;
 }
 .acc-sub-photo {
   flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%;
-  background: #3a3a3a center/cover no-repeat;
+  background: #403f44 center/cover no-repeat;
 }
 .acc-sub-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .acc-sub-title {
@@ -210,7 +210,7 @@
   font-size: 20px; line-height: 1; padding: 0 6px;
 }
 .acc-empty-row {
-  background: #2b2b2b; border-radius: 12px; padding: 14px;
+  background: #333237; border-radius: 12px; padding: 14px;
   text-align: center; color: var(--text-mute); font-size: 12.5px; margin: 0;
 }
 
@@ -248,8 +248,8 @@
   font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
 /* «خیر» دکمه‌ی اصلی (طلایی) است تا خروج ناخواسته پیش نیاید */
-.confirm-btn.no { background: var(--accent); border: none; color: #1e1406; }
-.confirm-btn.yes { background: transparent; border: 1px solid #3a3a3a; color: var(--text-dim); }
+.confirm-btn.no { background: var(--accent-fill); border: none; color: #ffffff; }
+.confirm-btn.yes { background: transparent; border: 1px solid #403f44; color: var(--text-dim); }
 
 /* ردیف اعلان: کلید همگانی + یادآوری‌های تک‌تک */
 .acc-item.notify-off .acc-body { opacity: .45; }
@@ -286,14 +286,14 @@
 .acc-switch-row {
   display: flex; align-items: center; gap: 12px; width: 100%;
   padding: 10px 12px; border-radius: 14px; cursor: pointer;
-  background: var(--card, #141414); border: 1px solid transparent;
+  background: var(--card, #212024); border: 1px solid transparent;
   font-family: inherit; color: inherit; text-align: start;
 }
 .acc-switch-row.is-active { border-color: var(--accent); }
 .acc-switch-row .ai-av {
   flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center;
-  background: #2a2a2a; color: var(--accent); font-weight: 700; font-size: 17px;
+  background: #323136; color: var(--accent); font-weight: 700; font-size: 17px;
 }
 .acc-switch-row .ai-av img { width: 100%; height: 100%; object-fit: cover; }
 .acc-switch-row .ai-txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -304,7 +304,7 @@
 .acc-add {
   display: flex; align-items: center; gap: 12px; width: 100%;
   padding: 12px; border-radius: 14px; cursor: pointer;
-  background: none; border: 1px dashed #3a3a3a; color: var(--accent);
+  background: none; border: 1px dashed #403f44; color: var(--accent);
   font-family: inherit; font-size: 15px; font-weight: 700;
 }
 .acc-add .aa-plus { font-size: 22px; line-height: 1; width: 42px; text-align: center; }
@@ -318,7 +318,7 @@
 }
 
 /* صندوق پیام و گزارش‌های آگهی‌های من */
-.acc-sub-photo.is-icon { display: grid; place-items: center; color: var(--accent); background: rgba(217,154,91,.14); }
+.acc-sub-photo.is-icon { display: grid; place-items: center; color: var(--accent); background: rgba(145,141,238,.14); }
 button.acc-sub { width: 100%; border: none; font-family: inherit; text-align: start; cursor: pointer; }
 .ar-count.is-new { background: var(--badge); color: #fff; }
 .inbox-body { font-size: 14px; line-height: 2; color: var(--text); margin: 0 0 16px; overflow-wrap: anywhere; }
@@ -326,7 +326,7 @@ button.acc-sub { width: 100%; border: none; font-family: inherit; text-align: st
 .acc-sub-info { flex: 1 1 auto; }
 .acc-sub-acts { display: flex; gap: 6px; flex: 0 0 auto; }
 .acc-sub-btn {
-  height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid #3a3a3a;
+  height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid #403f44;
   background: transparent; color: var(--text-dim); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .acc-sub-btn.is-danger { color: #e07070; border-color: rgba(224,112,112,.4); }
@@ -339,19 +339,19 @@ button.acc-sub { width: 100%; border: none; font-family: inherit; text-align: st
 .profile-mail {
   position: absolute; top: 12px; inset-inline-end: 12px;
   width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer;
-  display: grid; place-items: center; background: #2a2a2a; color: var(--accent);
+  display: grid; place-items: center; background: #323136; color: var(--accent);
 }
 .profile-mail .pm-badge {
   position: absolute; top: -3px; inset-inline-end: -3px; min-width: 20px; height: 20px; padding: 0 5px;
   border-radius: 999px; background: var(--badge, #e23b3b); color: #fff; font-size: 11px; font-weight: 700;
   display: grid; place-items: center; border: 2px solid var(--surface-2);
 }
-.mailbox .mb-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 12px; padding: 4px; border-radius: 12px; background: #1a1a1a; }
+.mailbox .mb-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 12px; padding: 4px; border-radius: 12px; background: #26252a; }
 .mailbox .mb-tab {
   border: 0; border-radius: 9px; padding: 9px 6px; background: none; color: var(--text-dim);
   font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
 }
-.mailbox .mb-tab.is-on { background: #2c2c2c; color: var(--text); }
-.mailbox .mb-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #3a3a3a; font-size: 11px; margin-inline-start: 4px; }
+.mailbox .mb-tab.is-on { background: #343238; color: var(--text); }
+.mailbox .mb-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #403f44; font-size: 11px; margin-inline-start: 4px; }
 .mailbox .mb-count.is-new { background: var(--badge, #e23b3b); color: #fff; }
 .mailbox .mb-list { display: flex; flex-direction: column; gap: 8px; max-height: 55vh; overflow-y: auto; margin-bottom: 12px; }

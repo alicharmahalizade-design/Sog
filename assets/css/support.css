@@ -14,7 +14,7 @@ html.chat-html, html.chat-html body { height: 100%; overflow: hidden; }
   position: sticky; top: 0; z-index: 20; flex: 0 0 auto;
   display: flex; align-items: center; gap: 12px;
   padding: 10px 14px; background: var(--surface);
-  border-bottom: 1px solid #1c1c1c;
+  border-bottom: 1px solid #27262b;
 }
 .chat-back { color: var(--text); display: grid; place-items: center; padding: 4px; }
 .chat-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
@@ -54,7 +54,7 @@ html.chat-html, html.chat-html body { height: 100%; overflow: hidden; }
   font-size: 14px; line-height: 1.85;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
 }
-.is-me .bubble { background: #2c2116; border-end-end-radius: 6px; }
+.is-me .bubble { background: #262437; border-end-end-radius: 6px; }
 .is-support .bubble { border-end-start-radius: 6px; }
 .msg-text { flex: 1 1 100%; word-break: break-word; }
 .msg-faded { color: var(--text-mute); font-size: 13px; }
@@ -66,13 +66,13 @@ html.chat-html, html.chat-html body { height: 100%; overflow: hidden; }
 .bubble.has-audio { min-width: 180px; }
 .voice-play {
   width: 32px; height: 32px; border-radius: 50%; flex: 0 0 auto;
-  background: var(--accent); color: #1e1406; border: none;
+  background: var(--accent-fill); color: #ffffff; border: none;
   display: grid; place-items: center; cursor: pointer;
 }
 .voice-bar {
-  flex: 1 1 auto; height: 4px; border-radius: 999px; background: #4a4a4a; position: relative; overflow: hidden;
+  flex: 1 1 auto; height: 4px; border-radius: 999px; background: #4e4d52; position: relative; overflow: hidden;
 }
-.voice-fill { position: absolute; inset-inline-start: 0; top: 0; height: 100%; width: 0; background: var(--accent); }
+.voice-fill { position: absolute; inset-inline-start: 0; top: 0; height: 100%; width: 0; background: var(--accent-fill); }
 .voice-dur { font-size: 11px; color: var(--text-mute); direction: ltr; }
 
 /* نوار ضبط */
@@ -92,11 +92,11 @@ html.chat-html, html.chat-html body { height: 100%; overflow: hidden; }
 .chat-bar {
   flex: 0 0 auto; display: flex; align-items: flex-end; gap: 8px;
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-  background: var(--surface); border-top: 1px solid #1c1c1c;
+  background: var(--surface); border-top: 1px solid #27262b;
 }
 .chat-bar textarea {
   flex: 1 1 auto; min-width: 0; resize: none; max-height: 120px;
-  background: #0e0e0e; border: 1px solid #2a2a2a; border-radius: 18px;
+  background: #1b1b1d; border: 1px solid #323136; border-radius: 18px;
   padding: 10px 14px; color: var(--text); font-family: inherit; font-size: 14px; line-height: 1.7;
   outline: none;
 }
@@ -107,7 +107,7 @@ html.chat-html, html.chat-html body { height: 100%; overflow: hidden; }
 }
 .chat-ic { background: var(--surface-2); color: var(--text-dim); }
 .chat-ic.is-rec { background: #e05252; color: #fff; }
-.chat-send { background: var(--accent); color: #1e1406; }
+.chat-send { background: var(--accent-fill); color: #ffffff; }
 
 /* دکمه‌ی خواندن متن با صدا (زیر پیام متنی) */
 .say-btn {
@@ -116,7 +116,7 @@ html.chat-html, html.chat-html body { height: 100%; overflow: hidden; }
   padding: 3px 10px; color: var(--text-mute);
   font-family: inherit; font-size: 11px; cursor: pointer;
 }
-.say-btn.is-on { background: var(--accent); color: #1e1406; }
+.say-btn.is-on { background: var(--accent-fill); color: #ffffff; }
 
 /* دکمه‌ی تبدیل صوت به متن روی حباب صوتی */
 .voice-text-btn {
@@ -125,7 +125,7 @@ html.chat-html, html.chat-html body { height: 100%; overflow: hidden; }
   background: rgba(255,255,255,.08); color: var(--text-dim);
   font-family: inherit; font-size: 12px; font-weight: 700;
 }
-.voice-text-btn.is-on { background: var(--accent); color: #1e1406; }
+.voice-text-btn.is-on { background: var(--accent-fill); color: #ffffff; }
 .voice-text {
   flex: 1 1 100%; margin-top: 2px; padding-top: 8px;
   border-top: 1px solid rgba(255,255,255,.08);

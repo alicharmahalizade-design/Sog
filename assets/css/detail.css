@@ -7,13 +7,13 @@
 .hero-photo {
   position: relative;
   width: 100%; aspect-ratio: 3/3.4;
-  background: #000 center/cover no-repeat;
+  background: #141414 center/cover no-repeat;
   overflow: hidden;
 }
 /* تعویض نرم تصویرها: محو شدن آرام (۱.۲ ثانیه) به‌همراه بزرگ‌نمایی خیلی ملایم */
 .hero-slides { position: relative; height: 100%; }
 .hero-slide {
-  position: absolute; inset: 0; background: #000 center/cover no-repeat;
+  position: absolute; inset: 0; background: #141414 center/cover no-repeat;
   opacity: 0; transform: scale(1.04);
   transition: opacity 1.2s cubic-bezier(.4, 0, .2, 1), transform 6s ease-out;
 }
@@ -21,7 +21,7 @@
 @media (prefers-reduced-motion: reduce) { .hero-slide { transition: opacity .3s linear; transform: none; } }
 .hero-photo::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(to top, var(--bg) 2%, rgba(13,13,13,0) 32%);
+  background: linear-gradient(to top, var(--bg) 2%, rgba(26,26,28,0) 32%);
   pointer-events: none;
 }
 .hero-top {
@@ -55,7 +55,7 @@
 }
 .info-age {
   flex: 0 0 90px; display: grid; place-items: center;
-  font-weight: 700; font-size: 15px; border-inline-start: 1px solid #2c2c2c;
+  font-weight: 700; font-size: 15px; border-inline-start: 1px solid #343238;
 }
 .info-rows { flex: 1 1 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .info-line { display: flex; gap: 10px; font-size: 13.5px; }
@@ -79,7 +79,7 @@
 .family-card::before {
   content: ""; position: absolute; top: 12px; bottom: 12px;
   inset-inline-start: calc(var(--fam-pad) + var(--fam-lbl) + var(--fam-gap));
-  width: 1px; background: #3a3a3a;
+  width: 1px; background: #403f44;
 }
 /* هر سه ردیف هم‌راستا: ستون برچسب با عرض ثابت */
 /* بدون شمارنده؛ ارتفاع ردیف همان ارتفاع قبلی (۲۰) می‌ماند تا اندازه‌ی کادر عوض نشود */
@@ -122,7 +122,7 @@
 .action-item button {
   width: 54px; height: 54px; border-radius: 50%;
   /* آیکون‌ها به رنگ اصلی سایت */
-  background: var(--surface-2); border: 1px solid #2f2f2f; color: var(--accent);
+  background: var(--surface-2); border: 1px solid #36353a; color: var(--accent);
   display: grid; place-items: center;
 }
 .action-item button.is-active { color: var(--accent); border-color: var(--accent); }
@@ -154,7 +154,7 @@
 .note-title { font-size: 15px; font-weight: 700; color: var(--accent); }
 .note-badge {
   font-size: 11px; color: var(--text-mute);
-  border: 1px solid #3a3a3a; border-radius: 999px; padding: 2px 8px;
+  border: 1px solid #403f44; border-radius: 999px; padding: 2px 8px;
 }
 .note-chev { margin-inline-start: auto; color: var(--text-dim); display: inline-grid; place-items: center; }
 .note-box.is-open .note-chev { transform: rotate(180deg); }
@@ -163,7 +163,7 @@
 .note-input {
   width: 100%; min-height: 180px; resize: vertical;
   overflow-wrap: anywhere; word-break: break-word; line-height: 1.9;
-  background: #2b2b2b; border: none; border-radius: 12px;
+  background: #333237; border: none; border-radius: 12px;
   color: var(--text); font-size: 14px; padding: 10px 12px; outline: none;
 }
 .note-hint {
@@ -219,7 +219,7 @@
 .report-field input::placeholder, .report-field textarea::placeholder { color: var(--text-mute); }
 .report-upload {
   display: flex; flex-direction: column; align-items: center; gap: 10px;
-  border: 1.5px dashed #3d3d3d; border-radius: 14px; padding: 18px; cursor: pointer;
+  border: 1.5px dashed #434247; border-radius: 14px; padding: 18px; cursor: pointer;
 }
 .report-upload .up-ico {
   width: 56px; height: 56px; border-radius: 50%;
@@ -238,7 +238,7 @@
   flex: 1 1 0; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700;
 }
 .report-actions .btn-primary {
-  background: var(--accent); border: 1px solid var(--accent); color: #1c1206;
+  background: var(--accent-fill); border: 1px solid var(--accent); color: #ffffff;
 }
 .report-actions .btn-ghost {
   background: var(--surface-2); border: 1px solid var(--card-border); color: var(--text-dim);
@@ -284,13 +284,13 @@
 .event-line .ev-lbl { color: var(--text-dim); flex: 0 0 auto; }
 .time-pills { display: flex; align-items: center; gap: 8px; justify-content: flex-start; margin-bottom: 14px; }
 .time-pills .pill {
-  border: 1px solid #3a3a3a; border-radius: 8px; padding: 4px 14px;
+  border: 1px solid #403f44; border-radius: 8px; padding: 4px 14px;
   font-size: 13px; font-weight: 700;
 }
 .time-pills .to { color: var(--text-dim); font-size: 12px; }
 .event-map {
   width: 100%; aspect-ratio: 16/8; border-radius: 14px; overflow: hidden;
-  margin: 4px 0 16px; border: 1px solid #2c2c2c;
+  margin: 4px 0 16px; border: 1px solid #343238;
   background: #ccc center/cover no-repeat;
 }
 /* چیپ‌ها کنار هم (نه ستونی) و در صورت نبود جا به سطر بعد می‌روند */
@@ -304,11 +304,11 @@
   gap: 8px 10px; margin-top: 18px; margin-bottom: 16px;
 }
 .event-chip {
-  border: 1px solid #3a3a3a; border-radius: 999px; padding: 8px 18px;
+  border: 1px solid #403f44; border-radius: 999px; padding: 8px 18px;
   font-size: 13px; color: var(--text); background: transparent; text-align: center;
 }
 .desc-box {
-  position: relative; border: 1px dashed #444; border-radius: 14px;
+  position: relative; border: 1px dashed #49484d; border-radius: 14px;
   padding: 52px 16px 16px; margin-bottom: 16px;   /* فاصله‌ی بیشتر برچسب تا متن */
   font-size: 14px; line-height: 2; color: var(--text);
   text-align: justify; text-align-last: right;    /* متن دوطرفه‌چین */
@@ -329,7 +329,7 @@
 .hscroll::-webkit-scrollbar { display: none; }
 .hscroll .thumb {
   flex: 0 0 96px; aspect-ratio: 1/1; border-radius: 12px; overflow: hidden;
-  background: #222 center/cover no-repeat; border: 1px solid #2c2c2c;
+  background: #2c2b30 center/cover no-repeat; border: 1px solid #343238;
 }
 
 /* ---- زندگی‌نامه ---- */
@@ -339,27 +339,27 @@
 .bio-gallery.lay-one { grid-template-columns: 1fr; }
 .bio-gallery.lay-two, .bio-gallery.lay-grid, .bio-gallery.lay-two-one { grid-template-columns: 1fr 1fr; }
 .bio-gallery.lay-two-one img:nth-child(n+3) { grid-column: 1 / -1; }
-.bio-gallery img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; border: 1px solid #2c2c2c; }
+.bio-gallery img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; border: 1px solid #343238; }
 .relatives-title { text-align: center; color: var(--text); font-weight: 700; font-size: 15px; margin: 8px 0 12px; }
 .relatives { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .relative { text-align: center; }
-.relative img { width: 130px; height: 150px; object-fit: cover; border-radius: 12px; border: 1px solid #2c2c2c; }
+.relative img { width: 130px; height: 150px; object-fit: cover; border-radius: 12px; border: 1px solid #343238; }
 .relative span { display: block; margin-top: 8px; font-size: 13px; color: var(--text-dim); }
 
 /* ---- سپاسگزاری ---- */
 .ack-text { font-size: 14px; line-height: 2.1; text-align: center; color: var(--text); margin-bottom: 16px; }
-.ack-sched { font-size: 12.5px; line-height: 1.9; text-align: center; color: var(--accent); background: rgba(217,154,91,.10); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; }
+.ack-sched { font-size: 12.5px; line-height: 1.9; text-align: center; color: var(--accent); background: rgba(145,141,238,.10); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; }
 .ack-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .ack-sign { text-align: start; font-size: 14px; color: var(--text); line-height: 1.9; }
 .ack-story { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.ack-story button { width: 52px; height: 52px; border-radius: 50%; background: var(--surface-2); border: 1px solid #2f2f2f; color: var(--text); display: grid; place-items: center; }
+.ack-story button { width: 52px; height: 52px; border-radius: 50%; background: var(--surface-2); border: 1px solid #36353a; color: var(--text); display: grid; place-items: center; }
 .ack-story span { font-size: 12px; color: var(--text-dim); }
 
 /* ---- سالگردهای فشرده ---- */
 .acc-empty .acc-pad { color: var(--text-mute); font-size: 13px; text-align: center; padding: 18px; }
 
 /* سالگردهای سال‌های پیش، تودرتو در انتهای سالگرد جاری */
-.anniv-older { margin-top: 18px; border-top: 1px solid #262626; padding-top: 14px; }
+.anniv-older { margin-top: 18px; border-top: 1px solid #2f2e33; padding-top: 14px; }
 .anniv-older-title { color: var(--text-dim); font-weight: 700; font-size: 13.5px; margin: 0 0 10px; text-align: start; }
 .acc-pad .accordion { margin-inline: 0; }
 .acc-pad .accordion:last-child { margin-bottom: 0; }
@@ -375,7 +375,7 @@
 }
 .contact-row::-webkit-scrollbar { display: none; }
 .contact-item { display: flex; flex-direction: column; align-items: center; gap: 7px; flex: 0 0 auto; }
-.contact-item .c-btn { width: 52px; height: 52px; border-radius: 50%; background: var(--surface-2); border: 1px solid #2f2f2f; color: var(--text); display: grid; place-items: center; }
+.contact-item .c-btn { width: 52px; height: 52px; border-radius: 50%; background: var(--surface-2); border: 1px solid #36353a; color: var(--text); display: grid; place-items: center; }
 .contact-item span { font-size: 12px; color: var(--text-dim); }
 .c-call    { color: #6ec07f !important; }
 .c-whatsapp{ color: #5bd06a !important; }
@@ -385,8 +385,8 @@
 .c-sms     { color: #c6c6c6 !important; }
 
 /* ---- همدردی ---- */
-.cond-box { background: #262626; border-radius: 18px; overflow: hidden; }
-.cond-box .condolence-item { border-top: 1px solid #333; }
+.cond-box { background: #2f2e33; border-radius: 18px; overflow: hidden; }
+.cond-box .condolence-item { border-top: 1px solid #3a393e; }
 .cond-box .condolence-item:first-child { border-top: none; }
 .cond-box .cond-head { padding: 11px 14px; }
 .cond-box .cond-message { padding: 0 14px 14px; }
@@ -396,7 +396,7 @@
 }
 .cond-box .cond-head .cond-logo { width: 36px; height: 36px; }
 .cond-head .cond-name { font-size: 14px; }
-.cond-head .cond-logo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #222; flex: 0 0 auto; }
+.cond-head .cond-logo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #2c2b30; flex: 0 0 auto; }
 .cond-head .cond-name { flex: 0 1 auto; text-align: start; font-weight: 700; font-size: 14.5px; min-width: 0; }
 .cond-head .chev { color: var(--text-dim); transition: transform .25s; margin-inline-start: auto; }
 .cond-head[aria-expanded="true"] .chev { transform: rotate(180deg); }
@@ -416,7 +416,7 @@
 
 .cond-more {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
-  margin: 14px 0 0; background: #121212; border: none; color: var(--text-dim);
+  margin: 14px 0 0; background: #1f1e22; border: none; color: var(--text-dim);
   border-radius: 18px; padding: 16px; font-family: inherit; font-size: 13px; font-weight: 500;
 }
 /* «خیریه» و «ثبت همدردی»: دو دکمه‌ی دایره‌ای کنار هم، بدون کادر دور */
@@ -427,7 +427,7 @@
   font-family: inherit; font-size: 14px; font-weight: 500; color: var(--accent);
 }
 .cond-tile .ct-ic {
-  width: 66px; height: 66px; border-radius: 50%; background: #121212;
+  width: 66px; height: 66px; border-radius: 50%; background: #1f1e22;
   display: grid; place-items: center; color: var(--accent);
 }
 .cond-tile .ct-ic svg { width: 30px; height: 30px; }
@@ -438,27 +438,27 @@
 /* ثبت همدردی: دایره‌ی نارنجیِ پررنگ و کمی بزرگ‌تر */
 .cond-action .ca-btn.is-primary {
   width: 66px; height: 66px;
-  background: var(--accent);
-  border: none; color: #1c1206;
-  box-shadow: 0 4px 14px rgba(217,154,91,.35);
+  background: var(--accent-fill);
+  border: none; color: #ffffff;
+  box-shadow: 0 4px 14px rgba(145,141,238,.35);
 }
 .cond-action .ca-btn.is-primary svg { width: 30px; height: 30px; }
 .cond-action { display: flex; flex-direction: column; align-items: center; gap: 7px; }
-.cond-action .ca-btn { width: 58px; height: 58px; border-radius: 50%; background: var(--surface-2); border: 1px solid #2f2f2f; color: var(--text); display: grid; place-items: center; }
+.cond-action .ca-btn { width: 58px; height: 58px; border-radius: 50%; background: var(--surface-2); border: 1px solid #36353a; color: var(--text); display: grid; place-items: center; }
 .cond-action .ca-btn.candle { color: var(--accent); }
 /* شمع بزرگ‌تر و پرنورتر از سایر آیکون‌ها */
 .cond-action .ca-btn.candle svg { width: 36px; height: 36px; }
 .cond-action .ca-btn.candle {
-  box-shadow: inset 0 0 22px rgba(217,154,91,.18);
-  border-color: rgba(217,154,91,.45);
+  box-shadow: inset 0 0 22px rgba(145,141,238,.18);
+  border-color: rgba(145,141,238,.45);
 }
 .cond-action span { font-size: 13px; color: var(--text-dim); font-weight: 700; }
 
 /* ---- فوتر نیازمندی‌ها ---- */
 .needs-banner {
   display: block; margin: 20px 14px 6px; text-align: center;
-  background: var(--accent);
-  color: #2a1a0a; border-radius: 14px; padding: 12px 16px; text-decoration: none;
+  background: var(--accent-fill);
+  color: #ffffff; border-radius: 14px; padding: 12px 16px; text-decoration: none;
 }
 .needs-banner b { display: block; font-size: 15px; }
 .needs-banner small { font-size: 12.5px; opacity: .85; }
@@ -473,7 +473,7 @@
 .event-btn {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
-  text-decoration: none; cursor: pointer; border: 1px solid #2f2f2f;
+  text-decoration: none; cursor: pointer; border: 1px solid #36353a;
 }
 .event-btn.route { background: rgba(122,162,214,.14); color: #7aa2d6; border-color: rgba(122,162,214,.4); }
 .event-btn.cal { background: var(--surface-2); color: var(--accent); }
@@ -501,7 +501,7 @@
 /* ===== همدردی: نوار صاحب عزا، همدردی خودِ کاربر و متن‌های آماده ===== */
 .owner-bar {
   display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  background: rgba(217,154,91,.10); border: 1px solid rgba(217,154,91,.22);
+  background: rgba(145,141,238,.10); border: 1px solid rgba(145,141,238,.22);
   border-radius: 14px; padding: 12px; margin-bottom: 12px;
 }
 /* عنوان در یک خط بالا، دکمه‌ها زیر آن هم‌اندازه کنار هم */
@@ -509,10 +509,10 @@
   grid-column: 1 / -1; display: flex; align-items: center; gap: 6px;
   font-size: 12.5px; color: var(--accent); font-weight: 700; line-height: 1.6;
 }
-.owner-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
+.owner-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-fill); flex: 0 0 auto; }
 .owner-btn {
   display: flex; align-items: center; justify-content: center; min-height: 40px;
-  background: var(--surface-2); border: 1px solid #3a3a3a; color: var(--text);
+  background: var(--surface-2); border: 1px solid #403f44; color: var(--text);
   border-radius: 12px; padding: 8px 10px; font-family: inherit; font-size: 12.5px; font-weight: 700;
   text-align: center; line-height: 1.4; cursor: pointer;
 }
@@ -525,16 +525,16 @@
 }
 
 .condolence-item.is-mine {
-  background: rgba(217,154,91,.07); border-radius: 12px;
+  background: rgba(145,141,238,.07); border-radius: 12px;
   padding: 4px 10px 12px;          /* متن به لبه‌ی کادر نچسبد */
   margin-bottom: 14px;             /* فاصله تا خط جداکننده‌ی پایین */
   border-top: none;
 }
-.condolence-item.is-mine + .condolence-item { border-top: 1px solid #4d4d4d; }
+.condolence-item.is-mine + .condolence-item { border-top: 1px solid #515055; }
 .condolence-item.is-mine .cond-body { grid-template-rows: 1fr; }
-.mine-avatar { display: grid; place-items: center; color: var(--accent); background: rgba(217,154,91,.15); }
+.mine-avatar { display: grid; place-items: center; color: var(--accent); background: rgba(145,141,238,.15); }
 .mine-badge {
-  font-size: 10.5px; font-weight: 700; color: #1c1206; background: var(--accent);
+  font-size: 10.5px; font-weight: 700; color: #ffffff; background: var(--accent-fill);
   border-radius: 999px; padding: 2px 9px;
   margin-inline-start: 8px; flex: 0 0 auto;   /* کنار نام و نشان‌ها */
 }
@@ -542,7 +542,7 @@
 /* دکمه‌ها سمت راست، تاریخ سمت چپ */
 .mine-date { font-size: 12px; color: var(--text-mute); order: 2; margin-inline-start: auto; }
 .mine-btn {
-  background: var(--surface-2); border: 1px solid #3a3a3a; color: var(--text-dim);
+  background: var(--surface-2); border: 1px solid #403f44; color: var(--text-dim);
   border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 700;
 }
 .mine-btn.danger { color: #e06060; border-color: rgba(224,96,96,.4); }
@@ -561,7 +561,7 @@
   background: var(--surface-2); border: 1px solid var(--card-border); border-radius: 12px;
   color: var(--text-dim); font-size: 12.5px; padding: 12px;
 }
-.ready-card.is-picked { border-color: var(--accent); color: var(--text); background: rgba(217,154,91,.10); }
+.ready-card.is-picked { border-color: var(--accent); color: var(--text); background: rgba(145,141,238,.10); }
 
 /* شخصی / اداره */
 .cond-kind { display: flex; gap: 8px; margin-bottom: 14px; }
@@ -569,14 +569,14 @@
   flex: 1 1 0; background: var(--surface-2); border: 1px solid var(--card-border); color: var(--text-dim);
   border-radius: 12px; padding: 10px; font-size: 13px; font-weight: 700;
 }
-.kind-btn.is-active { border-color: var(--accent); color: var(--accent); background: rgba(217,154,91,.10); }
-.note-box.owner-note { border: 1px solid rgba(217,154,91,.35); }
+.kind-btn.is-active { border-color: var(--accent); color: var(--accent); background: rgba(145,141,238,.10); }
+.note-box.owner-note { border: 1px solid rgba(145,141,238,.35); }
 
 /* هشدار روی دکمه‌ی «اداره / شرکت» وقتی نام سازمانی در حالت شخصی وارد شود */
 .kind-btn.blink { animation: kind-blink .4s ease 3; }
 @keyframes kind-blink {
   0%, 100% { border-color: var(--card-border); color: var(--text-dim); }
-  50% { border-color: var(--accent); color: var(--accent); background: rgba(217,154,91,.16); }
+  50% { border-color: var(--accent); color: var(--accent); background: rgba(145,141,238,.16); }
 }
 
 /* ===== گالری مراسم با امکان افزودن تصویر توسط ثبت‌کننده ===== */
@@ -584,13 +584,13 @@
 .thumb-x {
   position: absolute; top: 6px; inset-inline-start: 6px;
   width: 22px; height: 22px; border-radius: 50%;
-  background: rgba(0,0,0,.72); color: #fff; border: 1px solid #444;
+  background: rgba(0,0,0,.72); color: #fff; border: 1px solid #49484d;
   font-size: 15px; line-height: 1; display: grid; place-items: center;
 }
 .event-add-photo {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   margin-top: 12px; padding: 13px;
-  border: 1.5px dashed #3d3d3d; border-radius: 12px;
+  border: 1.5px dashed #434247; border-radius: 12px;
   color: var(--accent); font-size: 13px; font-weight: 700; cursor: pointer;
 }
 .event-add-hint { font-size: 11.5px; color: var(--text-mute); text-align: center; margin: 8px 0 0; line-height: 1.9; }
@@ -623,7 +623,7 @@
 }
 .gb-input:focus { border-color: var(--accent); }
 .gb-send {
-  background: var(--accent); color: #1c1206; border: none; border-radius: 12px;
+  background: var(--accent-fill); color: #ffffff; border: none; border-radius: 12px;
   padding: 12px; font-size: 14px; font-weight: 700; font-family: inherit;
 }
 
@@ -645,7 +645,7 @@
 .ack-edit-actions .btn-primary, .ack-edit-actions .btn-ghost {
   flex: 1 1 0; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; font-family: inherit;
 }
-.ack-edit-actions .btn-primary { background: var(--accent); border: 1px solid var(--accent); color: #1c1206; }
+.ack-edit-actions .btn-primary { background: var(--accent-fill); border: 1px solid var(--accent); color: #ffffff; }
 .ack-edit-actions .btn-ghost { background: var(--surface-2); border: 1px solid var(--card-border); color: var(--text-dim); }
 
 .anniv-empty-text { color: var(--text-mute); font-size: 13px; margin: 0 0 12px; text-align: center; }
@@ -656,7 +656,7 @@
   display: flex; align-items: center; gap: 12px;
   min-height: 64px; padding: 11px 12px; margin: 4px 0 16px;   /* ۱۱ + ۴۰ + ۱۱ + ۲ کادر = ۶۴ */
   border-radius: 16px; text-decoration: none; color: var(--text);
-  background: #151515;
+  background: #222126;
   border: 1px solid #d62976;
 }
 .bio-instagram:active { transform: scale(.99); }
@@ -684,7 +684,7 @@
 .acc-done {
   flex: 0 0 auto; margin-inline-start: 8px; margin-inline-end: 10px;
   padding: 3px 10px; border-radius: 999px; white-space: nowrap;
-  background: #1d1d1d; border: 1px solid #2e2e2e;
+  background: #28272c; border: 1px solid #353439;
   color: var(--text-mute); font-size: 11px; font-weight: 600;
 }
 .accordion.is-past .acc-head > span:first-child { color: var(--text-dim); }
@@ -701,19 +701,19 @@
   padding: 12px 14px; color: var(--text); font-family: inherit; text-align: start; cursor: pointer;
   transition: border-color .15s, background .15s;
 }
-.remind-row.is-on { border-color: var(--accent); background: #211a12; }
+.remind-row.is-on { border-color: var(--accent); background: #222031; }
 .rr-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .rr-title { font-size: 14.5px; font-weight: 700; }
 .rr-meta { font-size: 12px; color: var(--text-mute); }
 .rr-check {
   flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
-  border: 1.5px solid #3a3a3a; color: transparent;
+  border: 1.5px solid #403f44; color: transparent;
   display: grid; place-items: center;
 }
-.remind-row.is-on .rr-check { background: var(--accent); border-color: var(--accent); color: #1c1206; }
+.remind-row.is-on .rr-check { background: var(--accent-fill); border-color: var(--accent); color: #ffffff; }
 .remind-save {
   width: 100%; height: 46px; border-radius: 12px; border: none;
-  background: var(--accent); color: #1c1206;
+  background: var(--accent-fill); color: #ffffff;
   font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer;
 }
 
@@ -722,7 +722,7 @@
   flex: 0 0 auto; margin-inline-start: 8px; margin-inline-end: 10px;
   width: 30px; height: 30px; border-radius: 9px;
   display: grid; place-items: center;
-  background: rgba(217,154,91,.14); color: var(--accent);
+  background: rgba(145,141,238,.14); color: var(--accent);
   cursor: pointer;
 }
 
@@ -744,15 +744,15 @@
 }
 .car-img {
   display: block; width: 100%; aspect-ratio: 4/3; border-radius: 14px;
-  background: #222 center/cover no-repeat; border: 1px solid #2c2c2c;
+  background: #2c2b30 center/cover no-repeat; border: 1px solid #343238;
   padding: 0; cursor: pointer;
 }
 .car-dots { display: flex; justify-content: center; gap: 6px; margin-top: 4px; }
 .car-dot {
-  width: 6px; height: 6px; border-radius: 50%; background: #3f3a33;
+  width: 6px; height: 6px; border-radius: 50%; background: #3c3b49;
   transition: background .2s, width .2s;
 }
-.car-dot.is-on { background: var(--accent); width: 16px; border-radius: 3px; }
+.car-dot.is-on { background: var(--accent-fill); width: 16px; border-radius: 3px; }
 
 /* نمایشگر تمام‌صفحه به styles.css منتقل شد (مشترک با صفحه‌ی اصلی) */
 
@@ -771,7 +771,7 @@
   /* شیشه‌ی تیره‌ی مات: محتوای زیر نوار محو دیده می‌شود؛ گوشه‌های پایین گرد */
   border-radius: 0 0 24px 24px;
   /* فقط blur (ترکیب با saturate در برخی مرورگرها افکت را خاموش می‌کرد)؛ ملایم: ۸ پیکسل */
-  background: rgba(24,24,24,.5);
+  background: rgba(37,36,41,.5);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255,255,255,.08); border-top: none;
   box-shadow: 0 8px 24px rgba(0,0,0,.55);
@@ -785,7 +785,7 @@
 }
 .detail-bar .db-photo {
   flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
-  background: #222 center top/cover no-repeat; border: 1px solid rgba(217,154,91,.5);
+  background: #2c2b30 center top/cover no-repeat; border: 1px solid rgba(145,141,238,.5);
 }
 .detail-bar .db-text { min-width: 0; display: flex; flex-direction: column; }
 .detail-bar .db-text b { font-size: 15px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -793,7 +793,7 @@
 .detail-bar .db-back {
   flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
   display: grid; place-items: center; color: #fff;
-  background: rgba(20,20,20,.5); border: 1px solid rgba(255,255,255,.12);
+  background: rgba(33,32,36,.5); border: 1px solid rgba(255,255,255,.12);
 }
 .detail-bar .db-text b { text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .detail-bar .db-text small { color: var(--text-dim); }
@@ -803,27 +803,27 @@
 .charity-card {
   display: flex; align-items: center; gap: 12px; width: calc(100% - 28px);
   min-height: 64px; margin: 24px 14px 0; padding: 11px 12px;   /* ۲۴ زیر دکمه‌ها؛ زیرش «گزارش خطا» */
-  border-radius: 16px; border: 1px solid rgba(217,154,91,.45);
-  background: rgba(217,154,91,.1);
+  border-radius: 16px; border: 1px solid rgba(145,141,238,.45);
+  background: rgba(145,141,238,.1);
   color: var(--text); font-family: inherit; text-align: start; cursor: pointer;
 }
 .charity-card .cc-ico {
   flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--accent); color: #1c1206;
+  display: grid; place-items: center; background: var(--accent-fill); color: #ffffff;
 }
 .charity-card .cc-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .charity-card .cc-text b { font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .charity-card .cc-text small { font-size: 11.5px; line-height: 16px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .charity-card .cc-go {
   flex: 0 0 auto; height: 32px; padding: 0 16px; border-radius: 8px;
-  display: grid; place-items: center; background: var(--accent); color: #1c1206; font-size: 13px; font-weight: 700;
+  display: grid; place-items: center; background: var(--accent-fill); color: #ffffff; font-size: 13px; font-weight: 700;
 }
 
 .charity-sheet .ch-label { margin: 16px 0 8px; font-size: 13px; font-weight: 700; color: var(--text-dim); }
 .charity-sheet .ch-orgs { display: flex; flex-direction: column; gap: 8px; }
 .charity-sheet .ch-org {
   display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px;
-  border-radius: 12px; border: 1px solid #2c2c2c; background: var(--surface-2);
+  border-radius: 12px; border: 1px solid #343238; background: var(--surface-2);
   color: var(--text); font-family: inherit; text-align: start; cursor: pointer;
 }
 .charity-sheet .ch-org > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -833,13 +833,13 @@
 .charity-sheet .ch-org.is-on { border-color: var(--accent); background: var(--accent-soft); }
 .charity-sheet .ch-amounts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .charity-sheet .ch-amt {
-  height: 44px; border-radius: 12px; border: 1px solid #2c2c2c; background: var(--surface-2);
+  height: 44px; border-radius: 12px; border: 1px solid #343238; background: var(--surface-2);
   color: var(--text); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
 .charity-sheet .ch-amt.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .charity-sheet .ch-custom {
   display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 8px; padding: 0 12px;
-  border-radius: 12px; border: 1px solid #2a2a2a; background: #0e0e0e; color: var(--text-mute); font-size: 13px;
+  border-radius: 12px; border: 1px solid #323136; background: #1b1b1d; color: var(--text-mute); font-size: 13px;
 }
 .charity-sheet .ch-custom input { flex: 1 1 auto; min-width: 0; background: none; border: none; outline: none; color: var(--text); font-family: inherit; font-size: 14px; }
 .charity-sheet .ch-note { margin: 12px 0 0; font-size: 11.5px; color: var(--text-mute); text-align: center; }
@@ -862,21 +862,21 @@
 /* خیرات‌های به نیت درگذشته — فقط برای ثبت‌کننده‌ی سوگ */
 .donations-box {
   margin: 12px 14px 0; padding: 14px; border-radius: 16px;
-  background: #161616; border: 1px solid #262626;
+  background: #232227; border: 1px solid #2f2e33;
 }
 .donations-box .db-title { margin: 0 0 4px; font-size: 14.5px; color: var(--accent); }
-.donations-box .db-sub { margin: 0 0 12px; font-size: 11.5px; color: var(--text-mute, #6f6f6f); }
+.donations-box .db-sub { margin: 0 0 12px; font-size: 11.5px; color: var(--text-mute, #838383); }
 .donations-box .db-empty { margin: 0; font-size: 13px; color: var(--text-dim); }
 .donations-box .db-total {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 12px; border-radius: 12px; background: rgba(217,154,91,.12);
+  padding: 10px 12px; border-radius: 12px; background: rgba(145,141,238,.12);
   font-size: 13px; color: var(--text-dim);
 }
 .donations-box .db-total b { color: var(--accent); font-size: 15px; }
 .donations-box .db-list { list-style: none; margin: 8px 0 0; padding: 0; }
 .donations-box .db-list li {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  padding: 10px 2px; border-bottom: 1px solid #222;
+  padding: 10px 2px; border-bottom: 1px solid #2c2b30;
 }
 .donations-box .db-list li:last-child { border-bottom: 0; }
 .donations-box .db-list span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -899,11 +899,11 @@
 .cond-period .cp-title { font-size: 14px; font-weight: 700; }
 .cond-period .cp-meta {
   font-size: 11px; padding: 2px 9px; border-radius: 999px;
-  background: #2a2a2a; color: var(--text-dim); white-space: nowrap;
+  background: #323136; color: var(--text-dim); white-space: nowrap;
 }
-.cond-period.is-current .cp-meta { background: rgba(217,154,91,.16); color: var(--accent); }
+.cond-period.is-current .cp-meta { background: rgba(145,141,238,.16); color: var(--accent); }
 .cond-period:not(.is-current) .cp-head {
-  cursor: pointer; margin: 0; padding: 14px 16px; border-radius: 16px; background: #1c1c1c;
+  cursor: pointer; margin: 0; padding: 14px 16px; border-radius: 16px; background: #27262b;
 }
 .cond-period:not(.is-current) .cp-head .chev { margin-inline-start: auto; transition: transform .2s; }
 .cond-period.is-open .cp-head .chev { transform: rotate(180deg); }
@@ -911,13 +911,13 @@
 .cond-period .cp-empty { margin: 0 4px 6px; font-size: 12.5px; color: var(--text-mute); }
 
 /* مدیران همکار آگهی */
-.managers-sheet .sheet-handle { width: 42px; height: 4px; border-radius: 3px; background: #444; margin: 0 auto 12px; }
+.managers-sheet .sheet-handle { width: 42px; height: 4px; border-radius: 3px; background: #49484d; margin: 0 auto 12px; }
 .managers-sheet .mg-sub { margin: -6px 0 14px; font-size: 12.5px; line-height: 1.9; color: var(--text-dim); text-align: center; }
 .managers-sheet .mg-list { margin-bottom: 16px; border-radius: 14px; background: var(--surface-2); }
 .managers-sheet .mg-empty { margin: 0; padding: 14px; font-size: 13px; color: var(--text-mute); text-align: center; }
 .managers-sheet .mg-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 12px 14px; border-bottom: 1px solid #2c2c2c;
+  padding: 12px 14px; border-bottom: 1px solid #343238;
 }
 .managers-sheet .mg-row:last-child { border-bottom: 0; }
 .managers-sheet .mg-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -929,8 +929,8 @@
 /* بزرگ‌نمایی درجای تصویر همدردی‌کننده */
 .av-pop {
   position: fixed; z-index: 120; border-radius: 50%;
-  background: #222 center/cover no-repeat;
-  border: 2px solid rgba(217,154,91,.6);
+  background: #2c2b30 center/cover no-repeat;
+  border: 2px solid rgba(145,141,238,.6);
   box-shadow: 0 14px 40px rgba(0,0,0,.7);
   opacity: .4;
   transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
@@ -939,18 +939,18 @@
 
 /* خط جداکننده بین سالگردهای سال‌های پیش */
 .anniv-older > .accordion { margin-bottom: 0; border-radius: 0; }
-.anniv-older > .accordion + .accordion { border-top: 1px solid #333; }
+.anniv-older > .accordion + .accordion { border-top: 1px solid #3a393e; }
 /* جستجو در همدردی‌ها */
 .acc-head .cond-search-ico {
   margin-inline-start: auto; margin-inline-end: 12px; width: 36px; height: 36px; border-radius: 50%;
-  display: grid; place-items: center; color: var(--text-dim); background: #262626; cursor: pointer;
+  display: grid; place-items: center; color: var(--text-dim); background: #2f2e33; cursor: pointer;
 }
-.acc-head .cond-search-ico.is-on { color: var(--accent); background: rgba(217,154,91,.16); }
+.acc-head .cond-search-ico.is-on { color: var(--accent); background: rgba(145,141,238,.16); }
 .cond-search { margin: 0 0 14px; }
 .cond-search[hidden] { display: none; }
 .cond-search input {
   width: 100%; height: 46px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--accent);
-  background: #161616; color: var(--text); font: inherit; font-size: 14px; outline: 0;
+  background: #232227; color: var(--text); font: inherit; font-size: 14px; outline: 0;
 }
 .cond-search-note { margin: 8px 4px 0; font-size: 12.5px; color: var(--text-dim); }
 .condolence-item.cond-hit-hide { display: none; }
