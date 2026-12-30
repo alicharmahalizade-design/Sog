@@ -1,5 +1,5 @@
 /* ===== پنل مدیریت سوگ ===== */
-.admin-body { background: #141414; }
+.admin-body { background: #000000; }
 .admin { min-height: 100vh; }
 .ad-muted { color: var(--text-mute); font-size: 12px; line-height: 1.8; }
 .ad-loading { padding: 80px 20px; text-align: center; color: var(--text-dim); }

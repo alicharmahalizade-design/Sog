@@ -7,13 +7,13 @@
 .hero-photo {
   position: relative;
   width: 100%; aspect-ratio: 3/3.4;
-  background: #141414 center/cover no-repeat;
+  background: #000000 center/cover no-repeat;
   overflow: hidden;
 }
 /* تعویض نرم تصویرها: محو شدن آرام (۱.۲ ثانیه) به‌همراه بزرگ‌نمایی خیلی ملایم */
 .hero-slides { position: relative; height: 100%; }
 .hero-slide {
-  position: absolute; inset: 0; background: #141414 center/cover no-repeat;
+  position: absolute; inset: 0; background: #000000 center/cover no-repeat;
   opacity: 0; transform: scale(1.04);
   transition: opacity 1.2s cubic-bezier(.4, 0, .2, 1), transform 6s ease-out;
 }

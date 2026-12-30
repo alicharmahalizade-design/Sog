@@ -21,8 +21,8 @@
 
 /* ===== متغیرهای تم ===== */
 :root {
-  --bg: #141414;
-  --surface: #141414;
+  --bg: #000000;
+  --surface: #000000;
   --surface-2: #28272c;
   --card: #27262b;
   --card-border: #343338;
@@ -42,7 +42,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; padding: 0; }
 body {
-  background: #141414;
+  background: #000000;
   color: var(--text);
   font-family: "IRANSansX", Tahoma, sans-serif;
   /* ss01: همه‌ی اعداد (حتی انگلیسی) فارسی نمایش داده شوند */
@@ -331,7 +331,7 @@ option { direction: rtl; text-align: right; }
 }
 .year-photo {
   display: block; aspect-ratio: 175/192;
-  background: #141414 center 70%/cover no-repeat;
+  background: #000000 center 70%/cover no-repeat;
 }
 .year-label {
   display: block; text-align: center;
@@ -468,7 +468,7 @@ option { direction: rtl; text-align: right; }
   /* لوگو بالاتر از مرکز می‌نشیند (مطابق طرح) */
   display: grid; place-items: start center;
   padding-top: 22vh;
-  background: #141414;
+  background: #000000;
   opacity: 1; transition: opacity .25s ease;
 }
 #sogSplash.is-out { opacity: 0; pointer-events: none; }
@@ -1027,12 +1027,12 @@ body .report-actions .btn-ghost, body .crop-actions .btn-ghost, body .ack-edit-a
 .arc-col.d2 .arc-y { color: #555; }
 .arc-col.d2 .arc-m { color: #4a4a4a; }
 .arc-y.is-hidden { visibility: hidden; }
-.arc-col.is-on { background: #141414; border-color: var(--accent); position: relative; z-index: 1; }
+.arc-col.is-on { background: #000000; border-color: var(--accent); position: relative; z-index: 1; }
 .arc-col.is-on .arc-y { color: var(--accent); font-size: 18px; }
 .arc-col.is-on .arc-m { color: var(--accent); font-size: 12.5px; font-weight: 700; }
 .arc-arrow {
   position: relative; z-index: 1; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px;
-  display: grid; place-items: center; background: #141414; border: 0; color: var(--text); cursor: pointer;
+  display: grid; place-items: center; background: #000000; border: 0; color: var(--text); cursor: pointer;
 }
 .arc-arrow:disabled { opacity: .3; cursor: default; }
 .arc-empty { text-align: center; color: var(--text-mute); font-size: 13px; padding: 32px 0; margin: 0; }
@@ -1143,7 +1143,7 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
   flex: 0 0 auto; font: inherit; font-size: 12.5px; line-height: 1;
   display: inline-flex; align-items: center; gap: 7px;
   padding: 7px 12px; border-radius: 999px;
-  background: #141414; color: #aeaeae; border: 1px solid transparent; cursor: pointer;
+  background: #000000; color: #aeaeae; border: 1px solid transparent; cursor: pointer;
   transition: border-color .2s, color .2s;
 }
 /* تب انتخاب‌شده: استروک باریک طلایی */
@@ -1177,7 +1177,7 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
 .forty-row-name { font-size: 15px; line-height: 21px; font-weight: 700; color: #fff; margin: 0; min-width: 0; overflow: hidden; white-space: nowrap; }
 .forty-row-tag {
   flex: 0 0 auto; font-size: 11.5px; line-height: 1; color: #cf9c63;
-  background: #141414; padding: 5px 10px; border-radius: 999px;
+  background: #000000; padding: 5px 10px; border-radius: 999px;
 }
 .forty-row-meta { margin: 0; font-size: 12.5px; color: #a0a0a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .forty-row-dot { display: inline-block; width: 1px; height: 12px; margin: 0 8px; background: #4e4d52; vertical-align: -1px; }
@@ -1229,7 +1229,7 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
 
 /* ---------- نمایشگر تمام‌صفحه ---------- */
 .lb {
-  position: fixed; inset: 0; z-index: 300; background: #141414;
+  position: fixed; inset: 0; z-index: 300; background: #000000;
   display: flex; flex-direction: column;
   opacity: 0; transition: opacity .18s ease;
 }
@@ -1393,7 +1393,7 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
 /* ===== کشیدن بین تب‌های اصلی ===== */
 .tab-shade {
   position: fixed; inset: 0; z-index: 55; pointer-events: none;
-  background: #141414; opacity: 0;
+  background: #000000; opacity: 0;
 }
 .tab-ghost {
   position: fixed; top: 50%; left: 50%; z-index: 56; pointer-events: none;
@@ -1491,7 +1491,7 @@ input:autofill, textarea:autofill, select:autofill {
 .pop-facts.pop-death .pf-posted { margin-right: 0; padding-right: 0; border-right: 0; }
 .pop-facts.pop-death .pf-sep { align-self: stretch; width: 1px; min-height: 16px; margin: 3px 0; background: #4e4d52; }
 /* اسپلش جدید: سیاه ساده، لوگو و «مرجع ثبت سوگ ایرانیان» کمی بالاتر از وسط */
-#sogSplash { place-items: center; padding-top: 0; padding-bottom: 26vh; background: #141414; }
+#sogSplash { place-items: center; padding-top: 0; padding-bottom: 26vh; background: #000000; }
 #sogSplash .splash-mark::before { display: none; }
 #sogSplash .splash-mark img { width: 76px; height: 76px; border-radius: 0; }
 #sogSplash .splash-tag { margin-top: 26px; font-size: 15px; font-weight: 500; color: #fff; text-shadow: none; }

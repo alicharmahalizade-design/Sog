@@ -272,7 +272,7 @@
 
 /* نمایشگر تمام‌صفحه */
 .st-viewer {
-  position: fixed; inset: 0; z-index: 200; background: #141414;
+  position: fixed; inset: 0; z-index: 200; background: #000000;
   display: grid; place-items: center;
   opacity: 0; transform: scale(.96); transition: opacity .22s ease, transform .22s ease;
 }
@@ -605,7 +605,7 @@
   color: #cf9c63; border-radius: 7px; transition: background .2s;
 }
 .sv-ic.is-blank { border: 1px solid #5f4c38; }
-.sv-group.is-open .sv-ic { background: #141414; }
+.sv-group.is-open .sv-ic { background: #000000; }
 .sv-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .sv-tx > b { font-size: 14.5px; font-weight: 700; color: #e0a465; line-height: 1.4; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .sv-tx small { font-size: 11.5px; color: #aeaeae; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -693,7 +693,7 @@
 }
 .sv-ic svg { width: 25px; height: 25px; }
 .sv-ic.is-blank { background: none; box-shadow: none; border: 1px solid #5f4c38; }
-.sv-group.is-open .sv-ic { background: #141414; box-shadow: 0 0 0 1px rgba(224,164,101,.35) inset; }
+.sv-group.is-open .sv-ic { background: #000000; box-shadow: 0 0 0 1px rgba(224,164,101,.35) inset; }
 .sv-group.is-soon .sv-ic { filter: saturate(.55); opacity: .8; }
 .sv-tx > b { font-size: 15px; }
 .sv-tx small { font-size: 12px; color: #a3a3a3; }
@@ -789,7 +789,7 @@ body.gs-lock { overflow: hidden; }
 .gs-head { flex: 0 0 auto; display: flex; align-items: center; gap: 11px; padding: 6px 16px 12px; }
 .gs-ic {
   flex: 0 0 40px; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
-  color: #e0a465; background: #141414; box-shadow: 0 0 0 1px rgba(224,164,101,.3) inset;
+  color: #e0a465; background: #000000; box-shadow: 0 0 0 1px rgba(224,164,101,.3) inset;
 }
 .gs-ic svg { width: 24px; height: 24px; }
 .gs-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
