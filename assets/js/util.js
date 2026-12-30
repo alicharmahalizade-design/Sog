@@ -119,7 +119,62 @@
     }, true);
   }
 
+  /* دکمه‌ی ضربدر داخل فیلدهای متنی: با یک لمس کل متن پاک می‌شود.
+     دیده‌شدنش با ‎:placeholder-shown‎ در CSS است، پس با پر شدن از راه کد هم درست می‌ماند.
+     متن بلند اگر اشتباهی پاک شد، همان دکمه چند ثانیه «برگرداندن» می‌شود. */
+  var X_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+  var UNDO_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function addClear(f) {
+    if (f._clr || f.readOnly) return;
+    f._clr = true;
+    if (!f.placeholder) f.placeholder = " ";
+    var area = f.tagName === "TEXTAREA";
+    /* کادر متن شمارنده‌دار از قبل پوشش دارد */
+    if (!f.parentNode.classList.contains("ta-wrap") && !f.parentNode.classList.contains("applicant-wrap")) {
+      var w = document.createElement("span");
+      w.className = "fc-wrap";
+      f.parentNode.insertBefore(w, f); w.appendChild(f);
+    }
+    var b = document.createElement("button"), old = "", timer;
+    b.type = "button"; b.className = "fc-x" + (area ? " is-area" : ""); b.tabIndex = -1;
+    function face(undo) {
+      clearTimeout(timer);
+      b.classList.toggle("is-undo", undo);
+      b.innerHTML = "<i>" + (undo ? UNDO_SVG : X_SVG) + "</i>";
+      b.setAttribute("aria-label", undo ? "برگرداندن متن" : "پاک کردن");
+    }
+    function put(v) {
+      f.value = v;
+      f.dispatchEvent(new Event("input", { bubbles: true }));
+      f.dispatchEvent(new Event("change", { bubbles: true }));
+      f.focus();
+    }
+    face(false);
+    f.addEventListener("input", function () { if (b.classList.contains("is-undo")) face(false); });
+    /* فیلد فوکوسش را از دست ندهد تا کیبورد بالا و پایین نپرد */
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+    b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      if (b.classList.contains("is-undo")) { put(old); return; }
+      old = f.value;
+      put("");
+      if (old.length > 40) { face(true); timer = setTimeout(function () { face(false); }, 6000); }
+    });
+    f.parentNode.insertBefore(b, f.nextSibling);
+  }
+  function clearable(root) {
+    if (!root) return;
+    function scan() {
+      Array.prototype.forEach.call(root.querySelectorAll(
+        "textarea, input:not([type]), input[type=text], input[type=tel], input[type=url], input[type=email], input[type=number]"), addClear);
+    }
+    scan();
+    new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  }
+
   g.SogUtil = {
+    clearable: clearable,
     toEn: toEn, waLink: waLink, badge: badge,
     longPress: longPress,
     jMonths: J_MONTHS,

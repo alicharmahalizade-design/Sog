@@ -353,6 +353,7 @@
       b.innerHTML = '<span class="pb-ico">' + SogIcon("pin", 18) + "</span>" +
         '<span class="pb-text' + (lbl ? "" : " is-empty") + '">' + esc(lbl || "انتخاب شهر یا روستا") + "</span>" +
         '<span class="pb-chev">' + SogIcon("chevron", 18) + "</span>";
+      b.classList.toggle("has-value", !!lbl);
     }
     b.addEventListener("click", function () {
       if (!window.SogPlacePicker) return;
@@ -364,8 +365,18 @@
         paint();
       } });
     });
+    /* ضربدر داخل فیلد: انتخاب شهر را یک‌جا پاک می‌کند */
+    var wrap = el("div", "place-wrap");
+    var x = el("button", "fc-x", '<i><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></i>');
+    x.type = "button"; x.setAttribute("aria-label", "پاک کردن شهر");
+    x.addEventListener("click", function () {
+      if (opts.set) opts.set(null);
+      else { data.place = null; data.city = ""; data.province = ""; }
+      paint();
+    });
+    wrap.appendChild(b); wrap.appendChild(x);
     paint();
-    return b;
+    return wrap;
   }
 
   /* دو فیلد کنار هم در یک ردیف */
@@ -721,7 +732,7 @@
         },
         set: function (pl) {
           data.birth_place = pl;
-          data.birthplace = window.SogPlacePicker ? SogPlacePicker.label(pl) : pl.name;
+          data.birthplace = !pl ? "" : window.SogPlacePicker ? SogPlacePicker.label(pl) : pl.name;
         }
       })));
       p.appendChild(field("شهر محل سکونت", false, placeInput()));
@@ -1261,6 +1272,14 @@
 
   var current = 0;
   var panels = document.getElementById("panels");
+  SogUtil.clearable(panels);
+  /* هایلایت «متن آماده» فقط وقتی می‌ماند که متن کادر همان باشد */
+  panels.addEventListener("input", function (e) {
+    if (e.target.tagName !== "TEXTAREA") return;
+    Array.prototype.forEach.call(panels.querySelectorAll(".ready-card"), function (c) {
+      c.classList.toggle("is-picked", c.textContent === e.target.value);
+    });
+  });
 
   function refreshSteps() {
     var stayTitle = steps[current] && steps[current].title;

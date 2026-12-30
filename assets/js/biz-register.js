@@ -680,6 +680,6 @@
     CATS = res[0].categories || []; CITIES = res[1].cities || [];
     if (editId && !editing) toast("این کسب‌وکار پیدا نشد؛ فرم خالی است.");
     form.innerHTML = "";
-    build(); paintMine();
+    build(); SogUtil.clearable(form); paintMine();
   }).catch(function () { form.innerHTML = '<p class="br-sec-sub">خطا در بارگذاری فرم.</p>'; });
 })();
