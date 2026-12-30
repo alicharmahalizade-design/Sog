@@ -356,8 +356,10 @@
       var mc = h("div", "ss-chips is-row");
       mine.slice(0, 10).forEach(function (c) {
         var n = A.data.listings.filter(function (it) { return A.chipMatches(c, it); }).length;
-        mc.appendChild(btn("ss-chip", A.esc(c.name) + (n ? '<i class="ss-n">' + fa(n) + "</i>" : ""), function () {
-          if (c.isProvince) applyProvince(c.name); else applyCity(c.name, c.province);
+        mc.appendChild(btn("ss-chip", A.esc(c.village ? SogCity.nameOf(c) : c.name) + (n ? '<i class="ss-n">' + fa(n) + "</i>" : ""), function () {
+          if (c.isProvince) applyProvince(c.name);
+          else if (c.village) { resetFilters(A.state); A.state.sel = [c]; A.state.city = c.slug; done(c.name); }
+          else applyCity(c.name, c.province);
         }));
       });
       s2.appendChild(mc);

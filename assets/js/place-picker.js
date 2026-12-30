@@ -198,5 +198,26 @@
       .catch(function () { list.innerHTML = '<p class="pp-empty">بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.</p>'; });
   }
 
-  g.SogPlacePicker = { open: open, label: label, rename: rename };
+  /* روستاهای یک استان، تخت و مرتب؛ هم‌نام‌های یک شهرستان یکی شمرده می‌شوند.
+     q: نام آماده‌ی جستجو، hay: نام + شهرستان + استان */
+  var FLAT = {};
+  function villagesOf(p) {
+    if (FLAT[p[0]]) return Promise.resolve(FLAT[p[0]]);
+    return loadProvince(p[0]).then(function (d) {
+      var out = [], pn = norm(d.n);
+      d.c.forEach(function (c) {
+        var seen = {}, tail = "|" + norm(c.n) + "|" + pn;
+        c.d.forEach(function (x) {
+          x[1].forEach(function (v) {
+            var q = norm(v);
+            if (seen[q]) return; seen[q] = 1;
+            out.push({ name: v, county: c.n, province: d.n, cities: c.s, q: q, hay: q + tail });
+          });
+        });
+      });
+      return (FLAT[p[0]] = out);
+    });
+  }
+
+  g.SogPlacePicker = { open: open, label: label, rename: rename, norm: norm, provinces: loadIndex, villagesOf: villagesOf };
 })(window);

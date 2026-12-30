@@ -81,7 +81,7 @@
     });
     S.getSeen().forEach(function (id) { known[String(id)] = known[String(id)] || "seen"; });
     (S.getSelCities() || []).forEach(function (c) {
-      (c.isProvince ? c.cities || [] : [c.name]).forEach(function (n) { n = norm(n); if (n) mine[n] = c.isProvince ? 1.5 : 3; });
+      (c.isProvince ? c.cities || [] : [c.village ? c.county : c.name]).forEach(function (n) { n = norm(n); if (n) mine[n] = c.isProvince ? 1.5 : 3; });
     });
     var u = S.getUser && S.getUser(), me = u && surname(u.name);
     return { P: P, known: known, cities: mine, surname: me || "",

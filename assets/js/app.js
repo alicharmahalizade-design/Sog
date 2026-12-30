@@ -448,7 +448,7 @@
       chip.type = "button";
       chip.dataset.slug = c.slug || "";
       if (isSelected(c)) chip.classList.add("is-active");
-      chip.appendChild(el("span", "chip-label", c.name));
+      chip.appendChild(el("span", "chip-label", esc(c.village ? SogCity.nameOf(c) : c.name)));
 
       /* تعداد آگهی‌های همان شهر/استان */
       var n = countForChip(c);
@@ -476,7 +476,7 @@
     /* «انتخاب شهر +» همیشه انتهای ردیف؛ همان صفحه‌ی استان و شهر */
     var add = el("button", "city-chip is-add");
     add.type = "button";
-    add.innerHTML = '<span class="chip-label">انتخاب شهر</span><span class="add-plus">+</span>';
+    add.innerHTML = '<span class="chip-label">انتخاب شهر و روستا</span><span class="add-plus">+</span>';
     add.addEventListener("click", function () { openProvincePicker({ multi: true }); });
     bar.appendChild(add);
   }
@@ -1586,8 +1586,8 @@
     if (state.tayefe) label.push("طایفه: " + state.tayefe);
     if (state.il) label.push("ایل: " + state.il);
     if (state.sel.length) {
-      label.push((state.sel.length > 1 ? "شهرها: " : "شهر: ") +
-        state.sel.map(function (c) { return c.name; }).join("، "));
+      label.push((state.sel.some(function (c) { return c.village; }) ? "" : state.sel.length > 1 ? "شهرها: " : "شهر: ") +
+        state.sel.map(function (c) { return c.village ? SogCity.nameOf(c) : c.name; }).join("، "));
     }
     if (state.ceremony) {
       var ct = CEREMONY_TYPES.filter(function (x) { return x.type === state.ceremony; })[0];

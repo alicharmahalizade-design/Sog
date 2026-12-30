@@ -721,6 +721,18 @@ option { direction: rtl; text-align: right; }
   font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
 
+/* روستاها در صفحه‌ی انتخاب شهر */
+.cob-vil-open {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 14px;
+  background: none; border: 1.5px dashed #4a4a4a; border-radius: 11px; color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+.cob-vil-open svg { color: var(--accent); }
+.cob-group { margin: 10px 2px 0; font-size: 13px; font-weight: 500; color: var(--text-mute); }
+.cob-note { margin: 4px 0; text-align: center; font-size: 12px; color: var(--text-mute); }
+.cob-vil .co-head { text-align: center; padding-bottom: 0; }
+.cob-vil .cob-cname { overflow-wrap: anywhere; }
+.cob-cities .cob-prov { flex: 0 1 auto; text-align: end; }
+
 /* پیشنهاد طایفه و ایل در جستجو */
 .sh-go.clan-go { display: flex; align-items: center; gap: 8px; }
 .clan-kind {

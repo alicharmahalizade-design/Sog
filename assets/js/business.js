@@ -77,7 +77,7 @@
 
   /* ---------- شهر: همان انتخاب صفحه‌ی آگهی‌ها ---------- */
   function cityNames() {
-    return state.sel.map(function (c) { return (c.isProvince ? "استان " : "") + c.name; }).join("، ");
+    return state.sel.map(function (c) { return SogCity.nameOf(c, true); }).join("، ");
   }
   function citySlugFor(name) {
     var n = normalize(name), c = DATA.cities.concat(SogStore.getExtraCities() || []).filter(function (x) { return normalize(x.name) === n; })[0];
@@ -131,7 +131,7 @@
     if (state.sort === "price") return priceNum(a) - priceNum(b);
     return rank(a, b);
   }
-  function inCity(b) { return !state.sel.length || state.sel.some(function (c) { return SogCity.matches(c, b); }); }
+  function inCity(b) { return !state.sel.length || state.sel.some(function (c) { return SogCity.serves(c, b); }); }
   function inQuery(b) {
     if (!state.query) return true;
     var q = normalize(state.query);
@@ -288,8 +288,8 @@
     }
     /* چند شهر: در هدر فقط «۲ شهر» جا می‌شود، نام‌ها این‌جا. شهرِ بدون کسب‌وکار هم همین‌جا گفته می‌شود */
     var none = state.sel.length && !pool().length;
-    if (none || state.sel.length > 1) {
-      main.appendChild(el("p", "sv-where", none ? "هنوز کسب‌وکاری در " + esc(cityNames()) + " ثبت نشده است." : esc(cityNames())));
+    if (none || state.sel.length > 1 || (state.sel[0] && state.sel[0].village)) {
+      main.appendChild(el("p", "sv-where", !none && state.sel.length === 1 ? "کسب‌وکارهای شهرستان " + esc(state.sel[0].county) : none ? "هنوز کسب‌وکاری در " + esc(cityNames()) + " ثبت نشده است." : esc(cityNames())));
     }
     list(GROUPS.filter(function (g) { return groupItems(g).length; }));
     list(GROUPS.filter(function (g) { return !groupItems(g).length; }), true);

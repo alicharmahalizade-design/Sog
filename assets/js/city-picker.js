@@ -1,6 +1,8 @@
-/* سوگ — شهرهای انتخابی کاربر، مشترک بین «آگهی‌ها» و «کسب‌وکار».
+/* سوگ — شهرها و روستاهای انتخابی کاربر، مشترک بین «آگهی‌ها» و «کسب‌وکار».
    انتخاب در sog:selCities می‌ماند؛ هر دو صفحه همان را می‌خوانند و با همین صفحه عوض می‌کنند.
-   SogCity.open({ multi, slugFor, onChange(list), toast }) ، SogCity.matches(sel, item) ، SogCity.label(list) */
+   SogCity.open({ multi, slugFor, onChange(list), toast }) ، SogCity.matches(sel, item) ، SogCity.label(list)
+   انتخاب: { slug, name, province } شهر ، { isProvince, name, cities } کل استان ،
+   { village, name, county, province, cities } روستا (cities: شهرهای همان شهرستان). فهرست روستاها از place-picker.js */
 (function () {
   "use strict";
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
@@ -11,21 +13,39 @@
       .replace(/[يﻯﻰ]/g, "ی").replace(/[كﻙ]/g, "ک")
       .replace(/[\u200c\u200f\u200e]/g, " ").replace(/\s+/g, " ").trim();
   }
-  function selKey(sel) { return (sel.isProvince ? "p:" : "c:") + normalize(sel.name || sel.slug || ""); }
+  function selKey(sel) {
+    if (sel.village) return "v:" + normalize([sel.province, sel.county, sel.name].join("/"));
+    return (sel.isProvince ? "p:" : "c:") + normalize(sel.name || sel.slug || "");
+  }
+  /* نام کامل برای نمایش؛ full: شهرستان روستا هم بیاید */
+  function nameOf(c, full) {
+    if (c.village) return "روستای " + c.name + (full ? " (" + c.county + ")" : "");
+    return (c.isProvince ? "استان " : "") + c.name;
+  }
+  function countText(list) {
+    return toFa(list.length) + (list.some(function (c) { return c.village; }) ? " مکان" : " شهر");
+  }
 
-  /* شهر یا کل استانِ انتخاب‌شده با این آگهی / کسب‌وکار می‌خواند؟ */
+  /* شهر، روستا یا کل استانِ انتخاب‌شده با این آگهی می‌خواند؟ (شهرِ آگهیِ روستا، نام شهرستان است) */
   function matches(sel, item) {
     if (!sel) return false;
+    if (sel.village) return normalize(sel.name) === normalize(item.village || "") && normalize(sel.county) === normalize(item.city || "");
     if (sel.isProvince) {
       return (sel.cities || []).some(function (n) { return normalize(n) === normalize(item.city || ""); });
     }
     if (sel.slug && item.city_slug && sel.slug === item.city_slug) return true;
     return normalize(sel.name || "") === normalize(item.city || "");
   }
+  /* کسب‌وکار روستا ندارد: برای روستا، کسب‌وکارهای شهرستان خودش می‌آید */
+  function serves(sel, biz) {
+    if (!sel || !sel.village) return matches(sel, biz);
+    var n = normalize(biz.city || "");
+    return !!n && [sel.county].concat(sel.cities || []).some(function (c) { return normalize(c) === n; });
+  }
   /* برچسب دکمه‌ی شهر در هدر: نام شهر یا «n شهر» */
   function label(list) {
     if (!list.length) return "کل ایران";
-    return list.length === 1 ? list[0].name : toFa(list.length) + " شهر";
+    return list.length === 1 ? list[0].name : countText(list);
   }
 
   function openPicker(opts) {
@@ -34,18 +54,18 @@
     var wrap = el("div", "city-onboard");
     wrap.setAttribute("role", "dialog");
     wrap.setAttribute("aria-modal", "true");
-    wrap.setAttribute("aria-label", "انتخاب استان و شهر");
+    wrap.setAttribute("aria-label", "انتخاب شهر و روستا");
 
     var head = el("div", "cob-head");
     head.innerHTML =
-      '<h1>' + (opts.multi ? "انتخاب استان و شهر" : "شهر خود را انتخاب کنید") + '</h1>' +
-      '<p>می‌توانید چند شهر یا کل یک استان را انتخاب کنید.</p>';
+      '<h1>' + (opts.multi ? "انتخاب شهر و روستا" : "شهر یا روستای شما") + '</h1>' +
+      '<p>چند شهر و روستا یا کل یک استان را انتخاب کنید.</p>';
 
     var search = el("div", "cob-search");
     search.innerHTML = SogIcon("search", 20).replace("<svg ", '<svg class="search-icon" ');
     var input = document.createElement("input");
-    input.type = "search"; input.placeholder = "جستجوی شهر یا استان…";
-    input.setAttribute("aria-label", "جستجوی شهر یا استان");
+    input.type = "search"; input.placeholder = "جستجوی شهر، روستا یا استان…";
+    input.setAttribute("aria-label", "جستجوی شهر، روستا یا استان");
     search.appendChild(input);
 
     /* انتخاب‌شده‌ها بالای فهرست، برای حذف سریع */
@@ -62,8 +82,10 @@
     var confirm = el("button", "cob-confirm", "تأیید");
     confirm.type = "button";
     function refreshConfirm() {
-      var n = Object.keys(picked).length;
-      confirm.textContent = n ? "تأیید " + toFa(n) + " شهر انتخابی" : "نمایش کل ایران";
+      var list = Object.keys(picked).map(function (k) { return picked[k]; });
+      var t = list.length ? "تأیید " + countText(list) + (list.length > 1 ? " انتخابی" : "") : "نمایش کل ایران";
+      confirm.textContent = t;
+      var v = wrap.querySelector(".cob-vil .cob-confirm"); if (v) v.textContent = t;
     }
     confirm.addEventListener("click", function () {
       var list = Object.keys(picked).map(function (k) { return picked[k]; });
@@ -148,7 +170,7 @@
         var c = picked[k];
         var chip = el("button", "cob-sel-chip");
         chip.type = "button";
-        chip.innerHTML = "<span>" + esc(c.name) + (c.isProvince ? " (کل استان)" : "") + "</span><span class=\"cob-sel-x\">×</span>";
+        chip.innerHTML = "<span>" + esc(c.village ? nameOf(c) : c.name) + (c.isProvince ? " (کل استان)" : "") + "</span><span class=\"cob-sel-x\">×</span>";
         chip.addEventListener("click", function () {
           delete picked[k];
           refreshConfirm();
@@ -180,7 +202,7 @@
           var c = picked[k];
           var row = el("div", "co-row" + (k === moved ? " is-moved" : ""));
           row.appendChild(el("span", "co-num", toFa(i + 1)));
-          row.appendChild(el("span", "co-name", esc(c.name) + (c.isProvince ? ' <small>(کل استان)</small>' : "")));
+          row.appendChild(el("span", "co-name", esc(c.village ? nameOf(c) : c.name) + (c.isProvince || c.village ? " <small>(" + (c.village ? esc(c.county) : "کل استان") + ")</small>" : "")));
           var up = el("button", "co-btn", "▲"); up.type = "button";
           up.setAttribute("aria-label", "بالاتر");
           up.disabled = i === 0;
@@ -217,47 +239,138 @@
       var names = Object.keys(provinces);
 
       function cityChip(name, prov) {
-        var sel = { slug: citySlugFor(name), name: name, province: prov || "" };
+        return selChip({ slug: citySlugFor(name), name: name, province: prov || "" }, prov && opts.showProv ? prov : "");
+      }
+      function villageChip(v, sub) {
+        return selChip({
+          slug: "v-" + encodeURIComponent([v.province, v.county, v.name].join("-")).replace(/%/g, ""),
+          name: v.name, village: true, county: v.county, province: v.province, cities: v.cities
+        }, sub);
+      }
+      function selChip(sel, sub) {
         var b = el("button", "cob-city" + (picked[selKey(sel)] ? " is-on" : ""));
         b.type = "button";
         b.dataset.key = selKey(sel);
         b.innerHTML = '<span class="cob-tick">' + SogIcon("check", 13, 2.4) + '</span>' +
-          "<span class=\"cob-cname\">" + esc(name) + "</span>" +
-          (prov && opts.showProv ? '<span class="cob-prov">' + esc(prov) + "</span>" : "");
+          "<span class=\"cob-cname\">" + esc(sel.name) + "</span>" +
+          (sub ? '<span class="cob-prov">' + esc(sub) + "</span>" : "");
         b.addEventListener("click", function () { toggle(sel, b); });
         return b;
       }
 
+      /* ---- روستاها ---- */
+      var nq = SogPlacePicker.norm;
+      /* نام روستا، تنها یا همراه شهرستان («حسین آباد رامهرمز»). کامل‌ترین تطبیق اول */
+      function findVillages(all, text) {
+        var q = nq(text), words = String(text).trim().split(/\s+/).map(nq).filter(Boolean), hits = [];
+        all.forEach(function (v) {
+          var i = v.q.indexOf(q), s;
+          if (i !== -1) s = v.q === q ? 0 : i === 0 ? 1 : 2;
+          else if (words.length > 1 && v.q.indexOf(words[0]) === 0 && words.every(function (w) { return v.hay.indexOf(w) !== -1; })) s = 1;
+          else return;
+          hits.push([s, v.name.length, v]);
+        });
+        return hits.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2].name.localeCompare(b[2].name, "fa"); });
+      }
+      function villageHits(box, all, text, sub) {
+        var hits = findVillages(all, text);
+        hits.slice(0, 60).forEach(function (h) { box.appendChild(villageChip(h[2], sub(h[2]))); });
+        if (hits.length > 60) box.appendChild(el("p", "cob-note", "روستاهای هم‌نام زیاد است؛ نام شهرستان را هم بنویسید."));
+        return hits.length;
+      }
+      var searchNo = 0, timer = null;
+      function searchVillages(text, anyCity) {
+        var no = ++searchNo;
+        clearTimeout(timer);
+        if (nq(text).length < 2) { if (!anyCity) body.appendChild(el("p", "cob-empty", "شهری با این نام پیدا نشد.")); return; }
+        var wait = el("p", "cob-empty", "در حال جستجوی روستاها…");
+        body.appendChild(wait);
+        /* فهرست کامل روستاها فقط با اولین جستجو و پس از مکث کاربر گرفته می‌شود */
+        timer = setTimeout(function () {
+          SogPlacePicker.provinces().then(function (ps) { return Promise.all(ps.map(SogPlacePicker.villagesOf)); }).then(function (parts) {
+            if (no !== searchNo) return;
+            var box = el("div", "cob-cities");
+            var n = villageHits(box, [].concat.apply([], parts), text, function (v) { return v.county + "، " + v.province; });
+            if (n) { wait.replaceWith(el("h2", "cob-group", "روستاها")); body.appendChild(box); }
+            else if (anyCity) wait.remove();
+            else wait.textContent = "شهر یا روستایی با این نام پیدا نشد.";
+          }).catch(function () { if (no === searchNo) wait.textContent = "فهرست روستاها بارگذاری نشد؛ اینترنت را بررسی کنید."; });
+        }, 350);
+      }
+      /* روستاهای یک استان به تفکیک شهرستان */
+      function openVillages(prov) {
+        var pane = el("div", "cob-order cob-vil");
+        pane.innerHTML = '<div class="co-head"><h3>روستاهای ' + esc(prov) + "</h3><p>شهرستان را باز کنید یا نام روستا را بنویسید.</p></div>" +
+          '<div class="cob-search">' + SogIcon("search", 20).replace("<svg ", '<svg class="search-icon" ') + '<input type="search" placeholder="جستجوی روستا در ' + esc(prov) + '…" aria-label="جستجوی روستا"></div>' +
+          '<div class="cob-body"><p class="cob-loading">در حال بارگذاری روستاها…</p></div>' +
+          '<div class="cob-foot"><button type="button" class="cob-skip">بازگشت</button><button type="button" class="cob-confirm"></button></div>';
+        var list = pane.querySelector(".cob-body"), inp = pane.querySelector("input");
+        pane.querySelector(".cob-skip").addEventListener("click", function () { pane.remove(); });
+        pane.querySelector(".cob-confirm").addEventListener("click", function () { confirm.click(); });
+        wrap.appendChild(pane); refreshConfirm();
+        SogPlacePicker.provinces().then(function (ps) {
+          return SogPlacePicker.villagesOf(ps.filter(function (p) { return nq(p[1]) === nq(prov); })[0]);
+        }).then(function (all) {
+          var counties = {};
+          all.forEach(function (v) { (counties[v.county] = counties[v.county] || []).push(v); });
+          function paintPane() {
+            list.innerHTML = ""; list.scrollTop = 0;
+            if (nq(inp.value)) {
+              var box = el("div", "cob-cities");
+              if (villageHits(box, all, inp.value, function (v) { return v.county; })) list.appendChild(box);
+              else list.appendChild(el("p", "cob-empty", "روستایی با این نام پیدا نشد."));
+              return;
+            }
+            Object.keys(counties).sort(function (a, b) { return a.localeCompare(b, "fa"); }).forEach(function (c) {
+              list.appendChild(accordion(c, counties[c].length, null, function (sub) {
+                counties[c].slice().sort(function (a, b) { return a.name.localeCompare(b.name, "fa"); })
+                  .forEach(function (v) { sub.appendChild(villageChip(v)); });
+              }));
+            });
+          }
+          inp.addEventListener("input", paintPane); paintPane();
+        }).catch(function () { list.innerHTML = '<p class="cob-empty">فهرست روستاها بارگذاری نشد؛ اینترنت را بررسی کنید.</p>'; });
+      }
+
+      /* ردیف بازشو؛ محتوا با اولین باز شدن ساخته می‌شود */
+      function accordion(name, count, extra, fill) {
+        var item = el("div", "cob-item"), sub = el("div", "cob-sub"), h = el("button", "cob-head-row");
+        h.type = "button"; h.setAttribute("aria-expanded", "false");
+        h.innerHTML = '<span class="cob-name">' + esc(name) + '</span><span class="cob-count">' + toFa(count) + '</span>' +
+          '<span class="cob-chev">' + SogIcon("chevron", 20) + "</span>";
+        if (extra) h.insertBefore(extra, h.querySelector(".cob-chev"));
+        h.addEventListener("click", function () {
+          if (!sub.firstChild) fill(sub);
+          h.setAttribute("aria-expanded", item.classList.toggle("is-open") ? "true" : "false");
+        });
+        item.appendChild(h); item.appendChild(sub);
+        return item;
+      }
+
       function paint(q) {
         body.innerHTML = "";
+        searchNo++; clearTimeout(timer);
         var term = normalize(q || "");
 
         if (term) {
           var hits = [];
           names.forEach(function (p) {
             (provinces[p] || []).forEach(function (c) {
-              if (normalize(c).indexOf(term) !== -1 || normalize(p).indexOf(term) !== -1) hits.push({ city: c, prov: p });
+              if (nq(c).indexOf(nq(term)) !== -1 || nq(p).indexOf(nq(term)) !== -1) hits.push({ city: c, prov: p });
             });
           });
-          if (!hits.length) { body.appendChild(el("p", "cob-empty", "شهری با این نام پیدا نشد.")); return; }
           var listBox = el("div", "cob-cities");
           hits.slice(0, 80).forEach(function (h) {
             opts.showProv = true;
             listBox.appendChild(cityChip(h.city, h.prov));
           });
-          body.appendChild(listBox);
+          if (hits.length) body.appendChild(listBox);
+          searchVillages(q, hits.length > 0);
           return;
         }
 
         opts.showProv = false;
         names.forEach(function (p) {
-          var item = el("div", "cob-item");
-          var h = el("button", "cob-head-row"); h.type = "button";
-          h.setAttribute("aria-expanded", "false");
-          h.innerHTML = '<span class="cob-name">' + esc(p) + '</span>' +
-            '<span class="cob-count">' + toFa((provinces[p] || []).length) + '</span>' +
-            '<span class="cob-chev">' + SogIcon("chevron", 20) + '</span>';
-
           var provSel = { slug: "p-" + citySlugFor(p), name: p, isProvince: true, cities: provinces[p] || [] };
           var all = el("span", "cob-all" + (picked[selKey(provSel)] ? " is-on" : ""), "کل استان");
           all.dataset.key = selKey(provSel);
@@ -266,17 +379,13 @@
             e.preventDefault(); e.stopPropagation();
             toggle(provSel, all);
           });
-          h.insertBefore(all, h.querySelector(".cob-chev"));
-
-          var sub = el("div", "cob-sub");
-          (provinces[p] || []).forEach(function (c) { sub.appendChild(cityChip(c, p)); });
-
-          h.addEventListener("click", function () {
-            var open = item.classList.toggle("is-open");
-            h.setAttribute("aria-expanded", open ? "true" : "false");
-          });
-          item.appendChild(h); item.appendChild(sub);
-          body.appendChild(item);
+          body.appendChild(accordion(p, (provinces[p] || []).length, all, function (sub) {
+            var vb = el("button", "cob-vil-open", "<span>روستاهای " + esc(p) + "</span>" + SogIcon("chevLeft", 16));
+            vb.type = "button";
+            vb.addEventListener("click", function () { openVillages(p); });
+            sub.appendChild(vb);
+            (provinces[p] || []).forEach(function (c) { sub.appendChild(cityChip(c, p)); });
+          }));
         });
       }
 
@@ -288,5 +397,5 @@
     });
   }
 
-  window.SogCity = { open: openPicker, matches: matches, label: label, key: selKey };
+  window.SogCity = { open: openPicker, matches: matches, serves: serves, label: label, nameOf: nameOf, key: selKey };
 })();
