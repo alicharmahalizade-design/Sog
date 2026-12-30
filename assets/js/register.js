@@ -354,15 +354,44 @@
         '<span class="pb-text' + (lbl ? "" : " is-empty") + '">' + esc(lbl || "انتخاب شهر یا روستا") + "</span>" +
         '<span class="pb-chev">' + SogIcon("chevron", 18) + "</span>";
       b.classList.toggle("has-value", !!lbl);
+      paintFix();
+    }
+    /* نام در بانک غلط نوشته شده؟ همین‌جا درست و در فهرست هم ذخیره می‌شود */
+    var fix = el("div", "place-fix");
+    function current() { return opts.place ? opts.place() : data.place; }
+    function assign(pl) {
+      if (opts.set) { opts.set(pl); return; }
+      data.place = pl;
+      data.city = pl.type === "city" ? pl.name : pl.county;
+      data.province = pl.province;
+    }
+    function paintFix() {
+      var pl = current(); fix.innerHTML = ""; fix.hidden = !(pl && pl.name && window.SogPlacePicker);
+      if (fix.hidden) return;
+      var what = pl.type === "village" ? "روستا" : "شهر";
+      var ask = el("button", "place-fix-btn", SogIcon("pencil", 15) + "<span>نام " + what + " اشتباه است؟ اصلاح کنید</span>"); ask.type = "button";
+      ask.addEventListener("click", function () {
+        fix.innerHTML = "";
+        var inp = el("input", "pp-own-in"); inp.value = pl.name; inp.maxLength = 60; inp.setAttribute("aria-label", "نام درست " + what);
+        var ok = el("button", "pp-own-ok", "ذخیره"), no = el("button", "place-fix-no", "انصراف"); ok.type = no.type = "button";
+        function save() {
+          var v = inp.value.replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\s+/g, " ").trim();
+          if (v.length < 2 || !/^[\u0600-\u06FF\u200c\s()\-،]+$/.test(v)) { toast("نام " + what + " را درست و فارسی بنویسید."); inp.focus(); return; }
+          if (v === pl.name) { paintFix(); return; }
+          assign(SogPlacePicker.rename(pl, v)); paint();
+          toast("نام " + what + " به «" + v + "» اصلاح و ذخیره شد.");
+        }
+        ok.addEventListener("click", save); no.addEventListener("click", paintFix);
+        inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); save(); } });
+        fix.appendChild(inp); fix.appendChild(ok); fix.appendChild(no);
+        inp.focus();
+      });
+      fix.appendChild(ask);
     }
     b.addEventListener("click", function () {
       if (!window.SogPlacePicker) return;
       SogPlacePicker.open({ onPick: function (pl) {
-        if (opts.set) { opts.set(pl); paint(); return; }
-        data.place = pl;
-        data.city = pl.type === "city" ? pl.name : pl.county;
-        data.province = pl.province;
-        paint();
+        assign(pl); paint();
       } });
     });
     /* ضربدر داخل فیلد: انتخاب شهر را یک‌جا پاک می‌کند */
@@ -375,8 +404,9 @@
       paint();
     });
     wrap.appendChild(b); wrap.appendChild(x);
+    var outer = el("div"); outer.appendChild(wrap); outer.appendChild(fix);
     paint();
-    return wrap;
+    return outer;
   }
 
   /* دو فیلد کنار هم در یک ردیف */
@@ -594,24 +624,76 @@
   }
 
   /* انتخاب موقعیت روی نقشه */
-  function mapPicker(ev) {
+  /* آدرس از روی موقعیت نوشته می‌شود؛ متنی که خود کاربر نوشته بدون اجازه عوض نمی‌شود.
+     area: کادر آدرس، say: خط وضعیت، st: { address, addr_auto } */
+  function autoAddress(pos, area, say, st) {
+    say("موقعیت ثبت شد ✓ در حال نوشتن آدرس…");
+    return SogGeo.address(pos.lat, pos.lng).then(function (t) {
+      if (!t) throw new Error("empty");
+      function put() {
+        area.value = t.slice(0, 250); st.addr_auto = area.value;
+        area.dispatchEvent(new Event("input", { bubbles: true }));
+        say("موقعیت ثبت شد ✓ آدرس نوشته شد؛ اگر لازم است کاملش کنید.");
+      }
+      var now = area.value.trim();
+      if (!now || now === st.addr_auto) { put(); return; }
+      say("موقعیت ثبت شد ✓ آدرس نقشه: " + t, "جایگزین آدرس من شود", put);
+    }).catch(function () { say("موقعیت ثبت شد ✓ آدرسش پیدا نشد؛ لطفاً خودتان بنویسید."); });
+  }
+  function statusLine(node) {
+    return function (text, action, fn) {
+      node.textContent = text;
+      if (!action) return;
+      var b = el("button", "map-status-act", action); b.type = "button"; b.addEventListener("click", fn);
+      node.appendChild(b);
+    };
+  }
+  /* لینک نقشه: اگر مختصات دارد، آدرس از رویش نوشته می‌شود */
+  function watchLink(link, area, say, st, onPos) {
+    var last = "";
+    link.addEventListener("input", function () {
+      var v = link.value.trim();
+      if (v === last) return; last = v;
+      if (!v) { say(""); return; }
+      var pos = SogGeo.parse(v);
+      if (pos) { if (onPos) onPos(pos); autoAddress(pos, area, say, st); }
+      else if (/^https?:|\.\w{2,}\//.test(v)) say("لینک ثبت شد ✓ از لینک کوتاه نمی‌شود آدرس خواند؛ آدرس را خودتان بنویسید.");
+    });
+  }
+  function locationFields(ev, name) {
+    var box = el("div");
+    var addr = textInput(null, "آدرس مراسم " + name + " را بنویسید", {
+      tag: "textarea", rows: 3, max: 250,
+      get: function () { return ev.address; }, set: function (v) { ev.address = v; }
+    });
+    box.appendChild(field("موقعیت مراسم " + name + " در نقشه", false, mapPicker(ev, addr.querySelector("textarea"))));
+    box.appendChild(field("آدرس مراسم " + name, true, addr, "با ثبت موقعیت، آدرس خودکار نوشته می‌شود و قابل ویرایش است."));
+    return box;
+  }
+  function mapPicker(ev, area) {
     var box = el("div", "map-pick");
     var map = el("div", "loc-map");
     map.style.backgroundImage = "url('assets/img/map.svg')";
     var status = el("p", "map-status", ev.lat ? "موقعیت ثبت شد" : "موقعیت دقیق آرامگاه را در نقشه انتخاب کنید");
+    status.setAttribute("role", "status");
+    var say = statusLine(status);
     var btn = el("button", "map-btn", "استفاده از موقعیت فعلی من"); btn.type = "button";
     btn.addEventListener("click", function () {
       if (!navigator.geolocation) { status.textContent = "دستگاه شما موقعیت‌یابی ندارد."; return; }
       status.textContent = "در حال یافتن موقعیت…";
       navigator.geolocation.getCurrentPosition(function (pos) {
         ev.lat = pos.coords.latitude; ev.lng = pos.coords.longitude;
-        status.textContent = "موقعیت ثبت شد ✓";
-      }, function () { status.textContent = "دسترسی به موقعیت داده نشد؛ می‌توانید لینک نقشه را بگذارید."; });
+        autoAddress(ev, area, say, ev);
+      }, function (err) {
+        status.textContent = err && err.code === 1 ? "دسترسی به موقعیت داده نشد؛ می‌توانید لینک نقشه را بگذارید."
+          : "موقعیت پیدا نشد؛ GPS گوشی را روشن کنید یا لینک نقشه را بگذارید.";
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
     });
     var link = textInput(null, "یا لینک موقعیت از گوگل‌مپ / نشان را اینجا بگذارید", {
       get: function () { return ev.map_link; },
       set: function (v) { ev.map_link = v; }
     });
+    watchLink(link, area, say, ev, function (p) { ev.lat = p.lat; ev.lng = p.lng; });
     box.appendChild(map); box.appendChild(status); box.appendChild(btn); box.appendChild(link);
     return box;
   }
@@ -640,6 +722,9 @@
       });
       link.setAttribute("dir", "ltr");
       box.appendChild(link);
+      var note = el("p", "map-status sep-status"); note.setAttribute("role", "status");
+      box.appendChild(note);
+      watchLink(link, box.querySelector("textarea"), statusLine(note), st);
       chip.addEventListener("click", function () {
         st.on = !st.on;
         chip.classList.toggle("is-checked", st.on);
@@ -730,6 +815,7 @@
         get: function () {
           return data.birth_place && window.SogPlacePicker ? SogPlacePicker.label(data.birth_place) : (data.birthplace || "");
         },
+        place: function () { return data.birth_place; },
         set: function (pl) {
           data.birth_place = pl;
           data.birthplace = !pl ? "" : window.SogPlacePicker ? SogPlacePicker.label(pl) : pl.name;
@@ -832,12 +918,7 @@
         var burial = data.events.tashi;
         var base = String(ins.id).split("#")[0];
         var canReuse = (base === "chehelom" || base === "salgard") && burial && (burial.address || burial.lat || burial.map_link);
-        var locFields = el("div");
-        locFields.appendChild(field("موقعیت مراسم " + ins.name + " در نقشه", false, mapPicker(ev)));
-        locFields.appendChild(field("آدرس مراسم " + ins.name, true, textInput(null, "آدرس مراسم " + ins.name + " را بنویسید", {
-          tag: "textarea", rows: 3, max: 250,
-          get: function () { return ev.address; }, set: function (v) { ev.address = v; }
-        })));
+        var locFields = locationFields(ev, ins.name);
         if (canReuse) {
           if (ev.same_burial == null) ev.same_burial = true;
           var copyBurial = function () { ev.address = burial.address || ""; ev.lat = burial.lat; ev.lng = burial.lng; ev.map_link = burial.map_link || ""; };
@@ -852,12 +933,7 @@
             t.addEventListener("click", function () {
               ev.same_burial = !ev.same_burial;
               if (!ev.same_burial) { ev.address = ""; ev.lat = null; ev.lng = null; ev.map_link = ""; }
-              var nf = el("div");
-              nf.appendChild(field("موقعیت مراسم " + ins.name + " در نقشه", false, mapPicker(ev)));
-              nf.appendChild(field("آدرس مراسم " + ins.name, true, textInput(null, "آدرس مراسم " + ins.name + " را بنویسید", {
-                tag: "textarea", rows: 3, max: 250,
-                get: function () { return ev.address; }, set: function (v) { ev.address = v; }
-              })));
+              var nf = locationFields(ev, ins.name);
               locFields.replaceWith(nf); locFields = nf;
               locFields.hidden = ev.same_burial;
               paintSame();

@@ -13,7 +13,7 @@
   /* جستجو بدون حساسیت به «آ/ا»، «ي/ی»، «ك/ک» و فاصله‌ها */
   function norm(s) {
     return String(s || "").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[آأإ]/g, "ا").replace(/ة/g, "ه")
-      .replace(/[‌\s]+/g, "").toLowerCase();
+      .replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[+d]; }).replace(/[‌\s]+/g, "").toLowerCase();
   }
   function loadIndex() {
     if (INDEX) return Promise.resolve(INDEX);
@@ -21,7 +21,44 @@
   }
   function loadProvince(id) {
     if (CACHE[id]) return Promise.resolve(CACHE[id]);
-    return fetch("data/places/p" + id + ".json").then(function (r) { return r.json(); }).then(function (d) { CACHE[id] = d; return d; });
+    return fetch("data/places/p" + id + ".json").then(function (r) { return r.json(); })
+      .then(function (d) { return approvedFixes().then(function (fx) { applyFixes(d, fx.concat(localFixes())); CACHE[id] = d; return d; }); });
+  }
+
+  /* ---------- اصلاح نام روستا و شهر ----------
+     اصلاح کاربر همان لحظه در فهرست همین دستگاه می‌نشیند؛ با Supabase برای مدیر هم می‌رود
+     (جدول place_fixes) و پس از تأیید، برای همه‌ی کاربران اعمال می‌شود. */
+  var FIX_KEY = "sog:placeFixes", APPROVED = null;
+  var DB = g.SogDB && SogDB.enabled ? SogDB : null;
+  function localFixes() { try { return JSON.parse(localStorage.getItem(FIX_KEY)) || []; } catch (e) { return []; } }
+  function approvedFixes() {
+    if (!DB) return Promise.resolve([]);
+    if (!APPROVED) APPROVED = DB.select("place_fixes", "select=province,county,kind,old_name,new_name&status=eq.approved&order=id.asc&limit=5000")
+      .then(function (r) { return r || []; }).catch(function () { return []; });
+    return APPROVED;
+  }
+  function applyFixes(d, list) {
+    list.forEach(function (f) {
+      if (f.province !== d.n) return;
+      d.c.forEach(function (c) {
+        if (c.n !== f.county) return;
+        (f.kind === "city" ? [c.s] : c.d.map(function (x) { return x[1]; })).forEach(function (names) {
+          var i = names.indexOf(f.old_name);
+          if (i !== -1) names[i] = f.new_name;
+        });
+      });
+    });
+  }
+  function rename(p, name) {
+    var f = { province: p.province, county: p.county, kind: p.type, old_name: p.name, new_name: name };
+    /* نامی که خود کاربر دستی اضافه کرده در بانک نیست؛ فقط در همین فرم عوض می‌شود */
+    if (!p.custom) {
+      var all = localFixes(); all.push(Object.assign({ at: Date.now() }, f));
+      try { localStorage.setItem(FIX_KEY, JSON.stringify(all.slice(-500))); } catch (e) {}
+      Object.keys(CACHE).forEach(function (k) { applyFixes(CACHE[k], [f]); });
+      if (DB) DB.insert("place_fixes", f).catch(function (e) { console.error(e); });
+    }
+    return Object.assign({}, p, { name: name });
   }
 
   /* برچسب نمایشی یک مکان انتخاب‌شده */
@@ -161,5 +198,5 @@
       .catch(function () { list.innerHTML = '<p class="pp-empty">بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.</p>'; });
   }
 
-  g.SogPlacePicker = { open: open, label: label };
+  g.SogPlacePicker = { open: open, label: label, rename: rename };
 })(window);

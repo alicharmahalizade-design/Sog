@@ -127,9 +127,10 @@
       q("condolences", "select=id,listing_id,name,message,kind,org_melli,verified,status,review_note,created_at&order=created_at.desc&limit=3000"),
       q("reports", "select=*&order=created_at.desc&limit=1000"),
       q("support_messages", "select=*&order=id.asc&limit=5000"),
-      q("messages", "select=*&order=id.desc&limit=500")
+      q("messages", "select=*&order=id.desc&limit=500"),
+      q("place_fixes", "select=*&order=id.desc&limit=2000")
     ]).then(function (r) {
-      D.db = { listings: r[0], businesses: r[1], subs: r[2], conds: r[3], reports: r[4], msgs: r[5], inbox: r[6] };
+      D.db = { listings: r[0], businesses: r[1], subs: r[2], conds: r[3], reports: r[4], msgs: r[5], inbox: r[6], fixes: r[7] };
     });
   }
   function reloadAll() { return Promise.all([loadDB(), DB ? A.reload().then(function (st) { S = st; BASE = clone(st); }) : null]); }
@@ -1378,7 +1379,31 @@
         save("شهر «" + v.name + "» اضافه شد"); refresh();
       });
     });
+    /* اصلاح‌هایی که کاربران روی نام روستا و شهر داده‌اند */
+    function placeFixes() {
+      return DB ? (D.db.fixes || []) : lsGet("sog:placeFixes", []).slice().reverse();
+    }
+    function fixRows(list, q) {
+      var items = placeFixes().filter(function (x) { return !q || norm([x.old_name, x.new_name, x.county, x.province].join(" ")).indexOf(q) !== -1; });
+      if (!items.length) return empty(list, "کاربری نامی را اصلاح نکرده است.");
+      items.forEach(function (x) {
+        var row = el("article", "ad-row"), st = DB ? x.status : "device";
+        var pill = { pending: ["is-warn", "در انتظار تأیید"], approved: ["is-ok", "اعمال‌شده برای همه"], rejected: ["", "رد شده"], device: ["is-info", "این دستگاه"] }[st];
+        row.innerHTML = '<span class="ad-avatar">' + svg(IC.city, 18) + "</span>" +
+          '<div class="ad-row-main"><div class="ad-row-title">' + esc(x.old_name) + " ← " + esc(x.new_name) + ' <span class="ad-pill ' + pill[0] + '">' + pill[1] + "</span></div>" +
+          '<div class="ad-row-sub">' + (x.kind === "city" ? "شهر" : "روستا") + " · " + esc(x.county) + " · " + esc(x.province) + "</div></div>";
+        if (DB) {
+          var acts = el("div", "ad-row-acts");
+          var set = function (s, msg) { DB.update("place_fixes", "id=eq." + x.id, { status: s }).then(function () { logAct(msg); return loadDB(); }).then(refresh).catch(dbFail); };
+          if (st !== "approved") acts.appendChild(actBtn("تأیید برای همه", "is-ok", function () { set("approved", "نام «" + x.new_name + "» در بانک اصلاح شد"); }));
+          if (st !== "rejected") acts.appendChild(actBtn("رد", "is-danger", function () { set("rejected", "اصلاح «" + x.new_name + "» رد شد"); }));
+          row.appendChild(acts);
+        }
+        list.appendChild(row);
+      });
+    }
     ui.render = function (list, q, f) {
+      if (f === "fixes") return fixRows(list, q);
       var counts = {};
       allListings().forEach(function (x) { if (x._status === "published") counts[x.city] = (counts[x.city] || 0) + 1; });
       var all = D.cities.map(function (c) { return Object.assign({ _added: false }, c); })
@@ -1410,7 +1435,8 @@
       });
     };
     toolbar("cities", "جستجوی شهر…", [
-      { v: "shown", l: "نمایش داده‌شده" }, { v: "hidden", l: "مخفی", n: S.cities.hidden.length }
+      { v: "shown", l: "نمایش داده‌شده" }, { v: "hidden", l: "مخفی", n: S.cities.hidden.length },
+      { v: "fixes", l: "اصلاح نام روستا و شهر", n: placeFixes().filter(function (x) { return !DB || x.status === "pending"; }).length }
     ], add)();
   };
 

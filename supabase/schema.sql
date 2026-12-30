@@ -192,6 +192,29 @@ grant execute on function public.add_condolence(text, text, text, text, text, te
 grant execute on function public.edit_condolence(bigint, uuid, text, text, text, text, text, boolean) to anon, authenticated;
 grant execute on function public.delete_condolence(bigint, uuid) to anon, authenticated;
 
+-- ---------- اصلاح نام روستا و شهر ----------
+-- کاربر هنگام ثبت، املای نام را درست می‌کند؛ پس از تأیید مدیر برای همه در فهرست اعمال می‌شود.
+create table if not exists public.place_fixes (
+  id         bigint generated always as identity primary key,
+  province   text not null check (char_length(province) between 2 and 60),
+  county     text not null check (char_length(county) between 2 and 60),
+  kind       text not null check (kind in ('city', 'village')),
+  old_name   text not null check (char_length(old_name) between 1 and 80),
+  new_name   text not null check (char_length(new_name) between 2 and 60),
+  status     text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  created_at timestamptz not null default now()
+);
+alter table public.place_fixes enable row level security;
+drop policy if exists "place_fixes: anyone suggests" on public.place_fixes;
+create policy "place_fixes: anyone suggests" on public.place_fixes
+  for insert to anon, authenticated with check (status = 'pending');
+drop policy if exists "place_fixes: public reads approved" on public.place_fixes;
+create policy "place_fixes: public reads approved" on public.place_fixes
+  for select to anon, authenticated using (status = 'approved' or public.is_admin());
+drop policy if exists "place_fixes: admin updates" on public.place_fixes;
+create policy "place_fixes: admin updates" on public.place_fixes
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
 -- ---------- گزارش‌های خطا ----------
 create table if not exists public.reports (
   id          bigint generated always as identity primary key,
