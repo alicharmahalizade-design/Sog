@@ -121,9 +121,9 @@
     show(i);
   }
 
-  /* ---------- بزرگ‌نمایی دایره‌ای درجا ----------
-     عکس از جای خودش باز می‌شود و دایره می‌شود؛ لمس یا کشیدن هر جای صفحه، Esc و برگشت گوشی می‌بندد.
-     o: { size, x, y } مرکز دایره؛ بدون آن، روی خود عکس می‌نشیند. */
+  /* ---------- بزرگ‌نمایی درجا ----------
+     عکس از جای خودش و با همان شکل باز می‌شود (مربع گوشه‌گرد؛ آواتار گرد، گرد)؛ لمس یا کشیدن هر جای صفحه، Esc و برگشت گوشی می‌بندد.
+     o: { size, x, y } مرکز عکس؛ بدون آن، روی خود عکس می‌نشیند. */
   function photoPop(node, src, o) {
     if (!src || document.querySelector(".av-pop")) return;
     o = o || {};
@@ -137,11 +137,13 @@
     /* شروع: همان جا، اندازه و گردی گوشه‌ی عکس کوچک */
     var from = "translate(" + (r.left + r.width / 2 - left - S / 2) + "px," + (r.top + r.height / 2 - top - S / 2) + "px) scale(" + k + ")";
     pop.style.transform = from;
-    pop.style.borderRadius = /%/.test(cs.borderTopLeftRadius) ? "50%" : (parseFloat(cs.borderTopLeftRadius) || 0) / k + "px";
+    var round = /%/.test(cs.borderTopLeftRadius);
+    var r0 = round ? "50%" : (parseFloat(cs.borderTopLeftRadius) || 0) / k + "px";
+    pop.style.borderRadius = r0;
     document.body.appendChild(back); document.body.appendChild(pop);
     history.pushState(Object.assign({}, history.state, { av: 1 }), "");
     requestAnimationFrame(function () { requestAnimationFrame(function () {
-      back.classList.add("is-in"); pop.classList.add("is-in"); pop.style.transform = "none";
+      back.classList.add("is-in"); pop.classList.add("is-in"); pop.style.transform = "none"; pop.style.borderRadius = round ? "50%" : "28px";
     }); });
     var closed = false;
     function close(viaPop) {
@@ -149,7 +151,7 @@
       window.removeEventListener("popstate", onPop, true);
       document.removeEventListener("keydown", onKey, true);
       if (viaPop !== true && (history.state || {}).av) history.back();
-      back.classList.remove("is-in"); pop.classList.remove("is-in"); pop.style.transform = from;
+      back.classList.remove("is-in"); pop.classList.remove("is-in"); pop.style.transform = from; pop.style.borderRadius = r0;
       setTimeout(function () { back.remove(); pop.remove(); }, 240);
     }
     function onPop() { close(true); }

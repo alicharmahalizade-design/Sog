@@ -4,8 +4,8 @@
   "use strict";
 
   var DATA = { businesses: [], categories: [], cities: [] };
-  /* category: دسته‌ی انتخابی (null = خانه)، sub: زیرشاخه، sort: ترتیب نتایج */
-  var state = { city: "all", category: null, query: null, sub: null, sort: "smart" };
+  /* sel: همان شهرهای انتخابی صفحه‌ی آگهی‌ها، category: دسته‌ی انتخابی (null = خانه)، sub: زیرشاخه، sort: ترتیب نتایج */
+  var state = { sel: SogStore.getSelCities() || [], category: null, query: null, sub: null, sort: "smart" };
 
   /* آیکون‌های دسته */
   var CAT_ICON = {
@@ -65,7 +65,7 @@
 
   /* ---------- فیلتر ---------- */
   function matches(b) {
-    if (state.city !== "all" && b.city_slug !== state.city) return false;
+    if (!inCity(b)) return false;
     if (state.category && b.category_slug !== state.category) return false;
     if (state.query) {
       var hay = normalize(b.name + " " + b.category_name + " " + b.city + " " + (b.services || []).join(" "));
@@ -75,65 +75,23 @@
     return true;
   }
 
-  /* ---------- انتخاب شهر با جستجو ---------- */
-  function currentCityName() {
-    var c = DATA.cities.filter(function (x) { return x.slug === state.city; })[0];
-    return c ? c.name : "کل ایران";
+  /* ---------- شهر: همان انتخاب صفحه‌ی آگهی‌ها ---------- */
+  function cityNames() {
+    return state.sel.map(function (c) { return (c.isProvince ? "استان " : "") + c.name; }).join("، ");
   }
-
-  function renderCityOptions(q) {
-    var box = document.getElementById("cityOptions");
-    if (!box) return;
-    box.innerHTML = "";
-    var term = (q || "").trim();
-    var list = DATA.cities.filter(function (c) { return !term || c.name.indexOf(term) !== -1; });
-    if (!list.length) {
-      box.appendChild(el("p", "city-empty", "شهری با این نام پیدا نشد."));
-      return;
-    }
-    list.forEach(function (c) {
-      var btn = el("button", "city-option" + (c.slug === state.city ? " is-active" : ""));
-      btn.type = "button";
-      btn.appendChild(el("span", null, esc(c.name)));
-      btn.addEventListener("click", function () {
-        state.city = c.slug;
-        closeCitySheet();
-        render();
-      });
-      box.appendChild(btn);
-    });
+  function citySlugFor(name) {
+    var n = normalize(name), c = DATA.cities.concat(SogStore.getExtraCities() || []).filter(function (x) { return normalize(x.name) === n; })[0];
+    return c ? c.slug : "c-" + encodeURIComponent(n).replace(/%/g, "");
   }
-
-  function openCitySheet() {
-    var sheet = document.getElementById("citySheet");
-    var back = document.getElementById("cityBackdrop");
-    var input = document.getElementById("citySearchInput");
-    if (!sheet) return;
-    if (input) input.value = "";
-    renderCityOptions("");
-    sheet.hidden = false; back.hidden = false;
-    document.body.style.overflow = "hidden";
-    if (input) setTimeout(function () { input.focus(); }, 60);
-  }
-
-  function closeCitySheet() {
-    var sheet = document.getElementById("citySheet");
-    var back = document.getElementById("cityBackdrop");
-    if (!sheet) return;
-    sheet.hidden = true; back.hidden = true;
-    document.body.style.overflow = "";
-  }
-
   function bindCityPicker() {
-    var close = document.getElementById("cityClose");
-    var back = document.getElementById("cityBackdrop");
-    var input = document.getElementById("citySearchInput");
-    var headBtn = document.getElementById("cityBtn");
-    if (headBtn) headBtn.addEventListener("click", openCitySheet);
-    if (close) close.addEventListener("click", closeCitySheet);
-    if (back) back.addEventListener("click", closeCitySheet);
-    if (input) input.addEventListener("input", function () { renderCityOptions(input.value); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCitySheet(); });
+    var btn = document.getElementById("cityBtn");
+    if (btn) btn.addEventListener("click", function () {
+      SogCity.open({ multi: true, slugFor: citySlugFor, toast: toast, onChange: function (list) { state.sel = list; render(); } });
+    });
+    window.addEventListener("pageshow", function (e) {
+      var now = SogStore.getSelCities() || [];
+      if (e.persisted && JSON.stringify(now) !== JSON.stringify(state.sel)) { state.sel = now; render(); }
+    });
   }
 
   /* پیام کوتاه */
@@ -173,7 +131,7 @@
     if (state.sort === "price") return priceNum(a) - priceNum(b);
     return rank(a, b);
   }
-  function inCity(b) { return state.city === "all" || b.city_slug === state.city; }
+  function inCity(b) { return !state.sel.length || state.sel.some(function (c) { return SogCity.matches(c, b); }); }
   function inQuery(b) {
     if (!state.query) return true;
     var q = normalize(state.query);
@@ -215,9 +173,9 @@
   /* انتخاب شهر فقط در هدر است (چسبان و هم‌جا با صفحه‌ی آگهی‌ها) */
   function syncCityLabel() {
     var lbl = document.getElementById("cityBtnLabel");
-    if (lbl) lbl.textContent = currentCityName();
+    if (lbl) lbl.textContent = SogCity.label(state.sel);
     var btn = document.getElementById("cityBtn");
-    if (btn) btn.classList.toggle("is-set", state.city !== "all");
+    if (btn) btn.classList.toggle("is-set", state.sel.length > 0);
   }
 
   /* ---------- نوار دسته‌ها (چسبان) ---------- */
@@ -327,6 +285,11 @@
         wrap.appendChild(head);
       });
       main.appendChild(wrap);
+    }
+    /* چند شهر: در هدر فقط «۲ شهر» جا می‌شود، نام‌ها این‌جا. شهرِ بدون کسب‌وکار هم همین‌جا گفته می‌شود */
+    var none = state.sel.length && !pool().length;
+    if (none || state.sel.length > 1) {
+      main.appendChild(el("p", "sv-where", none ? "هنوز کسب‌وکاری در " + esc(cityNames()) + " ثبت نشده است." : esc(cityNames())));
     }
     list(GROUPS.filter(function (g) { return groupItems(g).length; }));
     list(GROUPS.filter(function (g) { return !groupItems(g).length; }), true);
@@ -499,7 +462,7 @@
         var e = el("div", "sv-empty");
         e.innerHTML = '<span class="sv-empty-ic">' + SogIcon("biz", 22) + "</span><p>" +
           (items.length ? "برای این زیرشاخه کسب‌وکاری پیدا نشد." :
-            "هنوز کسب‌وکاری در این بخش" + (state.city !== "all" ? " در " + esc(currentCityName()) : "") + " ثبت نشده است.") + "</p>";
+            "هنوز کسب‌وکاری در این بخش" + (state.sel.length ? " در " + esc(cityNames()) : "") + " ثبت نشده است.") + "</p>";
         var reg = el("a", "sv-empty-cta", "کسب‌وکار این حوزه را دارید؟ ثبت رایگان");
         reg.href = "biz-register.html";
         e.appendChild(reg);
@@ -679,7 +642,7 @@
     var head = el("div", "bh-res-head");
     head.innerHTML = '<span class="bh-res-tx"><b>' + esc(cat ? cat.name : "نتایج جستجو") + "</b><small>" +
       faNum(items.length) + " کسب‌وکار" + (state.query ? " برای «" + esc(state.query) + "»" : "") +
-      (state.city !== "all" ? " در " + esc(currentCityName()) : "") + "</small></span>";
+      (state.sel.length ? " در " + esc(cityNames()) : "") + "</small></span>";
     var clear = el("button", "bh-res-clear", SogIcon("close", 16) + "<span>همه‌ی خدمات</span>");
     clear.type = "button";
     clear.addEventListener("click", function () {
@@ -753,10 +716,10 @@
   function emptyState(main, msg) {
     var box = el("div", "bh-empty");
     box.innerHTML = '<span class="bh-empty-ic">' + SogIcon("search", 28) + "</span><p>" + esc(msg) + "</p>";
-    if (state.city !== "all" || state.query || state.category) {
+    if (state.sel.length || state.query || state.category) {
       var b = el("button", "bh-empty-btn", "نمایش همه‌ی خدمات در کل ایران"); b.type = "button";
       b.addEventListener("click", function () {
-        state.city = "all"; state.query = null; state.category = null; state.sub = null;
+        state.sel = []; SogStore.setSelCities([]); state.query = null; state.category = null; state.sub = null;
         var s = document.getElementById("searchInput"); if (s) s.value = "";
         render();
       });
@@ -789,7 +752,7 @@
       var biz = DATA.businesses.filter(function (b) { return String(b.id) === String(bid); })[0];
       var items = groups[bid].filter(function (it) { return now - it.at < DAY; }).sort(function (a, b) { return a.at - b.at; });
       if (!biz || !items.length) return null;
-      if (state.city !== "all" && biz.city_slug !== state.city) return null;
+      if (!inCity(biz)) return null;
       var unseen = items.some(function (it) { return !seen[it.id]; });
       return { biz: biz, items: items, unseen: unseen, last: items[items.length - 1].at };
     }).filter(Boolean).sort(function (a, b) { return (b.unseen - a.unseen) || (b.last - a.last); });

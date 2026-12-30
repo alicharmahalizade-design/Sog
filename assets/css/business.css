@@ -119,35 +119,6 @@
 .suggest-card .s-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
 .suggest-card .s-go { color: var(--accent); flex: 0 0 auto; }
 
-/* بۀ‌شیت انتخاب شهر */
-.city-sheet[hidden] { display: none; }   /* بدون این، display:flex بر hidden غلبه می‌کند */
-.city-sheet {
-  /* باید بالاتر از .sheet-backdrop (۹۰) باشد وگرنه کلیک روی شهرها به بک‌دراپ می‌خورد */
-  position: fixed; inset-inline: 0; bottom: 0; z-index: 100;
-  max-width: var(--frame-w); margin: 0 auto;
-  background: var(--card); border: 1px solid var(--card-border);
-  border-radius: 20px 20px 0 0; padding: 8px 14px calc(18px + env(safe-area-inset-bottom));
-  max-height: 78vh; display: flex; flex-direction: column;
-}
-.city-search {
-  position: relative; display: flex; align-items: center; gap: 8px;
-  background: var(--surface-2); border: 1px solid var(--card-border);
-  border-radius: 12px; padding: 0 12px; margin: 6px 0 12px;
-}
-.city-search .search-icon { color: var(--text-mute); flex: 0 0 auto; }
-.city-search input {
-  flex: 1 1 auto; background: none; border: none; outline: none;
-  color: var(--text); font-size: 14px; padding: 11px 0;
-}
-.city-options { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-.city-option {
-  width: 100%; text-align: right; background: var(--surface-2);
-  border: 1px solid var(--card-border); border-radius: 12px;
-  color: var(--text); font-size: 14px; padding: 12px 14px;
-}
-.city-option.is-active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.city-empty { color: var(--text-dim); text-align: center; padding: 20px; }
-
 /* کادر توضیحات خدمات‌دهنده */
 .bp-note {
   width: 100%; min-height: 110px; resize: vertical;
@@ -604,6 +575,7 @@
 /* عنوان همیشه یک خط: اندازه با عرض گوشی کم و زیاد می‌شود */
 .sv-title { flex: 1 1 auto; min-width: 0; font-size: clamp(13px, 3.9vw, 15.5px); font-weight: 500; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* حوزه‌هایی که هنوز کسب‌وکار ندارند */
+.sv-where { margin: 16px 18px 0; font-size: 13px; line-height: 1.9; color: var(--text-dim); }
 .sv-soon-title { margin: 26px 18px 0; font-size: 13px; font-weight: 500; color: var(--text-mute); }
 .sv-list.is-soon { padding-top: 10px; }
 .is-soon .sv-head { background: #151515; color: var(--text-mute); }
