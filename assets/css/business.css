@@ -628,6 +628,9 @@
 .sv-rate { display: inline-flex; align-items: center; gap: 3px; color: var(--text); }
 .sv-rate svg { width: 12px; height: 12px; fill: currentColor; color: var(--accent); }
 .sv-rev { color: var(--text-mute); }
+.sv-meta { white-space: nowrap; overflow: hidden; }
+.sv-price { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 374px) { .sv-item .sv-rev { display: none; } }
 .sv-dot { width: 3px; height: 3px; border-radius: 50%; background: #5a5a5a; }
 .sv-call { flex: 0 0 auto; width: 44px; height: 44px; margin-inline-end: 12px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: #333333; transition: transform .15s; }
 .sv-call:active { transform: scale(.94); }
