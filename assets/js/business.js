@@ -280,7 +280,8 @@
       icon: svg('<circle cx="8" cy="6" r="2.4"/><circle cx="14" cy="6" r="2.4"/><rect x="4" y="10" width="12" height="9" rx="2"/><path d="M16 13l4-2v7l-4-2"/>') },
     { key: "flower", title: "تاج گل", sub: "گل آرایی مزار ، میز یادبود", cats: ["gol", "hejle"],
       icon: svg('<path d="M12 4c2 2 2 5 0 7-2-2-2-5 0-7z"/><path d="M5 8c3 0 5 2 7 5-3 0-6-1-7-5zM19 8c-3 0-5 2-7 5 3 0 6-1 7-5z"/><path d="M6 15h12l-2 5H8z"/>') },
-    { key: "all", title: "برگزاری کلیه خدمات مراسم ( یکجا )", sub: "", cats: [], icon: "" },
+    { key: "all", title: "برگزاری کلیه خدمات مراسم ( یکجا )", sub: "", cats: [],
+      icon: svg('<rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 4.5V6H9z"/><path d="M8.8 13.6l2.2 2.2 4.2-4.4"/>') },
     { key: "law", title: "وکیل ، مشاور حقوقی ، خدمات نیابتی", sub: "ترخیص از فرودگاه ، مجوز های اداره آرامستان ، دفترخانه", cats: [],
       icon: svg('<circle cx="10" cy="7" r="3.2"/><path d="M4 21c0-4 2.7-7 6-7 1.4 0 2.6.4 3.6 1.2"/><path d="M14 16h7M17.5 14v7M15 18l-1 2h3zM20 18l-1 2h3z"/>') },
     { key: "stone", title: "سنگ مزار", sub: "طراحی و اجرا با حکاکی لیزری ، ساخت سایبان", cats: ["sang"],
@@ -305,6 +306,9 @@
     return hay.indexOf(normalize(c)) !== -1;
   }
 
+  /* فاصله‌ی اضافه‌ی دور ویرگول و پرانتز فقط در نمایش برداشته می‌شود */
+  function tidy(t) { return String(t || "").replace(/\s+،/g, "،").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")"); }
+
   function renderHome(main) {
     /* سرصفحه: عنوان و خلاصه‌ی پوشش */
     var all = pool();
@@ -317,15 +321,13 @@
     var wrap = el("div", "sv-list");
     GROUPS.forEach(function (g) {
       var items = groupItems(g);
-      var head = el("button", "sv-group sv-head" + (items.length ? "" : " is-soon"));
+      var head = el("button", "sv-head" + (items.length ? "" : " is-soon"));
       head.type = "button";
       head.setAttribute("aria-haspopup", "dialog");
       head.setAttribute("aria-label", g.title + "، " + (items.length ? faNum(items.length) + " کسب‌وکار" : "به‌زودی"));
-      head.innerHTML = '<span class="sv-ic' + (g.icon ? "" : " is-blank") + '" aria-hidden="true">' + g.icon +
-          (items.length ? '<span class="sv-count">' + faNum(items.length) + "</span>" : "") + "</span>" +
-        '<span class="sv-tx"><b>' + esc(g.title) + "</b>" +
-          (g.sub || !items.length ? "<small>" + (items.length ? "" : '<span class="sv-soon">به‌زودی</span>') + esc(g.sub || "") + "</small>" : "") + "</span>" +
-        '<span class="sv-chev" aria-hidden="true">' + SogIcon("chevLeft", 18) + "</span>";
+      head.innerHTML = '<span class="sv-ic" aria-hidden="true">' + g.icon + "</span>" +
+        '<span class="sv-tx"><b>' + esc(tidy(g.title)) + "</b>" + (g.sub ? "<small>" + esc(tidy(g.sub)) + "</small>" : "") + "</span>" +
+        '<span class="sv-end" aria-hidden="true">' + (items.length ? faNum(items.length) : "به‌زودی") + SogIcon("chevLeft", 16) + "</span>";
       head.addEventListener("click", function () { openGroupSheet(g); });
       wrap.appendChild(head);
     });
@@ -453,7 +455,7 @@
     GS.view = "list";
     body.innerHTML = "";
     body.className = "gs-body" + (back ? " is-back" : "");
-    body.appendChild(sheetHead(g.title, faNum(items.length) + " کسب‌وکار" + (state.city !== "all" ? " در " + esc(currentCityName()) : ""), g.icon));
+    body.appendChild(sheetHead(tidy(g.title), faNum(items.length) + " کسب‌وکار" + (state.city !== "all" ? " در " + esc(currentCityName()) : ""), g.icon));
 
     var chipsList = g.sub ? g.sub.split("،").map(function (x) { return x.trim(); }).filter(Boolean) : [];
     items.forEach(function (b) { (b.services || []).forEach(function (x) { if (chipsList.indexOf(x) === -1) chipsList.push(x); }); });
@@ -520,7 +522,7 @@
         (b.reviews ? '<span class="sv-rev">(' + esc(b.reviews) + ")</span>" : "") +
         '<span class="sv-dot"></span><span>' + esc(b.city || "") + "</span>" +
         (b.price_from ? '<span class="sv-dot"></span><span class="sv-price">' + esc(b.price_from) + "</span>" : "") + "</span>" +
-      "<small>" + esc((b.services || []).join(" ، ")) + "</small></span>";
+      "<small>" + esc((b.services || []).join("، ")) + "</small></span>";
     go.addEventListener("click", function () { showQuick(b); });
     row.appendChild(go);
     if (b.phone) {
@@ -539,7 +541,7 @@
     if (!restoring || (history.state || {}).gs !== "quick") history.pushState({ gs: "quick" }, "");
     body.innerHTML = "";
     body.className = "gs-body is-fwd";
-    body.appendChild(sheetHead(GS.group.title, "نمایش سریع", null, backToList));
+    body.appendChild(sheetHead(tidy(GS.group.title), "نمایش سریع", null, backToList));
 
     var scroll = el("div", "gs-scroll gs-quick");
     var gal = (b.gallery || []).slice(0, 6);
