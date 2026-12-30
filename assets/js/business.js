@@ -263,31 +263,32 @@
   function svg(d) {
     return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
   }
+  /* عنوان‌ها کوتاه بمانند: در فهرست همیشه یک خط‌اند. آیکون‌ها: Lucide (ISC)، جز مسجد و سنگ مزار */
   var GROUPS = [
     { key: "music", title: "مداح ، قاری و مجری مراسم", sub: "مداح ، قاری قرآن ، مجری ، خواندن نماز میت", cats: ["qari", "maddah", "khanande"],
-      icon: svg('<circle cx="9" cy="7" r="3.2"/><path d="M3.5 20c0-4 2.6-6.5 5.5-6.5 1.6 0 2.9.6 3.9 1.7"/><path d="M12.5 17.5c1.6-1.9 3.6-2.2 5-1.2 1.6 1.1 1.4 3.5-.6 4.2-1.7.6-3.3-.3-3.1-1.6"/>') },
+      icon: svg('<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>') },
     { key: "food", title: "پک میوه ، کترینگ غذا", sub: "حلوا ، خرما ، شیرینی ، چای قهوه نسکافه", cats: ["halva", "catering"],
-      icon: svg('<path d="M5 3v6a2.5 2.5 0 005 0V3M7.5 3v18"/><path d="M19 3c-2.2 1.2-3.5 3.8-3.5 6.5V13H19v8"/><path d="M4 20L20 4"/>') },
+      icon: svg('<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/>') },
     { key: "print", title: "چاپ بنر ، قاب عکس فوری", sub: "استند ، تراکت کاغذی ، کارت دعوت", cats: ["chap"],
-      icon: svg('<path d="M7 8V4h10v4"/><rect x="3" y="8" width="18" height="9" rx="3"/><path d="M7 14h10v6H7z"/>') },
+      icon: svg('<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>') },
     { key: "rent", title: "اجاره تجهیزات مراسم", sub: "میز ، صندلی ، سیستم صوتی ، بخاری ، کولر ، پنکه مه پاش", cats: ["tashrifat"],
-      icon: svg('<path d="M7 11V6a5 5 0 0110 0v5"/><path d="M10 6v5M14 6v5"/><rect x="5" y="11" width="14" height="4" rx="1.5"/><path d="M7 15v6M17 15v6"/>') },
+      icon: svg('<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/>') },
     { key: "hall", title: "رزرو مسجد ، تالار پذیرایی ، رستوران", sub: "سالن پذیرایی ( با مهماندار )", cats: [],
-      icon: svg('<path d="M4 21V11h16v10"/><path d="M8 11a4 4 0 018 0"/><path d="M12 4v3M2 21h20"/><path d="M10 21v-4a2 2 0 014 0v4"/><path d="M20 11V6"/>') },
-    { key: "transport", title: "آمبولانس ، سرویس رفت و برگشت میهمانان", sub: "ون تشریفات ، اتوبوس ، مینی بوس", cats: ["taxi"],
-      icon: svg('<path d="M3 17V9a2 2 0 012-2h9l5 4h0a2 2 0 012 2v4"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M9 10v4M7 12h4"/>') },
+      icon: svg('<path d="M12 4V2"/><path d="M5 13c0-4.5 4.2-5.8 7-9 2.8 3.2 7 4.5 7 9"/><path d="M3 13h18"/><path d="M5 13v9"/><path d="M19 13v9"/><path d="M3 22h18"/><path d="M10 22v-4a2 2 0 0 1 4 0v4"/>') },
+    { key: "transport", title: "آمبولانس و سرویس میهمانان", sub: "رفت و برگشت میهمانان ، ون تشریفات ، اتوبوس ، مینی بوس", cats: ["taxi"],
+      icon: svg('<path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/><path d="M8 8v4"/><path d="M9 18h6"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>') },
     { key: "photo", title: "فیلمبرداری ، عکسبرداری", sub: "فیلمبرداری با هلی شات", cats: [],
-      icon: svg('<circle cx="8" cy="6" r="2.4"/><circle cx="14" cy="6" r="2.4"/><rect x="4" y="10" width="12" height="9" rx="2"/><path d="M16 13l4-2v7l-4-2"/>') },
+      icon: svg('<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>') },
     { key: "flower", title: "تاج گل", sub: "گل آرایی مزار ، میز یادبود", cats: ["gol", "hejle"],
-      icon: svg('<path d="M12 4c2 2 2 5 0 7-2-2-2-5 0-7z"/><path d="M5 8c3 0 5 2 7 5-3 0-6-1-7-5zM19 8c-3 0-5 2-7 5 3 0 6-1 7-5z"/><path d="M6 15h12l-2 5H8z"/>') },
+      icon: svg('<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12"/><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5"/><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5"/>') },
     { key: "all", title: "برگزاری کلیه خدمات مراسم ( یکجا )", sub: "", cats: [],
-      icon: svg('<rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 4.5V6H9z"/><path d="M8.8 13.6l2.2 2.2 4.2-4.4"/>') },
+      icon: svg('<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>') },
     { key: "law", title: "وکیل ، مشاور حقوقی ، خدمات نیابتی", sub: "ترخیص از فرودگاه ، مجوز های اداره آرامستان ، دفترخانه", cats: [],
-      icon: svg('<circle cx="10" cy="7" r="3.2"/><path d="M4 21c0-4 2.7-7 6-7 1.4 0 2.6.4 3.6 1.2"/><path d="M14 16h7M17.5 14v7M15 18l-1 2h3zM20 18l-1 2h3z"/>') },
+      icon: svg('<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>') },
     { key: "stone", title: "سنگ مزار", sub: "طراحی و اجرا با حکاکی لیزری ، ساخت سایبان", cats: ["sang"],
-      icon: svg('<path d="M6 21V10a6 6 0 0112 0v11z"/><path d="M4 21h16"/>') },
+      icon: svg('<path d="M5 22V9a7 7 0 0 1 14 0v13"/><path d="M3 22h18"/><path d="M9 10h6"/><path d="M10 14h4"/>') },
     { key: "other", title: "سایر خدمات مراسم", sub: "خودرو یخ", cats: ["misc"],
-      icon: svg('<circle cx="7" cy="5" r="2.2"/><path d="M5 21v-6l-1-4 3-2 2 4h3"/><path d="M14 9h6v6h-6zM17 9V7"/><path d="M15 21l2-6 2 6"/>') }
+      icon: svg('<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>') }
   ];
   var CHEV = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   /* وضعیت آکاردئون در sessionStorage می‌ماند تا برگشت از صفحه‌ی کسب‌وکار همان‌جا باز شود */
