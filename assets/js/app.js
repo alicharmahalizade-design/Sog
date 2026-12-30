@@ -940,13 +940,20 @@
     return SogUtil.jalaliWeekday(+p[0], +p[1], +p[2]) || "";
   }
 
+  function zoomPhoto(node, item) {
+    node.classList.add("zoomable");
+    node.setAttribute("data-full", item.photo);
+    node.setAttribute("role", "button");
+    node.setAttribute("aria-label", "نمایش بزرگ تصویر " + (item.deceased_name || ""));
+  }
+
   /* ---------- کارت آگهی ---------- */
   function listingCard(item) {
     var card = el("article", "listing-card");
     card.dataset.id = item.id;
 
     var photo = el("div", "listing-photo");
-    if (item.photo) photo.style.backgroundImage = 'url("' + item.photo + '")';
+    if (item.photo) { photo.style.backgroundImage = 'url("' + item.photo + '")'; zoomPhoto(photo, item); }
 
     var body = el("div", "listing-body");
 
@@ -1623,7 +1630,7 @@
     opts = opts || {};
     var c = el("article", "forty-row");
     var ph = el("div", "forty-row-photo");
-    if (item.photo) ph.style.backgroundImage = 'url("' + item.photo + '")';
+    if (item.photo) { ph.style.backgroundImage = 'url("' + item.photo + '")'; zoomPhoto(ph, item); }
     var labels = item.ceremony_labels || [];
     var last = opts.noCer ? "" : (labels[labels.length - 1] || "");
     var body = el("div", "forty-row-body");
@@ -1659,7 +1666,7 @@
   function fortyCard(item) {
     var c = el("article", "forty-card");
     var ph = el("div", "forty-photo");
-    if (item.photo) ph.style.backgroundImage = 'url("' + item.photo + '")';
+    if (item.photo) { ph.style.backgroundImage = 'url("' + item.photo + '")'; zoomPhoto(ph, item); }
     var lbl = (item.ceremony_labels || []).join("/");
     var t = el("span", "forty-tag", esc(lbl));
     t.dataset.type = item.ceremony_type;
@@ -2090,7 +2097,7 @@
     a.addEventListener("click", go);
     a.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
     var ph = el("span", "arc-photo");
-    if (it.photo) ph.style.backgroundImage = 'url("' + it.photo + '")';
+    if (it.photo) { ph.style.backgroundImage = 'url("' + it.photo + '")'; zoomPhoto(ph, it); }
     a.appendChild(ph);
     var body = el("span", "arc-body");
     body.appendChild(el("span", "arc-name", martyrTag(it) + esc(it.deceased_name || "")));
@@ -2371,11 +2378,12 @@
         }).catch(function () {});
     });
   }
-  /* تصویر درگذشته در پاپ‌آپ‌ها: لمس آن، تصویر را بزرگ نشان می‌دهد */
+  /* تصویر درگذشته در کارت‌ها و پاپ‌آپ‌ها: لمس آن، تصویر را بزرگ نشان می‌دهد؛
+     لمس بقیه‌ی کارت مثل قبل پاپ‌آپ آگهی را باز می‌کند */
   document.addEventListener("click", function (e) {
-    var ph = e.target.closest && e.target.closest(".nt-photo[data-full]");
+    var ph = e.target.closest && e.target.closest("[data-full]");
     if (!ph || !window.SogLightbox) return;
     e.preventDefault(); e.stopPropagation();
-    SogLightbox([ph.getAttribute("data-full")], 0);
+    SogLightbox([ph.getAttribute("data-full")], 0, { back: !ph.classList.contains("nt-photo") });
   }, true);
 })();

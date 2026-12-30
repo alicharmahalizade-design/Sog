@@ -19,7 +19,7 @@
 
   /* ---------- نمایشگر تمام‌صفحه ----------
      تصویر بزرگ با نوار بندانگشتی پایین؛ کلیک روی هر بندانگشتی آن را بالا می‌آورد. */
-  function openLightbox(images, start) {
+  function openLightbox(images, start, opts) {
     images = (images || []).filter(Boolean);
     if (!images.length) return;
     var single = images.length === 1;
@@ -88,7 +88,15 @@
       x0 = null;
     });
 
-    function done() {
+    /* opts.back: دکمه‌ی برگشت گوشی نمایشگر را می‌بندد، نه صفحه را */
+    var closed = false, useBack = !!(opts && opts.back);
+    function onPop() { done(true); }
+    function done(viaPop) {
+      if (closed) return; closed = true;
+      if (useBack) {
+        window.removeEventListener("popstate", onPop);
+        if (viaPop !== true && (history.state || {}).lb) history.back();
+      }
       lb.remove();
       document.body.style.overflow = "";
       document.removeEventListener("keydown", onKey);
@@ -106,6 +114,7 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("نشانی کپی شد."); });
     });
 
+    if (useBack) { history.pushState({ lb: 1 }, ""); window.addEventListener("popstate", onPop); }
     document.body.appendChild(lb);
     document.body.style.overflow = "hidden";
     requestAnimationFrame(function () { lb.classList.add("is-in"); });
