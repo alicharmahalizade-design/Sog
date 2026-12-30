@@ -368,7 +368,7 @@
 
     // نمونه‌ی صدا (قاری، مداح و خواننده)
     if (b.audio && b.audio.length) {
-      var sa = el("div", "bp-section"); sa.appendChild(el("h2", null, "نمونه صدا"));
+      var sa = el("div", "bp-section"); sa.appendChild(el("h2", null, "نمونه نوا"));
       b.audio.forEach(function (a) {
         sa.appendChild(SogPlayer(a.src, a.title));
       });

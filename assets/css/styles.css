@@ -1492,7 +1492,7 @@ input:autofill, textarea:autofill, select:autofill {
 .pop-facts.pop-death { justify-content: space-between; align-items: center; }
 .pop-facts.pop-death .pf-posted { margin-right: 0; padding-right: 0; border-right: 0; }
 .pop-facts.pop-death .pf-sep { align-self: stretch; width: 1px; min-height: 16px; margin: 3px 0; background: #494949; }
-/* اسپلش جدید: سیاه ساده، لوگو و «مرجع ثبت سوگ ایرانیان» کمی بالاتر از وسط */
+/* اسپلش جدید: سیاه ساده، لوگو و «مرجع ماندگار سوگ ایرانیان» کمی بالاتر از وسط */
 #sogSplash { place-items: center; padding-top: 0; padding-bottom: 26vh; background: #000000; }
 #sogSplash .splash-mark::before { display: none; }
 #sogSplash .splash-mark img { width: 76px; height: 76px; border-radius: 0; }

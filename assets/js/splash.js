@@ -42,7 +42,7 @@
   box.innerHTML =
     '<div class="splash-inner">' +
       '<div class="splash-mark"><img src="assets/img/logo.png" alt="سوگ"></div>' +
-      '<div class="splash-tag">مرجع ثبت سوگ ایرانیان</div>' +
+      '<div class="splash-tag">مرجع ماندگار سوگ ایرانیان</div>' +
     '</div>';
 
   function mount() {

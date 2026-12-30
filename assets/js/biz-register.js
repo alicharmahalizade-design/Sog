@@ -202,7 +202,7 @@
     s5.appendChild(galleryField());
 
     /* بخش صدا فقط برای دسته‌های صدادار */
-    var s6 = section("نمونه صدا", "برای قاری، مداح و خواننده: نمونه‌ی اجرای خود را بارگذاری کنید.");
+    var s6 = section("نمونه نوا", "برای قاری و مداح: نمونه‌ی اجرای خود را بارگذاری کنید.");
     s6.id = "brAudioSec";
     s6.appendChild(audioField());
     function syncAudio() {

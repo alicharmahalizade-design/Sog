@@ -21,7 +21,7 @@
     var btn = el("button", "sp-btn", PLAY); btn.type = "button"; btn.setAttribute("aria-label", "پخش");
     var body = el("div", "sp-body");
     var head = el("div", "sp-head");
-    head.appendChild(el("span", "sp-title", title ? String(title).replace(/</g, "&lt;") : "نمونه صدا"));
+    head.appendChild(el("span", "sp-title", title ? String(title).replace(/</g, "&lt;") : "نمونه نوا"));
     var time = el("span", "sp-time", fmt(0) + " / " + fmt(0));
     head.appendChild(time);
 

@@ -820,7 +820,7 @@
       var photo = isBiz ? (biz.logo || "assets/img/logo.png") : (ad.photo || (f.photos || []).filter(Boolean)[0] || "assets/img/portrait-1.svg");
       var rows = isBiz
         ? [["دسته", biz.category_name], ["شهر", biz.city], ["مدیر", biz.manager], ["تلفن", fa(biz.phone || "")],
-           ["نشانی", biz.address], ["قیمت", biz.price_from], ["تصاویر", fa((biz.gallery || []).length)], ["صدا", fa((biz.audio || []).length)]]
+           ["نشانی", biz.address], ["قیمت", biz.price_from], ["تصاویر", fa((biz.gallery || []).length)], ["نوا", fa((biz.audio || []).length)]]
         : [["تولد", dateTxt(f.birth)], ["وفات", dateTxt(f.death)], ["پدر", f.father], ["مادر", f.mother],
            ["ثبت‌کننده", f.applicant_name], ["تلفن", fa(f.phone || "")], ["کد ملی", fa(f.melli || "")],
            ["نوع", f.mode === "quick" ? "اطلاعیه‌ی سریع" : "آگهی کامل"], ["مراسم‌ها", fa(Object.keys(f.picked || {}).length)]];

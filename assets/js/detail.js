@@ -735,7 +735,7 @@
     });
     row.appendChild(saveBtn);
     if (d.has_audio !== false) {
-      var soundBtn = actionItem(ICON.sound, "صدا", null);
+      var soundBtn = actionItem(ICON.sound, "نوا", null);
       var b = soundBtn.querySelector("button");
       startMusic(d, b);
       row.appendChild(soundBtn);
@@ -800,7 +800,7 @@
       /* در حال پخش: اکولایزر متحرک به‌جای آیکن بلندگو */
       btn.innerHTML = wanted ? '<span class="sog-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : ICON.soundOff;
       btn.classList.toggle("is-active", wanted);
-      btn.setAttribute("aria-label", wanted ? "قطع صدا" : "پخش صدا");
+      btn.setAttribute("aria-label", wanted ? "قطع نوا" : "پخش نوا");
     }
 
     btn.addEventListener("click", function () {
