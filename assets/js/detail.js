@@ -2100,7 +2100,7 @@
   }
 
   /* جستجو در همدردی‌ها: فقط یک آیکون در سرتیتر؛ با لمس، کادر جستجو باز می‌شود */
-  function addCondSearch(acc, inner, isOwner) {
+  function addCondSearch(acc, inner, seesCount) {
     var head = acc.querySelector(".acc-head");
     var ico = el("span", "cond-search-ico", SogIcon("search", 18));
     ico.setAttribute("role", "button"); ico.setAttribute("aria-label", "جستجو در همدردی‌ها"); ico.tabIndex = 0;
@@ -2127,7 +2127,7 @@
         it.classList.toggle("cond-hit-hide", !ok);
         if (ok && q) n++;
       });
-      note.hidden = !q || (!!n && !isOwner);   /* تعداد همدردی فقط برای صاحب صفحه */
+      note.hidden = !q || (!!n && !seesCount);
       note.textContent = n ? n.toLocaleString("fa-IR") + " همدردی پیدا شد" : "همدردی‌ای با این نام یا متن پیدا نشد";
     }
     inp.addEventListener("input", run);
@@ -2149,12 +2149,13 @@
     d.condolences = d.condolences || [];
 
     var hidden = SogStore.getHidden(id);
-    var isOwner = SogStore.isOwner ? SogStore.isOwner(id) : ownerMode(d);
+    var isOwner = ownerMode(d);
+    var managerOnly = isOwner && SogStore.isManagerOnly(id);
+    var seesCount = isOwner && !managerOnly;   /* تعداد همدردی فقط برای صاحب سوگ؛ نه بازدیدکننده، نه مدیر */
 
     /* ---- نوار مدیریت صاحب عزا ---- */
     if (isOwner) {
       var bar = el("div", "owner-bar");
-      var managerOnly = SogStore.isManagerOnly && SogStore.isManagerOnly(id);
       bar.appendChild(el("span", "owner-tag", managerOnly ? "شما مدیر این آگهی هستید" : "شما ثبت‌کننده‌ی این آگهی هستید"));
       if (!managerOnly) {
         var mg = el("button", "owner-btn", "مدیران آگهی");
@@ -2234,7 +2235,7 @@
           var sec = el("div", "cond-period" + (cur ? " is-current" : ""));
           var head = el(cur ? "div" : "button", "cp-head");
           head.innerHTML = '<span class="cp-title">' + esc(g.p.title) + "</span>" +
-            '<span class="cp-meta">' + [cur ? "در حال ثبت" : "", isOwner ? faNum(n) + " همدردی" : "", cur ? "" : "بسته شد"].filter(Boolean).join(" · ") + "</span>" +
+            '<span class="cp-meta">' + [cur ? "در حال ثبت" : "", seesCount ? faNum(n) + " همدردی" : "", cur ? "" : "بسته شد"].filter(Boolean).join(" · ") + "</span>" +
             (cur ? "" : ICON.chevron);
           sec.appendChild(head);
           var bodyP = el("div", "cp-body");
@@ -2276,11 +2277,11 @@
       inner.appendChild(actions);
     }
 
-    /* شمار کل فقط در نوار مدیریت صاحب صفحه */
-    if (isOwner) inner.querySelector(".owner-tag").insertAdjacentHTML("beforeend",
+    /* شمار کل فقط در نوار مدیریت صاحب سوگ */
+    if (seesCount) inner.querySelector(".owner-tag").insertAdjacentHTML("beforeend",
       '<b class="owner-count">' + faNum(d.condolences.length + (mine ? 1 : 0)) + " همدردی ثبت شده</b>");
     var acc = accordion("همدردی با خانواده سوگوار", inner, { open: true });
-    addCondSearch(acc, inner, isOwner);
+    addCondSearch(acc, inner, seesCount);
     return acc;
   }
   /* شمع مجازی / صلوات‌شمار — فعلاً نمایش داده نمی‌شود (LATER.candle) */
