@@ -317,12 +317,13 @@
       if (!groups.length) return;
       if (soon) main.appendChild(el("h2", "sv-soon-title", "به‌زودی"));
       var wrap = el("div", "sv-list" + (soon ? " is-soon" : ""));
-      groups.forEach(function (g) {
+      groups.forEach(function (g, i) {
         var head = el("button", "sv-head");
         head.type = "button";
         head.setAttribute("aria-haspopup", "dialog");
-        head.innerHTML = '<span class="sv-ic" aria-hidden="true">' + g.icon + '</span><span class="sv-title">' + esc(tidy(g.title)) + "</span>" +
-          (soon ? "" : SogIcon("chevLeft", 16));
+        head.style.setProperty("--i", i);
+        head.innerHTML = (soon ? "" : '<span class="sv-ic" aria-hidden="true">' + g.icon + "</span>") +
+          '<span class="sv-title">' + esc(tidy(g.title)) + "</span>";
         head.addEventListener("click", function () { openGroupSheet(g); });
         wrap.appendChild(head);
       });
@@ -661,9 +662,8 @@
   function joinBanner() {
     var a = el("a", "bh-join");
     a.href = "biz-register.html";
-    a.innerHTML = '<span class="bh-join-ic">' + SogIcon("biz", 24) + "</span>" +
-      '<span class="bh-join-tx"><b>کسب‌وکار مراسم دارید؟</b><small>ماه اول رایگان؛ سپس ماهانه ۳۰۰ هزار تومان</small></span>' +
-      '<span class="bh-join-go">ثبت رایگان</span>';
+    a.innerHTML = '<span class="sv-ic">' + SogIcon("biz", 24) + "</span>" +
+      '<span class="bh-join-tx"><b>ثبت کسب‌وکار شما</b><small>ماه اول رایگان؛ سپس ماهانه ۳۰۰ هزار تومان</small></span>';
     return a;
   }
 
