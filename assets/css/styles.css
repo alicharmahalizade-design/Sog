@@ -1679,3 +1679,15 @@ input:autofill, textarea:autofill, select:autofill {
 .ss-chips.is-row { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 0 14px 4px; scrollbar-width: none; }
 .ss-chips.is-row::-webkit-scrollbar { display: none; }
 .ss-chips.is-row .ss-chip { flex: 0 0 auto; white-space: nowrap; }
+
+/* ===== تصویر کارت‌ها: با فاصله از لبه‌ی کارت و گوشه‌های گرد ===== */
+.listing-photo {
+  flex: 0 0 calc(var(--card-h, 120px) - 18px); height: calc(var(--card-h, 120px) - 18px);
+  align-self: center; margin: 9px; margin-inline-end: 0; border-radius: 14px;
+}
+.sk-photo { flex: 0 0 102px; height: 102px; align-self: center; margin: 9px; margin-inline-end: 0; border-radius: 14px; }
+.forty-row { height: 72px; border-radius: 16px; }
+.forty-row-photo { flex: 0 0 56px; height: 56px; align-self: center; margin-inline-start: 8px; border-radius: 11px; }
+.forty-row-body { padding: 0 14px; }
+.arc-card { height: 70px; border-radius: 16px; }
+.arc-photo { flex: 0 0 54px; height: 54px; align-self: center; margin-inline-start: 8px; border-radius: 11px; }
