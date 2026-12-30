@@ -302,7 +302,8 @@
     form.addEventListener("input", function (e) { if (e.target.name) setErr(e.target.name, ""); paintFoot(); });
     bindGrab(root.querySelector(".bw-head"), root.querySelector(".bw"));
     if (window.visualViewport) { visualViewport.addEventListener("resize", fitKeyboard); visualViewport.addEventListener("scroll", fitKeyboard); fitKeyboard(); }
-    requestAnimationFrame(function () { root.classList.add("is-in"); });
+    void root.offsetWidth;   /* اول پایین صفحه چیده شود تا بالا آمدنش دیده شود */
+    root.classList.add("is-in");
     var me = W;
     load().then(function () {
       if (W !== me) return;
@@ -429,7 +430,7 @@
     W = null;
     document.documentElement.classList.remove("bw-lock");
     w.root.classList.remove("is-in"); w.root.classList.add("is-out");
-    setTimeout(function () { w.root.remove(); }, 260);
+    setTimeout(function () { w.root.remove(); }, 420);
     function fin() {
       if (after) { after(); return; }
       if (w.done && w.o.onSaved) w.o.onSaved(); else if (w.o.onClose) w.o.onClose();
