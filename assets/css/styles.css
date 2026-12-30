@@ -1335,8 +1335,8 @@ input, textarea, select, button { font-feature-settings: "ss01"; }
 .pop-facts .pf-k { color: #8f8f8f; }
 /* ردیف تمام‌عرض زیر عکس (تاریخ و ساعت درگذشت در اطلاعیه) */
 .pop-facts.pop-facts-wide { margin-top: 0; padding-top: 8px; }
-.notice-sheet .pop-head { padding-bottom: 0; }
-.notice-sheet .pop-top .pop-facts { padding-bottom: 0; }
+.notice-sheet .pop-head, .past-sheet .pop-head { padding-bottom: 0; }
+.notice-sheet .pop-top .pop-facts, .past-sheet .pop-top .pop-facts { padding-bottom: 0; }
 .pop-facts.pop-facts-wide li { white-space: normal; }
 .pop-photo.nt-photo {
   flex: 0 0 42%; max-width: 168px; min-height: 0; aspect-ratio: 1 / 1.05; align-self: flex-start;

@@ -52,6 +52,7 @@
     events: {},                      /* key#i → {date,time,address,lat,lng,map_link,desc,notes[],photos[]} */
     bio: "", bio_photos: [], bio_layout: "one", bio_instagram: "", music: null,
     phone: "", melli: "", messengers: [], messenger_links: {}, relation: "", thanks: "", thanks_delay: 1,
+    past_death: null, burial_place: "",   /* ثبت سوگ سال‌های گذشته: {y, m?, d?} و محل آرامگاه */
     mode: "", quick_note: "",       /* mode: "" تا وقتی نوع ثبت انتخاب نشده */
     martyr: ""                       /* «شهید» | «شهیده» | "" */
   };
@@ -607,6 +608,12 @@
       return steps;
     }
 
+    /* سوگ سال‌های گذشته: فقط اطلاعات مهم، در یک مرحله */
+    if (data.mode === "past") {
+      steps.push({ title: "ثبت سوگ سال‌های گذشته", build: buildPastPanel });
+      return steps;
+    }
+
     /* ۱) تصویر و نام */
     steps.push({ title: "مشخصات درگذشته", build: function () {
       var p = el("section", "reg-panel");
@@ -983,7 +990,8 @@
   function buildModePicker() {
     var p = el("section", "reg-panel");
 
-    function card(mode, title, time, desc, icon) {
+    /* when: این گزینه برای چه موقعیتی است؛ desc: چه چیزی ثبت می‌شود */
+    function card(mode, title, time, when, desc, icon) {
       var b = el("button", "mode-card"); b.type = "button";
       b.innerHTML =
         '<span class="mc-top">' +
@@ -993,6 +1001,7 @@
           "</span>" +
           '<span class="mc-ico">' + icon + "</span>" +
         "</span>" +
+        '<span class="mc-when">' + esc(when) + "</span>" +
         '<span class="mc-desc">' + esc(desc) + "</span>";
       b.addEventListener("click", function () {
         data.mode = mode;
@@ -1003,12 +1012,19 @@
     }
 
     p.appendChild(card("quick", "ثبت سریع اطلاعیه سوگ", "زمان ثبت ۳۰ ثانیه",
-      "اگر هنوز زمان و مکان و جزییات مراسم مشخص نشده، همین حالا خبر فوت را ثبت و استوری کنید.",
+      "تازه درگذشته و زمان مراسم هنوز معلوم نیست",
+      "فقط خبر درگذشت را منتشر و استوری کنید؛ مراسم را بعداً اضافه می‌کنید.",
       SogIcon("zap", 26)));
 
     p.appendChild(card("full", "ثبت کامل سوگ", "زمان ثبت ۶ دقیقه",
-      "ثبت کامل اعم از زمان، مکان، نشانی و مراسم‌ها (خاکسپاری، ختم، چهلم، سالگرد و…).",
+      "زمان و مکان مراسم مشخص است",
+      "آگهی کامل با زمان و نشانی مراسم‌ها: خاکسپاری، ختم، چهلم، سالگرد و…",
       SogIcon("bookmark", 26)));
+
+    p.appendChild(card("past", "ثبت سوگ سال‌های گذشته", "زمان ثبت ۱ دقیقه",
+      "ماه‌ها یا سال‌ها پیش درگذشته است",
+      "بدون مراسم؛ فقط عکس، نام، تاریخ درگذشت و شهر، برای ماندن یاد او در سوگ.",
+      '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.4"/><path d="M3.5 3.8v4.6h4.6"/><path d="M12 7.6V12l3 1.9"/></svg>'));
 
     return p;
   }
@@ -1090,6 +1106,77 @@
     return p;
   }
 
+  /* ---------- سوگ سال‌های گذشته: یک مرحله، فقط اطلاعات مهم ---------- */
+  /* تاریخ درگذشت: سال لازم است؛ ماه و روز را اگر یادشان نیست خالی می‌گذارند */
+  function pastDateBox() {
+    var v = data.past_death = data.past_death || { y: 0, m: 0, d: 0 };
+    var box = el("div", "datetime-box");
+    var row = el("div", "date-row");
+    function sel(cls, ph) {
+      var s = document.createElement("select"); s.className = cls;
+      s.setAttribute("aria-label", ph + " درگذشت");
+      s.appendChild(new Option(ph, 0));
+      return s;
+    }
+    var yr = sel("sel-year", "سال"), mon = sel("sel-month", "ماه"), day = sel("sel-day", "روز");
+    for (var y = TODAY.y; y >= TODAY.y - 100; y--) yr.appendChild(new Option(faNum(y), y));
+    MONTHS.forEach(function (m, i) { mon.appendChild(new Option(m, i + 1)); });
+    function sync() {
+      v.y = +yr.value; v.m = +mon.value;
+      var len = v.m ? SogUtil.jalaliMonthLength(v.y || TODAY.y, v.m) : 0;
+      if (!v.m || v.d > len) v.d = 0;
+      while (day.options.length > 1) day.remove(1);
+      for (var d = 1; d <= len; d++) day.appendChild(new Option(faNum(d), d));
+      day.value = v.d; day.disabled = !v.m;
+    }
+    yr.value = v.y || 0; mon.value = v.m || 0;
+    sync();
+    yr.addEventListener("change", sync);
+    mon.addEventListener("change", sync);
+    day.addEventListener("change", function () { v.d = +day.value; });
+    row.appendChild(yr); row.appendChild(mon); row.appendChild(day);
+    box.appendChild(row);
+    return box;
+  }
+  /* «۱۳۸۲/۰۶/۱۵»، یا «۱۳۸۲/۰۶» و «۱۳۸۲» وقتی روز یا ماه معلوم نیست */
+  function pastDateText() {
+    var v = data.past_death || {};
+    if (!v.y) return "";
+    return faNum(v.y) + (v.m ? "/" + pad2(v.m) + (v.d ? "/" + pad2(v.d) : "") : "");
+  }
+  function pastDateError() {
+    var v = data.past_death || {};
+    if (!v.y) return "سال درگذشت را انتخاب کنید.";
+    if (v.y < TODAY.y) {
+      if (v.y < TODAY.y - 1 || !v.m) return "";
+    } else if (!v.m) return "برای درگذشت امسال، ماه را هم انتخاب کنید.";
+    var g = SogUtil.jalaliToGregorian(v.y, v.m, v.d || 1);
+    var days = (Date.now() - new Date(g.y, g.m - 1, g.d).getTime()) / 86400000;
+    if (days < 0) return "تاریخ درگذشت نمی‌تواند در آینده باشد.";
+    return days < 40 ? "این درگذشت کمتر از چهل روز پیش است؛ «ثبت سریع» یا «ثبت کامل» را انتخاب کنید." : "";
+  }
+
+  function buildPastPanel() {
+    var p = el("section", "reg-panel");
+    var slots = el("div", "photo-slots is-lead");
+    slots.appendChild(photoSlot(0, "انتخاب تصویر درگذشته"));
+    p.appendChild(field("تصویر درگذشته", true, slots));
+    p.appendChild(field("نام و نام خانوادگی درگذشته", true,
+      textInput("name", "نام و نام خانوادگی درگذشته را وارد کنید")));
+    p.appendChild(field("تاریخ درگذشت", true, pastDateBox(), "اگر ماه یا روز را به یاد ندارید، فقط سال کافی است."));
+    p.appendChild(field("شهر یا روستا", true, placeInput()));
+    p.appendChild(fieldRow(
+      field("نام پدر", false, textInput("father", "نام پدر")),
+      field("طایفه", false, textInput("father_tayefe", "نام طایفه"))
+    ));
+    p.appendChild(field("محل آرامگاه", false, textInput("burial_place", "مثال : بهشت آباد، قطعه ۱۲", { max: 120 })));
+    p.appendChild(martyrField());
+    if (!MELLI_DONE) p.appendChild(field("کد ملی ثبت‌کننده", true,
+      textInput("melli", "کد ملی ۱۰ رقمی ثبت‌کننده", { type: "tel", inputmode: "numeric", max: 10 }),
+      "برای جلوگیری از ثبت آگهی جعلی لازم است و در آگهی نمایش داده نمی‌شود."));
+    return p;
+  }
+
   /* ---------- ناوبری ---------- */
   var steps = buildSteps();
 
@@ -1106,7 +1193,7 @@
     paintProgress();
   }
 
-  var MODE_TITLE = { quick: "ثبت سریع اطلاعیه سوگ", full: "ثبت کامل سوگ" };
+  var MODE_TITLE = { quick: "ثبت سریع اطلاعیه سوگ", full: "ثبت کامل سوگ", past: "ثبت سوگ سال‌های گذشته" };
 
   function paintProgress() {
     var bar = document.querySelector(".reg-progress");
@@ -1246,9 +1333,10 @@
       if (!firstKey) firstKey = c.key;
       labels.push(c.name);
     });
-    if (data.mode === "quick") { labels = []; firstKey = ""; }
+    var isPast = data.mode === "past";
+    if (data.mode === "quick" || isPast) { labels = []; firstKey = ""; }
 
-    var ev = firstEventDate() || jToday();
+    var ev = isPast ? pastDateText() : (firstEventDate() || jToday());
     return {
       id: id,
       deceased_name: data.name || "",
@@ -1259,10 +1347,13 @@
       ceremony_type: firstKey || "",
       ceremony_labels: labels,
       is_notice: data.mode === "quick",
-      notice_text: data.quick_note || "",
+      /* سوگ سال‌های گذشته: مستقیم در بخش سال‌های گذشته می‌نشیند و فقط پاپ‌آپ دارد */
+      is_past: isPast,
+      burial_place: isPast ? String(data.burial_place || "").trim() : "",
+      notice_text: isPast ? "" : data.quick_note || "",
       death_year: parseInt(toEnNum(ev).split("/")[0], 10) || null,
       /* تاریخ کامل درگذشت: مبنای دوره‌های همدردی (ختم، چهلم، سالگرد) */
-      death_date: data.death && data.death.y && data.death.m && data.death.d
+      death_date: isPast ? ev : data.death && data.death.y && data.death.m && data.death.d
         ? faNum(+toEnNum(data.death.y)) + "/" + pad2(+toEnNum(data.death.m)) + "/" + pad2(+toEnNum(data.death.d)) : "",
       death_time: data.mode === "quick" && data.death && data.death.h != null
         ? pad2(+data.death.h) + ":" + pad2(+data.death.i || 0) : "",
@@ -1304,12 +1395,13 @@
     var r = [], nm = String(data.name || "").trim();
     if (nm.length < 3 || nm.length > 80) r.push("نام درگذشته نامعتبر");
     if (/[0-9۰-۹@#$%^&*<>{}]/.test(nm)) r.push("نماد یا عدد در نام");
-    var text = [nm, data.brief, data.quick_note, data.father, data.mother, data.applicant_name, JSON.stringify(data.events || {})]
+    var text = [nm, data.burial_place, data.brief, data.quick_note, data.father, data.mother, data.applicant_name, JSON.stringify(data.events || {})]
       .join(" ").toLowerCase().replace(/ي/g, "ی").replace(/ك/g, "ک");
     BOT_WORDS.forEach(function (w) { if (text.indexOf(w) !== -1) r.push("واژه‌ی نامناسب: " + w); });
     if (/(https?:\/\/|www\.|t\.me\/|wa\.me\/|instagram\.com|bit\.ly)/.test(text)) r.push("لینک بیرونی");
     if (/(.)\1{7,}/.test(text)) r.push("حروف تکراری");
-    var dy = data.death && parseInt(toEnNum(data.death.y), 10);
+    var dd = data.mode === "past" ? data.past_death : data.death;
+    var dy = dd && parseInt(toEnNum(dd.y), 10);
     if (dy && (dy > TODAY.y || dy < 1300)) r.push("تاریخ درگذشت نامعتبر");
     return r;
   }
@@ -1342,14 +1434,16 @@
     document.title = "ویرایش آگهی | سوگ";
   })();
   function submit() {
-    if (data.mode === "quick") {
+    if (data.mode === "quick" || data.mode === "past") {
       if (!data.photos[0]) { toast("تصویر درگذشته را انتخاب کنید."); return; }
       var nm = String(data.name || "").replace(/\s+/g, " ").trim();
       if (nm.split(" ").filter(Boolean).length < 2) {
         toast("نام و نام خانوادگی درگذشته را کامل وارد کنید."); return;
       }
+      var pe = data.mode === "past" ? pastDateError() : "";
+      if (pe) { toast(pe); return; }
       if (!String(data.city || "").trim()) { toast("شهر یا روستا را انتخاب کنید."); return; }
-      if (!String(data.quick_note || "").trim()) {
+      if (data.mode === "quick" && !String(data.quick_note || "").trim()) {
         toast("متن اطلاعیه را بنویسید یا یکی از متن‌های آماده را انتخاب کنید."); return;
       }
     }
@@ -1389,7 +1483,7 @@
         var pend = JSON.parse(localStorage.getItem("sog:pendingNotices")) || [];
         pend.push({ id: newId, name: data.name || "" });
         localStorage.setItem("sog:pendingNotices", JSON.stringify(pend));
-      } else {
+      } else if (data.mode === "full") {
         /* ثبت کامل: اگر اطلاعیه‌ای از همین دستگاه منتظر بود، تکمیل‌شده حساب
            می‌شود و شماره‌های ثبت‌شده به صف پیامک می‌روند. */
         lastNotified = notifyCompleted(data.name);
@@ -1434,6 +1528,8 @@
       sp.textContent = "آگهی ثبت شد و برای بررسی بیشتر به کارشناس سپرده شد؛ پس از تأیید منتشر می‌شود.";
     } else if (data.mode === "quick" && sp) {
       sp.textContent = "خبر درگذشت ثبت و همین حالا منتشر شد. هر وقت زمان خاکسپاری و بزرگداشت مشخص شد، از «آگهی‌های من» به همین آگهی اضافه کنید.";
+    } else if (data.mode === "past" && sp) {
+      sp.textContent = "در صفحه‌ی اصلی، بخش «سوگ‌های سال‌های گذشته»، زیر سال " + faNum(data.past_death.y) + " دیده می‌شود.";
     } else if (sp && lastNotified > 0) {
       sp.textContent = "آگهی تکمیل شد و به " + faNum(lastNotified) +
         " نفر که منتظر خبر مراسم بودند پیامک اطلاع‌رسانی ارسال می‌شود.";

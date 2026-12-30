@@ -403,15 +403,15 @@
 .reg-progress.is-plain #stepTitle { color: var(--text, #f0f0f0); font-weight: 700; }
 
 .mode-card {
-  display: flex; flex-direction: column; gap: 16px; width: 100%;
+  display: flex; flex-direction: column; gap: 6px; width: 100%;
   text-align: start; cursor: pointer;
   background: #1a1a1a; border: 1px solid transparent;
-  border-radius: 20px; padding: 20px; margin-bottom: 18px;
+  border-radius: 20px; padding: 18px 20px; margin-bottom: 14px;
   font-family: inherit; color: inherit;
 }
 .mode-card:active { border-color: var(--accent); }
 
-.mode-card .mc-top { display: flex; align-items: flex-start; gap: 14px; }
+.mode-card .mc-top { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 8px; }
 .mode-card .mc-head { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .mode-card .mc-title { font-size: 19px; font-weight: 700; color: var(--accent); line-height: 1.4; }
 .mode-card .mc-time {
@@ -424,8 +424,10 @@
   display: grid; place-items: center;
   background: rgba(217,154,91,.16); color: var(--accent);
 }
+/* «این گزینه برای چه موقعیتی است» — پررنگ‌ترین متن بعد از عنوان */
+.mode-card .mc-when { font-size: 15px; font-weight: 700; line-height: 1.7; color: var(--text, #f0f0f0); }
 .mode-card .mc-desc {
-  font-size: 14px; line-height: 2.1; color: var(--text-dim);
+  font-size: 13.5px; line-height: 1.9; color: var(--text-dim);
   text-align: start;
 }
 

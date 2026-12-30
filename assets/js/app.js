@@ -29,8 +29,9 @@
   // تاریخ شمسی «۱۴۰۵/۱۱/۲۹» → عدد قابل مقایسه ۱۴۰۵۱۱۲۹
   function jalaliNum(item) {
     var p = toEn(item.event_date_jalali || "").split("/");
-    if (p.length !== 3) return 0;
-    return parseInt(p[0], 10) * 10000 + parseInt(p[1], 10) * 100 + parseInt(p[2], 10);
+    /* سوگ سال‌های گذشته ممکن است ماه یا روز نداشته باشد */
+    if (p.length !== 3 && !item.is_past) return 0;
+    return (parseInt(p[0], 10) || 0) * 10000 + (parseInt(p[1], 10) || 0) * 100 + (parseInt(p[2], 10) || 0);
   }
 
   function el(tag, cls, html) {
@@ -963,6 +964,7 @@
           '<path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z" fill="currentColor"/></svg>' +
           '<span class="notice-shine">اطلاعیه درگذشت</span></span>')
       : null;
+    if (item.is_past) tags.appendChild(el("span", "tag", "سال‌های گذشته"));
     if (!notice) {
       (item.ceremony_labels || []).forEach(function (lbl) {
         var t = el("span", "tag", lbl);
@@ -1021,6 +1023,7 @@
 
   /* اطلاعیه‌ی سوگ سریع: مراسمی ثبت نشده است */
   function isNotice(item) {
+    if (item.is_past) return false;
     return !!item.is_notice || !(item.ceremony_labels && item.ceremony_labels.length);
   }
   /* آیا روی همین دستگاه شماره ثبت کرده‌ایم؟ */
@@ -1134,6 +1137,7 @@
 
   /* opts.past: مراسم برگزار شده (چهل روز گذشته) → اطلاعات اولیه + سپاسگزاری + پروفایل کامل */
   function openListingSheet(item, opts) {
+    if (item.is_past) { openPastSheet(item); return; }
     var past = !!(opts && opts.past);
     var url = "listing.html?id=" + encodeURIComponent(item.id);
     var back = el("div", "sheet-backdrop");
@@ -1265,7 +1269,108 @@
     requestAnimationFrame(function () { sheet.classList.add("is-in"); back.classList.add("is-in"); });
   }
 
+  /* ---------- سوگ سال‌های گذشته (ثبت‌شده از فرم کوتاه) ----------
+     صفحه‌ی تکی ندارد؛ همه‌ی اطلاعاتش در همین پاپ‌آپ پایین است. */
+  function pastDateWords(s) {
+    var q = toEn(s || "").split("/").map(Number);
+    if (!q[0]) return "";
+    return (q[2] ? toFa(q[2]) + " " : "") + (q[1] ? MONTHS[q[1] - 1] + " " : "") + (q[1] ? "" : "سال ") + toFa(q[0]);
+  }
+  function openPastSheet(item) {
+    var back = el("div", "sheet-backdrop");
+    var sheet = el("div", "notify-sheet pop-sheet ls-sheet past-sheet");
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-label", item.deceased_name);
+    var closed = false;
+    function done(viaPop) {
+      if (closed) return; closed = true;
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPop);
+      if (!viaPop && (history.state || {}).ls) history.back();
+      sheet.classList.remove("is-in"); back.classList.remove("is-in");
+      setTimeout(function () { sheet.remove(); back.remove(); document.body.style.overflow = ""; }, 200);
+    }
+    function onPop() { done(true); }
+    function onKey(e) { if (e.key === "Escape") done(); }
+
+    var dText = pastDateWords(item.death_date || item.event_date_jalali);
+    var ago = thisJYear() - (+item.death_year || 0);
+    var agoT = item.death_year && ago > 0 ? (ago === 1 ? "پارسال" : toFa(ago) + " سال پیش") : "";
+    sheet.innerHTML =
+      '<div class="pop-handle"></div>' +
+      '<div class="pop-panel">' +
+        '<div class="pop-card">' +
+          '<div class="pop-top">' +
+            '<div class="pop-head">' +
+              '<h3 class="pop-name">' + martyrTag(item) + esc(item.deceased_name) + "</h3>" +
+              popFacts([["فرزند", item.father], ["طایفه", item.tayefe], ["شهر", placeText(item)]]) +
+            "</div>" +
+            popPhoto(item) +
+          "</div>" +
+          '<ul class="pop-facts pop-facts-wide pop-death">' +
+            '<li><span class="pf-k">درگذشت</span> : ' + esc(dText) + "</li>" +
+            (agoT ? '<li class="pf-sep" aria-hidden="true"></li><li class="pf-posted">' + agoT + "</li>" : "") +
+          "</ul>" +
+          (item.burial_place ? '<div class="pop-sec"><div class="pop-sec-head">' + SogIcon("pin", 16) + "<span>آرامگاه</span></div>" +
+            '<p class="pop-thanks">' + esc(item.burial_place) + "</p></div>" : "") +
+        "</div>" +
+        '<div class="pop-acts"></div>' +
+      "</div>";
+
+    var acts = sheet.querySelector(".pop-acts");
+    var story = popAct(POP_ICON.share, "اشتراک / استوری", "is-share");
+    story.addEventListener("click", function () {
+      done();
+      SogStoryMaker.open({
+        deceased_name: item.deceased_name, photo: item.photo,
+        family: { father: { name: item.father || "", tayefe: item.tayefe || "" } }
+      }, {
+        label: "به یاد درگذشته", shareLabel: "استوری / اشتراک",
+        text: "به یاد " + item.deceased_name + " — سایت سوگ",
+        url: noticeUrl(item.id)
+      });
+    });
+    acts.appendChild(story);
+    var bm = popAct("", "");
+    function paintBm(on) {
+      bm.classList.toggle("is-on", on);
+      bm.querySelector(".pa-ic").innerHTML = popBookmark(on);
+      bm.querySelector(".pa-lbl").textContent = on ? "ذخیره شد" : "ذخیره";
+    }
+    paintBm(SogStore.isSaved(item.id));
+    bm.addEventListener("click", function () { paintBm(SogStore.toggleSaved(item.id)); renderFeed(); });
+    acts.appendChild(bm);
+
+    var x = el("button", "pop-close", CLOSE_HTML);
+    x.type = "button";
+    x.addEventListener("click", function () { done(); });
+    sheet.appendChild(x);
+
+    back.addEventListener("click", function () { done(); });
+    var y0 = null;
+    sheet.addEventListener("touchstart", function (e) { y0 = sheet.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    sheet.addEventListener("touchmove", function (e) {
+      if (y0 == null) return;
+      var dy = e.touches[0].clientY - y0;
+      if (dy > 0) sheet.style.transform = "translateY(" + dy + "px)";
+    }, { passive: true });
+    sheet.addEventListener("touchend", function (e) {
+      if (y0 == null) return;
+      var dy = e.changedTouches[0].clientY - y0; y0 = null;
+      sheet.style.transform = "";
+      if (dy > 90) done();
+    });
+    document.addEventListener("keydown", onKey);
+    history.pushState({ ls: 1 }, "");
+    window.addEventListener("popstate", onPop);
+    document.body.appendChild(back); document.body.appendChild(sheet);
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(function () { sheet.classList.add("is-in"); back.classList.add("is-in"); });
+  }
+
   function openNoticeSheet(item) {
+    if (item.is_past) { openPastSheet(item); return; }
     var back = el("div", "sheet-backdrop");
     var sheet = el("div", "notify-sheet notice-sheet");
     sheet.setAttribute("role", "dialog");
@@ -1488,6 +1593,7 @@
     return Math.floor((today.getTime() - ev.getTime()) / 86400000);
   }
   function stageOf(item) {
+    if (item.is_past) return "past";
     var d = daysPast(item);
     if (d < RECENT_DAYS) return "recent";
     if (d < FORTY_DAYS) return "forty";
@@ -1980,7 +2086,7 @@
   function archiveCard(it) {
     var a = el("div", "arc-card");
     a.setAttribute("role", "link"); a.tabIndex = 0;
-    var go = function () { SogStore.markSeen(it.id); location.href = "listing.html?id=" + encodeURIComponent(it.id); };
+    var go = function () { SogStore.markSeen(it.id); if (it.is_past) { openPastSheet(it); return; } location.href = "listing.html?id=" + encodeURIComponent(it.id); };
     a.addEventListener("click", go);
     a.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
     var ph = el("span", "arc-photo");
@@ -2086,7 +2192,8 @@
     placeText: placeText, martyrTag: martyrTag, citySlugFor: citySlugFor, addMyCities: addMyCities,
     open: function (item) {
       SogStore.markSeen(item.id);
-      if (isNotice(item)) openNoticeSheet(item);
+      if (item.is_past) openPastSheet(item);
+      else if (isNotice(item)) openNoticeSheet(item);
       else if (isCurrent(item)) openListingSheet(item);
       else location.href = "listing.html?id=" + encodeURIComponent(item.id);
     },
