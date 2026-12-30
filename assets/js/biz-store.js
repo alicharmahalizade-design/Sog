@@ -3,28 +3,58 @@
    در فهرست و صفحه‌ی تکی نمایش داده می‌شوند. در نسخه‌ی وردپرس به CPT «کسب‌وکار» ارسال می‌شوند. */
 (function (g) {
   var KEY = "sog:myBusinesses";
-  /* اشتراک: ماه اول رایگان، سپس تمدید ماهانه */
-  var PLAN = { trialDays: 30, monthDays: 30, price: 300000, priceLabel: "۳۰۰ هزار تومان" };
+  /* اشتراک: فقط مسجد رایگان است؛ بقیه ۳، ۶ یا ۱۲ ماهه بر اساس تعداد شهر.
+     first: مبلغ ۱، ۲، ۳… شهر به هزار تومان؛ more: هر شهر بعد از آن */
+  var FREE_CATS = ["masjed"], TRIAL_DAYS = 30;
+  var TERMS = [
+    { months: 3, label: "۳ ماهه", first: [800, 1400, 2000, 2500], more: 500 },
+    { months: 6, label: "۶ ماهه", first: [1400, 2400], more: 1000 },
+    { months: 12, label: "۱ ساله", first: [2400], more: 2000 }
+  ];
+  function term(months) { return TERMS.filter(function (t) { return t.months === +months; })[0] || TERMS[0]; }
+  /* مبلغ اشتراک به تومان */
+  function price(months, cities) {
+    var t = term(months), n = Math.max(1, cities | 0), k = t.first.length;
+    return (n <= k ? t.first[n - 1] : t.first[k - 1] + (n - k) * t.more) * 1000;
+  }
+  function toman(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "٬").replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }) + " تومان";
+  }
+  function isFree(b) { return !!b && FREE_CATS.indexOf(b.category_slug) !== -1; }
+  /* پایان اشتراک تازه: از پایان اعتبار فعلی (یا امروز) */
+  function extend(until, months) {
+    var d = new Date(Math.max(Date.now(), Number(until) || 0));
+    d.setMonth(d.getMonth() + +months); return d.getTime();
+  }
+  /* شهرهای کسب‌وکار؛ کسب‌وکارهای قدیمی فقط city دارند */
+  function cities(b) { return b.cities && b.cities.length ? b.cities : b.city ? [{ name: b.city, slug: b.city_slug || "" }] : []; }
+  function cityText(b) {
+    var n = cities(b).map(function (c) { return c.name; });
+    return n.length < 4 ? n.join("، ") : n.slice(0, 2).join("، ") + " و " + String(n.length - 2).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }) + " شهر دیگر";
+  }
   var DAY_MS = 86400000;
-  /* کسب‌وکارهای قدیمی‌تر که هنوز تاریخ اعتبار ندارند: یک ماه از روز ثبت */
+  /* کسب‌وکارهایی که پیش از اشتراک ثبت شده‌اند: همان یک ماه وعده‌داده‌شده از روز ثبت */
   function withPlan(b) {
-    if (b && b.mine && !b.paid_until) b.paid_until = (b.created_at || Date.now()) + PLAN.trialDays * DAY_MS;
+    if (b && b.mine && b.paid_until == null && !isFree(b)) b.paid_until = (b.created_at || Date.now()) + TRIAL_DAYS * DAY_MS;
     return b;
   }
   function all() { try { return JSON.parse(localStorage.getItem(KEY) || "[]").map(withPlan); } catch (e) { return []; } }
-  /* وضعیت اشتراک؛ کسب‌وکارهای نمونه‌ی سایت (بدون paid_until) همیشه فعال‌اند */
+  /* وضعیت اشتراک. paid_until: نبود = نمونه‌ی سایت (همیشه فعال)، صفر = هنوز پرداخت نشده */
   function plan(b, until) {
+    if (isFree(b)) return { active: true, free: true };
     until = until || (b && b.paid_until);
-    if (!until) return { active: true, none: true };
+    if (until == null) return { active: true, none: true };
+    if (!until) return { active: false, unpaid: true, daysLeft: 0 };
     var left = Math.ceil((until - Date.now()) / DAY_MS);
-    var trial = !b.renewed_at && until <= (b.created_at || 0) + (PLAN.trialDays + 1) * DAY_MS;
+    var trial = !b.renewed_at && until <= (b.created_at || 0) + (TRIAL_DAYS + 1) * DAY_MS;
     return { active: left > 0, until: until, daysLeft: Math.max(0, left), trial: trial };
   }
   function faDate(ms) {
     var d = new Date(ms), j = g.SogUtil ? g.SogUtil.gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate()) : null;
     if (!j) return d.toLocaleDateString("fa-IR");
     var M = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
-    return String(j.d).replace(/\d/g, function (x) { return "۰۱۲۳۴۵۶۷۸۹"[x]; }) + " " + M[j.m - 1];
+    var now = new Date(), y = g.SogUtil.gregorianToJalali(now.getFullYear(), now.getMonth() + 1, now.getDate()).y;
+    return (j.d + " " + M[j.m - 1] + (j.y !== y ? " " + j.y : "")).replace(/\d/g, function (x) { return "۰۱۲۳۴۵۶۷۸۹"[x]; });   /* سال فقط وقتی امسال نیست */
   }
   function save(list) {
     try { localStorage.setItem(KEY, JSON.stringify(list)); return true; }
@@ -102,7 +132,8 @@
     });
   }
   g.SogBizStore = {
-    PLAN: PLAN, plan: plan, faDate: faDate, DAY_MS: DAY_MS,
+    TERMS: TERMS, term: term, price: price, toman: toman, isFree: isFree, extend: extend, cities: cities, cityText: cityText,
+    plan: plan, faDate: faDate, DAY_MS: DAY_MS,
     storyImage: storyImage,
     putMedia: putMedia, mediaURL: mediaURL, delMedia: delMedia, resolve: resolve,
     resolveAll: function (list) { return Promise.all((list || []).map(resolve)); },

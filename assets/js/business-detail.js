@@ -297,7 +297,7 @@
     hi.appendChild(el("div", "bp-name", esc(b.name) + " " + SogUtil.badge(b)));
     var sub = el("div", "bp-sub");
     sub.innerHTML = '<span class="bp-rating">' + STAR + " " + esc(b.rating) + ' <span style="color:var(--text-mute)">(' + esc(b.reviews) + ' نظر)</span></span>' +
-      '<span class="dot"></span>' + esc(b.category_name) + '<span class="dot"></span>' + esc(b.city);
+      '<span class="dot"></span>' + esc(b.category_name) + '<span class="dot"></span>' + esc(SogBizStore.cityText(b));
     hi.appendChild(sub);
     head.appendChild(logo); head.appendChild(hi);
     root.appendChild(head);

@@ -1,6 +1,16 @@
 {
   "categories": [
     {
+      "slug": "masjed",
+      "name": "مسجد",
+      "icon": "mosque"
+    },
+    {
+      "slug": "talar",
+      "name": "تالار و رستوران",
+      "icon": "food"
+    },
+    {
       "slug": "qari",
       "name": "قاری قرآن",
       "icon": "quran"

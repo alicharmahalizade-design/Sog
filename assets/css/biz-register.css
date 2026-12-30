@@ -80,21 +80,38 @@
 .br-audio .sp { margin-bottom: 0; }
 .br-mine-btn.story { color: var(--accent); border-color: rgba(217,154,91,.5); }
 
-/* ===== اشتراک: ماه اول رایگان، سپس ماهانه ===== */
-.br-plan {
-  margin: 0 0 16px; padding: 16px; border-radius: 16px;
-  background: rgba(217,154,91,.12);
-  border: 1px solid rgba(217,154,91,.35);
-  display: flex; flex-direction: column; gap: 8px;
+/* ===== اشتراک: مسجد رایگان، بقیه ۳/۶/۱۲ ماهه بر اساس تعداد شهر ===== */
+.br-free-note { margin: 0 4px 16px; font-size: 13px; line-height: 2; color: var(--text-dim); }
+.br-free-note b { color: var(--accent); }
+.br-city {
+  width: 100%; min-height: 48px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #242424; border: 1px solid #2e2e2e; border-radius: 12px; color: var(--text); font: inherit; font-size: 14px; line-height: 1.8; text-align: start; cursor: pointer;
 }
-.br-plan-badge {
-  align-self: flex-start; height: 24px; padding: 0 8px; border-radius: 8px;
-  display: inline-flex; align-items: center; font-size: 11px; font-weight: 700;
-  background: var(--accent); color: #1a1206;
+.br-city.is-empty span { color: var(--text-mute); }
+.br-city svg { flex: none; color: var(--text-dim); }
+.field.has-err .br-city { border-color: #e06060; }
+.br-term-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.br-term {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border: 1.5px solid transparent; border-radius: 14px;
+  background: #242424; color: var(--text); font: inherit; cursor: pointer;
 }
-.br-plan b { font-size: 15px; line-height: 24px; color: var(--text); }
-.br-plan p { margin: 0; font-size: 12.5px; line-height: 22px; color: var(--text-dim); }
-.br-plan strong { color: var(--accent); }
+.br-term b { font-size: 13.5px; }
+.br-term span { margin-top: 4px; font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+.br-term small { font-size: 11px; color: var(--text-mute); }
+.br-term.is-on { border-color: var(--accent); background: #33291d; }
+.br-term.is-on b, .br-term.is-on span { color: var(--accent); }
+.br-step { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px; padding-inline-start: 14px; border-radius: 14px; background: #242424; font-size: 13.5px; }
+.br-step span { flex: 1 1 auto; }
+.br-step output { min-width: 40px; text-align: center; font-size: 17px; font-weight: 700; color: var(--accent); }
+.br-step button { width: 44px; height: 40px; border: 0; border-radius: 10px; background: #333; color: var(--text); font: inherit; font-size: 19px; font-weight: 700; cursor: pointer; }
+.br-step button:disabled { opacity: .35; }
+.br-sum { display: flex; justify-content: space-between; align-items: center; margin: 14px 4px 0; font-size: 13px; color: var(--text-dim); }
+.br-sum b { font-size: 16px; color: var(--text); }
+.br-more, .br-plan-foot { margin: 4px 4px 0; font-size: 12px; line-height: 1.9; color: var(--text-mute); }
+.br-plan-foot { margin: 10px 4px 14px; }
+.br-pay { margin-bottom: 12px; border: 0; background: var(--accent); color: #1a1206; border-radius: 12px; padding: 13px 22px; font: inherit; font-weight: 700; cursor: pointer; }
+.br-pay[hidden] { display: none; }
+.br-pay:not([hidden]) + a { background: #2e2e2e; color: var(--text); }
 .br-plan-note { color: var(--accent) !important; font-weight: 700; }
 
 .br-plan-strip {
@@ -132,14 +149,7 @@
 .br-renew.is-in .br-renew-card { transform: none; }
 .br-renew-handle { display: block; width: 40px; height: 4px; border-radius: 2px; background: #434343; margin: 0 auto 12px; }
 .br-renew-card h3 { margin: 0 0 12px; font-size: 16px; line-height: 24px; color: var(--text); }
-.br-renew-plan {
-  display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; margin-bottom: 8px;
-  border: 1px solid var(--accent); background: rgba(217,154,91,.1);
-}
-.br-renew-plan div { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
-.br-renew-plan b { font-size: 14px; color: var(--text); }
-.br-renew-plan small { font-size: 11px; color: var(--text-mute); }
-.br-renew-plan strong { font-size: 15px; color: var(--accent); white-space: nowrap; }
+.br-renew-box { margin-bottom: 8px; }
 .br-renew-row { display: flex; justify-content: space-between; margin: 0; padding: 8px 4px; font-size: 13px; color: var(--text-dim); border-bottom: 1px solid #2e2e2e; }
 .br-renew-row b { color: var(--text); }
 .br-renew-note { margin: 12px 0; font-size: 12px; line-height: 20px; color: var(--text-mute); }

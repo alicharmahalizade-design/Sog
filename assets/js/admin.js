@@ -820,7 +820,8 @@
       var f = P.form || {}, ad = P.ad || {}, biz = P.biz || {};
       var photo = isBiz ? (biz.logo || "assets/img/logo.png") : (ad.photo || (f.photos || []).filter(Boolean)[0] || "assets/img/portrait-1.svg");
       var rows = isBiz
-        ? [["دسته", biz.category_name], ["شهر", biz.city], ["مدیر", biz.manager], ["تلفن", fa(biz.phone || "")],
+        ? [["دسته", biz.category_name], ["شهر", SogBizStore.cities(biz).map(function (c) { return c.name; }).join("، ")],
+           ["اشتراک", SogBizStore.isFree(biz) ? "مسجد · رایگان" : planText(biz.order || biz.plan || {}, SogBizStore.cities(biz).length)], ["مدیر", biz.manager], ["تلفن", fa(biz.phone || "")],
            ["نشانی", biz.address], ["قیمت", biz.price_from], ["تصاویر", fa((biz.gallery || []).length)], ["نوا", fa((biz.audio || []).length)]]
         : [["تولد", dateTxt(f.birth)], ["وفات", dateTxt(f.death)], ["پدر", f.father], ["مادر", f.mother],
            ["ثبت‌کننده", f.applicant_name], ["تلفن", fa(f.phone || "")], ["کد ملی", fa(f.melli || "")],
@@ -850,6 +851,13 @@
         var pubId = String((isBiz ? biz.id : ad.id) || ((isBiz ? "b" : "s") + sub.id));
         var data = Object.assign({}, isBiz ? biz : ad);
         delete data.id; delete data.pending; delete data.is_mine; delete data.mine;
+        if (isBiz) {
+          /* تاریخ اعتبار را فقط مدیر تعیین می‌کند، نه چیزی که از مرورگر کاربر آمده */
+          var old = dbItems(D.db.businesses).filter(function (x) { return String(x.id) === pubId; })[0];
+          ["paid_until", "renewed_at", "plan"].forEach(function (k) { delete data[k]; if (old && old[k] != null) data[k] = old[k]; });
+          if (SogBizStore.isFree(data)) { delete data.paid_until; delete data.order; }
+          else if (data.paid_until == null) data.paid_until = 0;
+        }
         if (!isBiz && !data.city_slug && data.city) data.city_slug = slugFor(data.city);
         DB.upsert(isBiz ? "businesses" : "listings", { id: pubId, data: data, status: "published" })
           .then(function () {
@@ -968,7 +976,7 @@
     formModal("ویرایش کسب‌وکار", [
       { k: "name", l: "نام", value: b.name, req: true },
       { k: "category_slug", l: "دسته", type: "select", options: cats.length ? cats : [[b.category_slug, b.category_name]], value: b.category_slug },
-      { k: "city", l: "شهر", type: "select", options: cityOptions(), value: b.city },
+      { k: "city", l: "شهر", type: "select", options: (function (o) { return !b.city || o.some(function (x) { return x[0] === b.city; }) ? o : [[b.city, b.city]].concat(o); })(cityOptions()), value: b.city },
       { k: "phone", l: "تلفن", value: b.phone },
       { k: "address", l: "نشانی", value: b.address },
       { k: "price_from", l: "قیمت", value: b.price_from },
@@ -979,24 +987,41 @@
       var cat = D.categories.filter(function (c) { return c.slug === v.category_slug; })[0];
       var o = S.businesses[b.id] || {};
       o.edits = Object.assign(o.edits || {}, v, { city_slug: slugFor(v.city), phone: fa(v.phone), category_name: cat ? cat.name : b.category_name });
+      if (v.city === b.city) o.edits.city_slug = b.city_slug;
+      else if (b.cities) o.edits.cities = [{ name: v.city, slug: slugFor(v.city) }].concat(b.cities.slice(1).filter(function (c) { return c.name !== v.city; }));
       S.businesses[b.id] = o;
       save("کسب‌وکار «" + v.name + "» ویرایش شد");
       refresh();
     });
   }
-  /* اشتراک کسب‌وکار: ماه اول رایگان، سپس تمدید ماهانه (پس از دریافت پرداخت، مدیر تمدید می‌کند) */
+  /* اشتراک کسب‌وکار: مسجد رایگان، بقیه ۳/۶/۱۲ ماهه (پس از دریافت پرداخت، مدیر فعال یا تمدید می‌کند) */
+  function planText(o, n) {
+    return SogBizStore.term(o.months).label + " · " + fa(n) + " شهر · " + SogBizStore.toman(SogBizStore.price(o.months, n));
+  }
   function planPill(b) {
-    if (!b.paid_until || !window.SogBizStore) return "";
     var p = SogBizStore.plan(b);
+    if (p.none) return "";
+    if (p.free) return ' <span class="ad-pill is-ok">مسجد · رایگان</span>';
+    if (p.unpaid) return ' <span class="ad-pill is-warn">در انتظار پرداخت' + (b.order ? " · " + esc(planText(b.order, b.order.n)) : "") + "</span>";
     if (!p.active) return ' <span class="ad-pill is-bad">اشتراک تمام شده</span>';
     return ' <span class="ad-pill is-' + (p.daysLeft <= 5 ? "warn" : "info") + '">' + (p.trial ? "ماه رایگان" : "اشتراک") + " تا " + SogBizStore.faDate(p.until) + "</span>";
   }
   function renewBiz(b) {
-    var P = SogBizStore.PLAN;
-    var until = Math.max(Date.now(), Number(b.paid_until) || 0) + P.monthDays * SogBizStore.DAY_MS;
-    confirmBox("اشتراک «" + b.name + "» تا " + SogBizStore.faDate(until) + " تمدید شود؟ (" + P.priceLabel + ")", "تمدید", function () {
-      var msg = "اشتراک «" + b.name + "» تا " + SogBizStore.faDate(until) + " تمدید شد";
-      var patch = { paid_until: until, renewed_at: Date.now() };
+    var P = SogBizStore, o0 = b.order || b.plan || {}, n0 = Math.max(o0.n || 1, P.cities(b).length);
+    formModal((P.plan(b).unpaid ? "فعال‌سازی" : "تمدید") + " اشتراک «" + b.name + "»", [
+      { k: "months", l: "مدت", type: "select", options: P.TERMS.map(function (t) { return [t.months, t.label]; }), value: o0.months || 3 },
+      { k: "n", l: "تعداد شهر", type: "number", value: n0, req: true, hint: "شهرهای فعلی: " + P.cities(b).map(function (c) { return c.name; }).join("، ") }
+    ], "ادامه", function (v) {
+      var months = +v.months, n = parseInt(en(v.n), 10);
+      if (!(n >= P.cities(b).length && n <= 500)) { toast("تعداد شهر از شهرهای ثبت‌شده کمتر است یا درست نیست."); return false; }
+      setTimeout(function () { confirmRenew(b, months, n); }, 0);
+    });
+  }
+  function confirmRenew(b, months, n) {
+    var until = SogBizStore.extend(b.paid_until, months), sum = SogBizStore.price(months, n);
+    confirmBox("مبلغ " + SogBizStore.toman(sum) + " دریافت شد؟ اشتراک " + SogBizStore.term(months).label + " «" + b.name + "» برای " + fa(n) + " شهر، تا " + SogBizStore.faDate(until) + " فعال می‌شود.", "دریافت شد، فعال کن", function () {
+      var msg = "اشتراک «" + b.name + "» (" + planText({ months: months }, n) + ") تا " + SogBizStore.faDate(until) + " فعال شد";
+      var patch = { paid_until: until, renewed_at: Date.now(), plan: { months: months, n: n, price: sum }, order: null };
       if (DB && b._live) {
         var data = {};
         Object.keys(b).forEach(function (k) { if (k.charAt(0) !== "_" && k !== "id") data[k] = b[k]; });
@@ -1026,7 +1051,7 @@
           '<div class="ad-row-main"><div class="ad-row-title">' + esc(b.name) +
           (b.verified ? ' <span class="ad-pill is-ok">تأییدشده</span>' : "") + (b.featured ? ' <span class="ad-pill is-info">ویژه</span>' : "") +
           (b._user ? ' <span class="ad-pill is-warn">ثبت کاربر</span>' : "") + (b._auto ? ' <span class="ad-pill is-bad">پنهان با گزارش</span>' : "") + planPill(b) + "</div>" +
-          '<div class="ad-row-sub">' + esc(b.category_name) + " · " + esc(b.city) + " · " + esc(b.phone || "") + "</div></div>";
+          '<div class="ad-row-sub">' + esc(b.category_name) + " · " + esc(SogBizStore.cityText(b)) + " · " + esc(b.phone || "") + "</div></div>";
         var acts = el("div", "ad-row-acts");
         var setB = function (patch, msg) {
           var o = S.businesses[b.id] || {};
@@ -1042,7 +1067,7 @@
             setB({ verified: !b.verified }, "کسب‌وکار «" + b.name + (b.verified ? "» از حالت تأیید خارج شد" : "» تأیید شد"));
           }));
         }
-        if (b.paid_until && b._status !== "deleted") acts.appendChild(actBtn("تمدید یک ماه", "is-ok", function () { renewBiz(b); }));
+        if (b.paid_until != null && !SogBizStore.isFree(b) && b._status !== "deleted") acts.appendChild(actBtn(SogBizStore.plan(b).unpaid ? "فعال‌سازی اشتراک" : "تمدید اشتراک", "is-ok", function () { renewBiz(b); }));
         if (b._status === "published") acts.appendChild(actBtn("مخفی", "", function () { setB({ status: "hidden" }, "کسب‌وکار «" + b.name + "» مخفی شد"); }));
         if (b._status !== "published") acts.appendChild(actBtn(b._status === "deleted" ? "بازگردانی" : "انتشار", "is-ok", function () { setB({ status: "published" }, "کسب‌وکار «" + b.name + "» منتشر شد"); }));
         if (b._status !== "deleted") acts.appendChild(actBtn("حذف", "is-danger", function () {

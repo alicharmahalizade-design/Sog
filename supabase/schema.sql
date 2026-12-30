@@ -79,8 +79,8 @@ drop policy if exists "listings: admin writes" on public.listings;
 create policy "listings: admin writes" on public.listings
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "businesses: public reads published" on public.businesses;
--- اشتراک: ماه اول رایگان، سپس تمدید ماهانه. data.paid_until (میلی‌ثانیه) که بگذرد،
--- کسب‌وکار برای عموم دیده نمی‌شود تا مدیر تمدیدش کند. کسب‌وکار بدون paid_until همیشه فعال است.
+-- اشتراک: مسجد رایگان، بقیه ۳/۶/۱۲ ماهه. data.paid_until (میلی‌ثانیه؛ صفر = هنوز پرداخت نشده) که
+-- گذشته باشد، کسب‌وکار برای عموم دیده نمی‌شود تا مدیر فعالش کند. بدون paid_until (مسجد) همیشه فعال است.
 create policy "businesses: public reads published" on public.businesses
   for select to anon, authenticated using (
     public.is_admin() or (

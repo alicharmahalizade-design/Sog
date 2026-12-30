@@ -20,6 +20,7 @@
     candle: SogIcon("candle", 26),
     mic: SogIcon("reciter", 26),
     grid: SogIcon("grid", 26),
+    mosque: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4V2"/><path d="M5 13c0-4.5 4.2-5.8 7-9 2.8 3.2 7 4.5 7 9"/><path d="M3 13h18"/><path d="M5 13v9"/><path d="M19 13v9"/><path d="M3 22h18"/><path d="M10 22v-4a2 2 0 0 1 4 0v4"/></svg>',
     all: SogIcon("biz", 26)
   };
   var STAR = SogIcon("star", 14);
@@ -68,7 +69,7 @@
     if (!inCity(b)) return false;
     if (state.category && b.category_slug !== state.category) return false;
     if (state.query) {
-      var hay = normalize(b.name + " " + b.category_name + " " + b.city + " " + (b.services || []).join(" "));
+      var hay = normalize(b.name + " " + b.category_name + " " + SogBizStore.cityText(b) + " " + (b.services || []).join(" "));
       var q = normalize(state.query);
       if (q && hay.indexOf(q) === -1) return false;
     }
@@ -135,7 +136,7 @@
   function inQuery(b) {
     if (!state.query) return true;
     var q = normalize(state.query);
-    return !q || normalize(b.name + " " + b.category_name + " " + b.city + " " + (b.services || []).join(" ")).indexOf(q) !== -1;
+    return !q || normalize(b.name + " " + b.category_name + " " + SogBizStore.cityText(b) + " " + (b.services || []).join(" ")).indexOf(q) !== -1;
   }
   function pool() { return DATA.businesses.filter(function (b) { return inCity(b) && inQuery(b); }); }
   function subsOf(slug) {
@@ -231,7 +232,7 @@
       icon: svg('<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>') },
     { key: "rent", title: "اجاره تجهیزات مراسم", sub: "میز ، صندلی ، سیستم صوتی ، بخاری ، کولر ، پنکه مه پاش", cats: ["tashrifat"],
       icon: svg('<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/>') },
-    { key: "hall", title: "رزرو مسجد ، تالار پذیرایی ، رستوران", sub: "سالن پذیرایی ( با مهماندار )", cats: [],
+    { key: "hall", title: "رزرو مسجد ، تالار پذیرایی ، رستوران", sub: "سالن پذیرایی ( با مهماندار )", cats: ["masjed", "talar"],
       icon: svg('<path d="M12 4V2"/><path d="M5 13c0-4.5 4.2-5.8 7-9 2.8 3.2 7 4.5 7 9"/><path d="M3 13h18"/><path d="M5 13v9"/><path d="M19 13v9"/><path d="M3 22h18"/><path d="M10 22v-4a2 2 0 0 1 4 0v4"/>') },
     { key: "transport", title: "آمبولانس و سرویس میهمانان", sub: "رفت و برگشت میهمانان ، ون تشریفات ، اتوبوس ، مینی بوس", cats: ["taxi"],
       icon: svg('<path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/><path d="M8 8v4"/><path d="M9 18h6"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>') },
@@ -463,7 +464,7 @@
         e.innerHTML = '<span class="sv-empty-ic">' + SogIcon("biz", 22) + "</span><p>" +
           (items.length ? "برای این زیرشاخه کسب‌وکاری پیدا نشد." :
             "هنوز کسب‌وکاری در این بخش" + (state.sel.length ? " در " + esc(cityNames()) : "") + " ثبت نشده است.") + "</p>";
-        var reg = el("a", "sv-empty-cta", "کسب‌وکار این حوزه را دارید؟ ثبت رایگان");
+        var reg = el("a", "sv-empty-cta", g.key === "hall" ? "مسجد، تالار یا رستوران دارید؟ ثبت کنید (مسجد رایگان)" : "کسب‌وکار این حوزه را دارید؟ ثبت کنید");
         reg.href = "biz-register.html";
         e.appendChild(reg);
         list.appendChild(e);
@@ -482,7 +483,7 @@
     go.innerHTML = '<span class="sv-av" style="' + bg(b.logo) + '"></span>' +
       '<span class="sv-tx"><b><span class="sv-nm">' + esc(b.name) + "</span>" + SogUtil.badge(b) + "</b>" +
       '<span class="sv-meta">' + (b.rating ? '<span class="sv-rate">' + STAR + esc(b.rating) + "</span>" : "") +
-        '<span class="sv-dot"></span><span>' + esc(b.city || "") + "</span>" +
+        '<span class="sv-dot"></span><span>' + esc(SogBizStore.cityText(b)) + "</span>" +
         (b.price_from ? '<span class="sv-dot"></span><span class="sv-price">' + esc(b.price_from) + "</span>" : "") + "</span></span>";
     go.addEventListener("click", function () { showQuick(b); });
     row.appendChild(go);
@@ -525,7 +526,7 @@
       scroll.appendChild(el("p", "gs-svcs", esc(b.services.join("، "))));
     }
     var facts = el("div", "gs-facts");
-    if (b.address || b.city) facts.innerHTML += '<div class="gs-fact">' + SogIcon("pin", 16) + "<span>" + esc(b.address || b.city) + "</span></div>";
+    if (b.address || b.city) facts.innerHTML += '<div class="gs-fact">' + SogIcon("pin", 16) + "<span>" + esc(b.address || SogBizStore.cityText(b)) + "</span></div>";
     if (b.hours) facts.innerHTML += '<div class="gs-fact">' + SogIcon("clock", 16) + "<span>" + esc(b.hours) + "</span></div>";
     if (facts.innerHTML) scroll.appendChild(facts);
 
@@ -572,7 +573,7 @@
         '<div class="bh-spot-id">' +
           '<span class="bh-logo' + (story ? " has-story" : "") + '" style="' + bg(b.logo) + '"></span>' +
           '<span class="bh-spot-name"><b>' + esc(b.name) + "</b>" +
-          "<small>" + esc(b.category_name) + " · " + esc(b.city) + "</small></span>" +
+          "<small>" + esc(b.category_name) + " · " + esc(SogBizStore.cityText(b)) + "</small></span>" +
           '<span class="bh-rate">' + STAR + esc(b.rating || "—") + "</span>" +
         "</div>" +
       "</div>" +
@@ -598,7 +599,7 @@
       '<div class="bh-tile-body">' +
         '<b class="bh-tile-name"><span>' + esc(b.name) + "</span>" + SogUtil.badge(b) + "</b>" +
         '<span class="bh-tile-meta"><span class="bh-rate">' + STAR + esc(b.rating || "—") + "</span>" +
-        '<span class="bh-dot"></span><span>' + esc(b.city) + "</span></span>" +
+        '<span class="bh-dot"></span><span>' + esc(SogBizStore.cityText(b)) + "</span></span>" +
         '<span class="bh-tile-price">' + esc(b.price_from || "تماس بگیرید") + "</span>" +
       "</div>";
     t.addEventListener("click", function (e) {
@@ -625,8 +626,8 @@
     var a = el("a", "bh-join");
     a.href = "biz-register.html";
     a.innerHTML = '<span class="bh-join-ic">' + SogIcon("biz", 24) + "</span>" +
-      '<span class="bh-join-tx"><b>کسب‌وکار مراسم دارید؟</b><small>ماه اول رایگان؛ سپس ماهانه ۳۰۰ هزار تومان</small></span>' +
-      '<span class="bh-join-go">ثبت رایگان</span>';
+      '<span class="bh-join-tx"><b>کسب‌وکار مراسم دارید؟</b><small>اشتراک از ' + SogBizStore.toman(SogBizStore.price(3, 1)) + '؛ ثبت مسجد رایگان</small></span>' +
+      '<span class="bh-join-go">ثبت</span>';
     return a;
   }
 
@@ -698,7 +699,7 @@
         "</span>" +
         '<div class="bh-item-info">' +
           '<b class="bh-item-name"><span>' + esc(b.name) + "</span>" + SogUtil.badge(b) + "</b>" +
-          '<span class="bh-item-meta">' + esc(b.category_name) + '<span class="bh-dot"></span>' + esc(b.city) + "</span>" +
+          '<span class="bh-item-meta">' + esc(b.category_name) + '<span class="bh-dot"></span>' + esc(SogBizStore.cityText(b)) + "</span>" +
           '<span class="bh-item-meta"><span class="bh-rate">' + STAR + esc(b.rating || "—") + "</span>" +
             '<i class="bh-rev">(' + esc(b.reviews || "۰") + " نظر)</i>" +
             (b.price_from ? '<span class="bh-dot"></span><span class="bh-price">' + esc(b.price_from) + "</span>" : "") + "</span>" +

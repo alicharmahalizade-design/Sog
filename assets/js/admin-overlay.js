@@ -142,7 +142,8 @@
       return x;
     }).filter(function (b) {
       /* اشتراک تمام‌شده: از فهرست عمومی و استوری‌ها بیرون می‌رود (اطلاعات می‌ماند) */
-      return !b.paid_until || Number(b.paid_until) > now;
+      /* صفر = هنوز پرداخت نشده؛ نبودِ تاریخ = نمونه‌ی سایت؛ مسجد رایگان است */
+      return b.paid_until == null || b.category_slug === "masjed" || Number(b.paid_until) > now;
     });
     return json;
   }

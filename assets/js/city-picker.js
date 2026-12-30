@@ -1,6 +1,7 @@
 /* سوگ — شهرها و روستاهای انتخابی کاربر، مشترک بین «آگهی‌ها» و «کسب‌وکار».
    انتخاب در sog:selCities می‌ماند؛ هر دو صفحه همان را می‌خوانند و با همین صفحه عوض می‌کنند.
    SogCity.open({ multi, slugFor, onChange(list), toast }) ، SogCity.matches(sel, item) ، SogCity.label(list)
+   opts.form: انتخاب برای یک فرم؛ فقط شهر، بدون دست زدن به شهرهای کاربر. initial: فهرست فعلی، max: سقف تعداد، title، sub
    انتخاب: { slug, name, province } شهر ، { isProvince, name, cities } کل استان ،
    { village, name, county, province, cities } روستا (cities: شهرهای همان شهرستان). فهرست روستاها از place-picker.js */
 (function () {
@@ -36,8 +37,12 @@
     if (sel.slug && item.city_slug && sel.slug === item.city_slug) return true;
     return normalize(sel.name || "") === normalize(item.city || "");
   }
-  /* کسب‌وکار روستا ندارد: برای روستا، کسب‌وکارهای شهرستان خودش می‌آید */
+  /* کسب‌وکار می‌تواند چند شهر داشته باشد (cities). روستا ندارد: برای روستا، کسب‌وکارهای شهرستان خودش می‌آید */
   function serves(sel, biz) {
+    if (biz.cities && biz.cities.length) return biz.cities.some(function (c) { return servesOne(sel, { city: c.name, city_slug: c.slug }); });
+    return servesOne(sel, biz);
+  }
+  function servesOne(sel, biz) {
     if (!sel || !sel.village) return matches(sel, biz);
     var n = normalize(biz.city || "");
     return !!n && [sel.county].concat(sel.cities || []).some(function (c) { return normalize(c) === n; });
@@ -58,13 +63,13 @@
 
     var head = el("div", "cob-head");
     head.innerHTML =
-      '<h1>' + (opts.multi ? "انتخاب شهر و روستا" : "شهر یا روستای شما") + '</h1>' +
-      '<p>چند شهر و روستا یا کل یک استان را انتخاب کنید.</p>';
+      '<h1>' + esc(opts.title || (opts.multi ? "انتخاب شهر و روستا" : "شهر یا روستای شما")) + '</h1>' +
+      '<p>' + esc(opts.sub || "چند شهر و روستا یا کل یک استان را انتخاب کنید.") + '</p>';
 
     var search = el("div", "cob-search");
     search.innerHTML = SogIcon("search", 20).replace("<svg ", '<svg class="search-icon" ');
     var input = document.createElement("input");
-    input.type = "search"; input.placeholder = "جستجوی شهر، روستا یا استان…";
+    input.type = "search"; input.placeholder = opts.form ? "جستجوی شهر یا استان…" : "جستجوی شهر، روستا یا استان…";
     input.setAttribute("aria-label", "جستجوی شهر، روستا یا استان");
     search.appendChild(input);
 
@@ -77,13 +82,14 @@
 
     /* انتخاب‌های همین صفحه (از انتخاب فعلی کاربر شروع می‌شود) */
     var picked = {};
-    (SogStore.getMyCities() || []).forEach(function (c) { picked[selKey(c)] = c; });
+    (opts.form ? opts.initial || [] : SogStore.getMyCities() || []).forEach(function (c) { picked[selKey(c)] = c; });
 
     var confirm = el("button", "cob-confirm", "تأیید");
     confirm.type = "button";
     function refreshConfirm() {
       var list = Object.keys(picked).map(function (k) { return picked[k]; });
-      var t = list.length ? "تأیید " + countText(list) + (list.length > 1 ? " انتخابی" : "") : "نمایش کل ایران";
+      var t = list.length ? "تأیید " + countText(list) + (list.length > 1 ? " انتخابی" : "") : opts.form ? "شهر را انتخاب کنید" : "نمایش کل ایران";
+      confirm.disabled = !!opts.form && !list.length;
       confirm.textContent = t;
       var v = wrap.querySelector(".cob-vil .cob-confirm"); if (v) v.textContent = t;
     }
@@ -94,6 +100,7 @@
     });
 
     function applyPicked(list) {
+      if (opts.form) { opts.onChange(list.slice()); return; }
       /* همین فهرست، فهرست شهرهای کاربر است؛ تیک‌نخورده‌ها حذف می‌شوند */
       SogStore.setMyCities(list);
       SogStore.setSelCities(list);
@@ -109,9 +116,9 @@
       close();
     }
 
-    var skip = el("button", "cob-skip", "کل ایران");
+    var skip = el("button", "cob-skip", opts.form ? "انصراف" : "کل ایران");
     skip.type = "button";
-    skip.addEventListener("click", useAllIran);
+    skip.addEventListener("click", function () { if (opts.form) close(); else useAllIran(); });
 
     var foot = el("div", "cob-foot");
     foot.appendChild(skip); foot.appendChild(confirm);
@@ -144,7 +151,13 @@
     function toggle(sel, node) {
       var k = selKey(sel);
       if (picked[k]) { delete picked[k]; if (node) node.classList.remove("is-on"); }
-      else { picked[k] = sel; if (node) node.classList.add("is-on"); }
+      else {
+        if (opts.max === 1) {
+          picked = {};
+          Array.prototype.forEach.call(body.querySelectorAll(".is-on"), function (n) { n.classList.remove("is-on"); });
+        } else if (opts.max && Object.keys(picked).length >= opts.max) { if (opts.full) opts.full(); return; }
+        picked[k] = sel; if (node) node.classList.add("is-on");
+      }
       refreshConfirm();
       paintSelected();
     }
@@ -156,7 +169,7 @@
       if (!keys.length) { selBox.hidden = true; return; }
       var titleRow = el("div", "cob-sel-head");
       titleRow.appendChild(el("span", "cob-sel-title", "انتخاب‌شده"));
-      if (keys.length > 1) {
+      if (keys.length > 1 && !opts.form) {
         var ordBtn = el("button", "cob-order-btn",
           '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 4v16M8 4 4.5 7.5M8 4l3.5 3.5M16 20V4M16 20l-3.5-3.5M16 20l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
           "<span>ترتیب نمایش در صفحه اول</span>");
@@ -365,7 +378,8 @@
             listBox.appendChild(cityChip(h.city, h.prov));
           });
           if (hits.length) body.appendChild(listBox);
-          searchVillages(q, hits.length > 0);
+          if (!opts.form) searchVillages(q, hits.length > 0);
+          else if (!hits.length) body.appendChild(el("p", "cob-empty", "شهری با این نام پیدا نشد."));
           return;
         }
 
@@ -379,11 +393,11 @@
             e.preventDefault(); e.stopPropagation();
             toggle(provSel, all);
           });
-          body.appendChild(accordion(p, (provinces[p] || []).length, all, function (sub) {
+          body.appendChild(accordion(p, (provinces[p] || []).length, opts.form ? null : all, function (sub) {
             var vb = el("button", "cob-vil-open", "<span>روستاهای " + esc(p) + "</span>" + SogIcon("chevLeft", 16));
             vb.type = "button";
             vb.addEventListener("click", function () { openVillages(p); });
-            sub.appendChild(vb);
+            if (!opts.form) sub.appendChild(vb);
             (provinces[p] || []).forEach(function (c) { sub.appendChild(cityChip(c, p)); });
           }));
         });

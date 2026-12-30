@@ -34,6 +34,11 @@
       }
     }
   }
+  /* متن آماده از صفحه‌ی دیگر (مثل پرداخت اشتراک کسب‌وکار)؛ خود کاربر آن را می‌فرستد */
+  try {
+    var draft = sessionStorage.getItem("sog:supportDraft");
+    if (draft) { sessionStorage.removeItem("sog:supportDraft"); setTimeout(function () { input.value = draft; input.dispatchEvent(new Event("input", { bubbles: true })); }, 0); }
+  } catch (e) {}
   var msgs = read();
 
   function api() {
