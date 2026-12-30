@@ -252,6 +252,7 @@
   skeleton();
 
   /* ---------- رندر اصلی ---------- */
+  var relNode = null;
   function render(d) {
     root.classList.remove("detail-skeleton");
     root.innerHTML = "";
@@ -292,6 +293,15 @@
       root.appendChild(privateNote(d));
     }
     root.appendChild(needsBanner());
+    if (relNode) root.appendChild(relNode);   /* بازسازی صفحه: همان کاروسل با همان ترتیب */
+    else if (window.SogRelated) {
+      var baseAd = ALL_LISTINGS.filter(function (x) { return String(x.id) === String(id); })[0];
+      if (baseAd) {
+        relNode = SogRelated.section(Object.assign({}, baseAd, { family: d.family || baseAd.family }), ALL_LISTINGS);
+        if (relNode) root.appendChild(relNode);
+        SogRelated.visit(id);   /* بعد از رتبه‌بندی: همین بازدید روی همین فهرست اثر نگذارد */
+      }
+    }
     bindAccordions();
     markAccordionGroups(root);
     [].forEach.call(root.querySelectorAll(".acc-pad"), markAccordionGroups);
