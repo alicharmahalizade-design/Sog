@@ -215,7 +215,7 @@
     var bar = document.createElement("div");
     bar.className = "admin-notice";
     bar.textContent = text;
-    bar.style.cssText = "background:rgba(145,141,238,.14);color:#918dee;font-size:13px;font-weight:700;" +
+    bar.style.cssText = "background:rgba(217,154,91,.14);color:#d99a5b;font-size:13px;font-weight:700;" +
       "text-align:center;padding:9px 14px;line-height:1.8";
     frame.insertBefore(bar, frame.firstChild);
   }

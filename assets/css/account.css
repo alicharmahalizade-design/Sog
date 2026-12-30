@@ -4,12 +4,12 @@
 /* پروفایل */
 .profile-card {
   display: flex; align-items: center; gap: 14px;
-  background: #21202f;
+  background: #2d271f;
   border: 1px solid var(--card-border); border-radius: 18px; padding: 16px;
 }
 .profile-avatar {
   width: 74px; height: 74px; border-radius: 50%; flex: 0 0 auto;
-  background: var(--surface-2); border: 1px solid #353345; color: var(--accent);
+  background: var(--surface-2); border: 1px solid #433b32; color: var(--accent);
   display: grid; place-items: center;
 }
 .profile-info { flex: 1 1 auto; min-width: 0; }
@@ -17,10 +17,10 @@
 .profile-phone { font-size: 13px; color: var(--text-dim); margin: 4px 0 10px; }
 .profile-login, .profile-edit {
   display: inline-flex; align-items: center; gap: 6px;
-  background: var(--accent-fill); color: #ffffff; border: none; border-radius: 10px;
+  background: var(--accent); color: #1a1206; border: none; border-radius: 10px;
   padding: 8px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
 }
-.profile-edit { background: var(--surface-2); color: var(--text); border: 1px solid #353345; }
+.profile-edit { background: var(--surface-2); color: var(--text); border: 1px solid #433b32; }
 
 /* آمار */
 .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
@@ -37,7 +37,7 @@
 }
 .qa-btn .qa-ic { width: 46px; height: 46px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; color: var(--accent); }
 .qa-primary { background: var(--accent-soft); border-color: var(--accent); }
-.qa-primary .qa-ic { background: var(--accent-fill); color: #ffffff; }
+.qa-primary .qa-ic { background: var(--accent); color: #1a1206; }
 
 .acc-section-title { font-size: 14px; font-weight: 700; color: var(--text-dim); margin: 20px 4px 10px; }
 
@@ -63,7 +63,7 @@
   box-shadow: 0 1px 3px rgba(0,0,0,.4);
   transition: inset-inline-start .2s ease;
 }
-.switch.on { background: var(--accent-fill); }
+.switch.on { background: var(--accent); }
 .switch.on .knob { inset-inline-start: 21px; }
 
 .acc-logout {
@@ -90,7 +90,7 @@
 }
 .login-input:focus { border-color: var(--accent); }
 .login-input.otp { text-align: center; letter-spacing: 12px; font-size: 22px; }
-.login-btn { width: 100%; background: var(--accent-fill); color: #ffffff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.login-btn { width: 100%; background: var(--accent); color: #1a1206; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
 .login-back { width: 100%; background: transparent; border: none; color: var(--text-dim); padding: 12px; font-size: 13px; cursor: pointer; margin-top: 6px; }
 
 /* لیست مینی آگهی */
@@ -137,7 +137,7 @@
 .avatar-cam {
   position: absolute; z-index: 2; bottom: -2px; inset-inline-start: -2px;
   width: 26px; height: 26px; border-radius: 50%;
-  background: var(--accent-fill); color: #ffffff;
+  background: var(--accent); color: #1c1206;
   display: grid; place-items: center; border: 2px solid var(--surface-2);
 }
 
@@ -248,7 +248,7 @@
   font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
 }
 /* «خیر» دکمه‌ی اصلی (طلایی) است تا خروج ناخواسته پیش نیاید */
-.confirm-btn.no { background: var(--accent-fill); border: none; color: #ffffff; }
+.confirm-btn.no { background: var(--accent); border: none; color: #1e1406; }
 .confirm-btn.yes { background: transparent; border: 1px solid #403f44; color: var(--text-dim); }
 
 /* ردیف اعلان: کلید همگانی + یادآوری‌های تک‌تک */
@@ -318,7 +318,7 @@
 }
 
 /* صندوق پیام و گزارش‌های آگهی‌های من */
-.acc-sub-photo.is-icon { display: grid; place-items: center; color: var(--accent); background: rgba(145,141,238,.14); }
+.acc-sub-photo.is-icon { display: grid; place-items: center; color: var(--accent); background: rgba(217,154,91,.14); }
 button.acc-sub { width: 100%; border: none; font-family: inherit; text-align: start; cursor: pointer; }
 .ar-count.is-new { background: var(--badge); color: #fff; }
 .inbox-body { font-size: 14px; line-height: 2; color: var(--text); margin: 0 0 16px; overflow-wrap: anywhere; }

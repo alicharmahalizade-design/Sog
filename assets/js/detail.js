@@ -2380,7 +2380,7 @@
   /* تصویر متوفی به‌صورت دایره‌ای روی کارت */
   function drawPortrait(x, img, cx, cy, r) {
     /* حلقه‌ی تک‌رنگ دور تصویر (بدون گرادیان) */
-    x.fillStyle = "rgba(145,141,238,.14)"; x.beginPath(); x.arc(cx, cy, r * 1.25, 0, 7); x.fill();
+    x.fillStyle = "rgba(217,154,91,.14)"; x.beginPath(); x.arc(cx, cy, r * 1.25, 0, 7); x.fill();
 
     x.save();
     x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip();
@@ -2393,7 +2393,7 @@
       x.drawImage(img, cx - w / 2, cy - h / 2, w, h);
     }
     x.restore();
-    x.strokeStyle = "rgba(145,141,238,.75)"; x.lineWidth = 6;
+    x.strokeStyle = "rgba(217,154,91,.75)"; x.lineWidth = 6;
     x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
   }
 
@@ -2412,9 +2412,9 @@
     x.arcTo(left, top + h, left, top, r);
     x.arcTo(left, top, left + w, top, r);
     x.closePath();
-    x.fillStyle = "rgba(145,141,238,.14)"; x.fill();
-    x.strokeStyle = "rgba(145,141,238,.65)"; x.lineWidth = 2.5; x.stroke();
-    x.fillStyle = "#918dee"; x.textBaseline = "middle";
+    x.fillStyle = "rgba(217,154,91,.14)"; x.fill();
+    x.strokeStyle = "rgba(217,154,91,.65)"; x.lineWidth = 2.5; x.stroke();
+    x.fillStyle = "#d99a5b"; x.textBaseline = "middle";
     x.fillText(label, cx, cy + 2);
     x.textBaseline = "alphabetic";
   }
@@ -2456,10 +2456,10 @@
     x.canvas.width = W; x.canvas.height = H;
     x.fillStyle = "#121010"; x.fillRect(0, 0, W, H);
     // قاب
-    x.strokeStyle = "rgba(145,141,238,.35)"; x.lineWidth = 3; x.strokeRect(40, 40, W - 80, H - 80);
+    x.strokeStyle = "rgba(217,154,91,.35)"; x.lineWidth = 3; x.strokeRect(40, 40, W - 80, H - 80);
     x.direction = "rtl"; x.textAlign = "center";
     // برند
-    x.fillStyle = "#918dee"; x.font = "700 46px IRANSansX, Tahoma"; x.fillText("سوگ", W / 2, 150);
+    x.fillStyle = "#d99a5b"; x.font = "700 46px IRANSansX, Tahoma"; x.fillText("سوگ", W / 2, 150);
     // تصویر متوفی (به‌جای شمع)
     drawPortrait(x, portrait, W / 2, 420, 190);
     // کادر نوع مراسم (به‌جای «به یادِ»)
@@ -2481,9 +2481,9 @@
     if (city) { x.fillStyle = "#9a9a9a"; x.font = "400 38px IRANSansX, Tahoma"; x.fillText(city, W / 2, 1050); }
     // طایفه‌ی پدری و مادری (زیر شهر)
     var tribes = tribesLine(d);
-    if (tribes) { x.fillStyle = "#817ea9"; x.font = "400 34px IRANSansX, Tahoma"; x.fillText(tribes, W / 2, 1110); }
+    if (tribes) { x.fillStyle = "#8c7a5e"; x.font = "400 34px IRANSansX, Tahoma"; x.fillText(tribes, W / 2, 1110); }
     // پاورقی
-    x.fillStyle = "#6b699e"; x.font = "400 34px IRANSansX, Tahoma"; x.fillText("مشاهده‌ی آگهی و مراسم‌ها در سایت سوگ", W / 2, H - 110);
+    x.fillStyle = "#7a6a4f"; x.font = "400 34px IRANSansX, Tahoma"; x.fillText("مشاهده‌ی آگهی و مراسم‌ها در سایت سوگ", W / 2, H - 110);
     return x.canvas;
   }
 
@@ -2585,8 +2585,8 @@
     x.font = "700 36px IRANSansX, Tahoma";
     var bw = x.measureText("سپاسگزاری").width + 56, bh = 64, bTop = phTop + 30;
     roundPath(x, right - bw, bTop, bw, bh, 14);
-    x.fillStyle = "#29273b"; x.fill();
-    x.fillStyle = "#b7b4f4";
+    x.fillStyle = "#33241a"; x.fill();
+    x.fillStyle = "#f07d1f";
     x.fillText("سپاسگزاری", right - 28, bTop + 44);
 
     /* «شادروان» در خط اول و نام در خط دوم */

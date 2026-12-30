@@ -161,8 +161,8 @@
     /* کپسول‌های مراسم */
     if (labels.length) {
       y += 56 + 32;
-      pillRow(x, labels.map(function (l) { return { parts: [[l, "#b7b4f4"]] }; }), y, phW,
-        { size: 32, min: 24, weight: "500", h: 64, bg: "#2d2a40", r: 16 });
+      pillRow(x, labels.map(function (l) { return { parts: [[l, "#e6bf8f"]] }; }), y, phW,
+        { size: 32, min: 24, weight: "500", h: 64, bg: "#3a2a1c", r: 16 });
       y += 32;
     }
 

@@ -31,7 +31,7 @@ select.ad-input { appearance: none; -webkit-appearance: none; }
   text-decoration: none; white-space: nowrap; line-height: 1.4;
 }
 .ad-btn:active { transform: translateY(1px); }
-.ad-btn.is-primary { background: var(--accent-fill); border-color: var(--accent); color: #ffffff; }
+.ad-btn.is-primary { background: var(--accent); border-color: var(--accent); color: #1c1206; }
 .ad-btn.is-ok { color: #6ec07f; border-color: rgba(110,192,127,.4); }
 .ad-btn.is-danger { color: #e07070; border-color: rgba(224,112,112,.4); }
 .ad-btn.is-block { width: 100%; padding: 13px; }
@@ -105,7 +105,7 @@ select.ad-input { appearance: none; -webkit-appearance: none; }
 .ad-bar-row { display: grid; grid-template-columns: 80px 1fr 30px; align-items: center; gap: 10px; font-size: 13px; padding: 5px 0; }
 .ad-bar-lbl { color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-bar { height: 8px; border-radius: 999px; background: #323136; overflow: hidden; }
-.ad-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent-fill); }
+.ad-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 .ad-bar-row b { text-align: end; }
 .ad-todo {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -174,7 +174,7 @@ select.ad-input { appearance: none; -webkit-appearance: none; }
   background: #333237; color: var(--text-dim);
 }
 .ad-pill.is-ok { background: rgba(110,192,127,.14); color: #6ec07f; }
-.ad-pill.is-warn { background: rgba(145,141,238,.16); color: var(--accent); }
+.ad-pill.is-warn { background: rgba(217,154,91,.16); color: var(--accent); }
 .ad-pill.is-bad { background: rgba(224,112,112,.14); color: #e07070; }
 .ad-pill.is-info { background: rgba(87,167,224,.14); color: #57a7e0; }
 
