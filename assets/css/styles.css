@@ -1778,9 +1778,10 @@ input:autofill, textarea:autofill, select:autofill {
 .pop-top { align-items: flex-start; }
 .pop-head, .notice-sheet .pop-head, .past-sheet .pop-head { justify-content: flex-start; padding: 0; }
 .pop-badge { background: none; border-radius: 0; padding: 0; margin: 0 0 6px; font-size: 13.5px; font-weight: 600; line-height: 1.7; }
-.pop-name { font-size: 18px; line-height: 1.6; }
-.pop-facts, .notice-sheet .pop-top .pop-facts, .past-sheet .pop-top .pop-facts { margin: 8px 0 0; padding: 0; border: 0; gap: 4px; }
-.pop-facts li { font-size: 13.5px; line-height: 1.75; color: #dcdcdc; white-space: normal; }
+.pop-name { font-size: 15.5px; line-height: 1.6; }
+.pop-facts, .notice-sheet .pop-top .pop-facts, .past-sheet .pop-top .pop-facts { margin: 6px 0 0; padding: 0; border: 0; gap: 0; }
+.pop-facts li { font-size: 13.5px; line-height: 1.7; color: #dcdcdc; white-space: normal; }
+.pop-facts .pf-none { color: #7d7d7d; }
 .pop-facts .pf-k { color: #949499; }
 .pop-photo.nt-photo { flex: 0 0 39%; max-width: 170px; border-radius: 20px; box-shadow: 0 0 0 1px rgba(255,255,255,.07); }
 /* نوار زمان و وضعیت */

@@ -264,9 +264,9 @@
     return '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
   }
   var GROUPS = [
-    { key: "music", title: "موسیقی مراسم", sub: "مداح ، قاری قرآن ، خواندن نماز میت", cats: ["qari", "maddah", "khanande"],
+    { key: "music", title: "مداح ، قاری و مجری مراسم", sub: "مداح ، قاری قرآن ، مجری ، خواندن نماز میت", cats: ["qari", "maddah", "khanande"],
       icon: svg('<circle cx="9" cy="7" r="3.2"/><path d="M3.5 20c0-4 2.6-6.5 5.5-6.5 1.6 0 2.9.6 3.9 1.7"/><path d="M12.5 17.5c1.6-1.9 3.6-2.2 5-1.2 1.6 1.1 1.4 3.5-.6 4.2-1.7.6-3.3-.3-3.1-1.6"/>') },
-    { key: "food", title: "پک میوه ، کترینگ غذا", sub: "حلوا ، خرما ، چای قهوه نسکافه", cats: ["halva", "catering"],
+    { key: "food", title: "پک میوه ، کترینگ غذا", sub: "حلوا ، خرما ، شیرینی ، چای قهوه نسکافه", cats: ["halva", "catering"],
       icon: svg('<path d="M5 3v6a2.5 2.5 0 005 0V3M7.5 3v18"/><path d="M19 3c-2.2 1.2-3.5 3.8-3.5 6.5V13H19v8"/><path d="M4 20L20 4"/>') },
     { key: "print", title: "چاپ بنر ، قاب عکس فوری", sub: "استند ، تراکت کاغذی ، کارت دعوت", cats: ["chap"],
       icon: svg('<path d="M7 8V4h10v4"/><rect x="3" y="8" width="18" height="9" rx="3"/><path d="M7 14h10v6H7z"/>') },

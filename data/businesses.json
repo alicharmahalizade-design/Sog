@@ -27,7 +27,7 @@
     },
     {
       "slug": "halva",
-      "name": "حلوا و خرما",
+      "name": "حلوا، خرما و شیرینی",
       "icon": "dates"
     },
     {
@@ -331,7 +331,7 @@
       "id": 506,
       "name": "حلوا و خرمای برکت",
       "category_slug": "halva",
-      "category_name": "حلوا و خرما",
+      "category_name": "حلوا، خرما و شیرینی",
       "city": "اهواز",
       "city_slug": "ahvaz",
       "logo": "assets/img/biz/logo-halva.svg",

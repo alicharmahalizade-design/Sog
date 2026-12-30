@@ -67,11 +67,16 @@
   /* همدردی‌های ثبت‌شده در Supabase برای این آگهی، هم‌شکل داده‌ی JSON */
   function dbCondolences() {
     if (!DB) return Promise.resolve([]);
-    return DB.select("condolences", "select=id,name,message,kind,avatar_url,donated,verified,created_at&listing_id=eq." +
-      encodeURIComponent(id) + "&status=eq.published&order=created_at.desc&limit=2000")
-      .then(function (rows) {
-        return (rows || []).map(function (r) {
-          return { db_id: r.id, name: r.name, message: r.message, kind: r.kind, verified: r.verified, donated: r.donated,
+    var tok = SogStore.ownerToken(id);
+    var secret = tok ? DB.rpc("owner_private_condolences", { p_id: String(id), p_token: tok }).catch(function () { return []; }) : Promise.resolve([]);
+    var open = DB.select("condolences", "select=id,name,message,kind,avatar_url,donated,verified,created_at&listing_id=eq." +
+      encodeURIComponent(id) + "&status=eq.published&order=created_at.desc&limit=2000");
+    return Promise.all([open, secret])
+      .then(function (res) {
+        var rows = (res[1] || []).map(function (r) { r.is_private = true; return r; }).concat(res[0] || [])
+          .sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; });
+        return rows.map(function (r) {
+          return { db_id: r.id, "private": !!r.is_private, name: r.name, message: r.message, kind: r.kind, verified: r.verified, donated: r.donated,
                    date: isoToJalali(r.created_at),
                    logo: r.avatar_url || (r.kind === "org" ? "assets/img/org-1.svg" : "assets/img/portrait-1.svg") };
         });
@@ -1817,6 +1822,7 @@
     '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3.3 5 6.6 5c2 0 3.3 1.1 4.1 2.3h2.6C14.1 6.1 15.4 5 17.4 5c3.3 0 5.5 3.3 4.1 6.7C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>' +
     "نیکوکار</span>";
 
+  var PRIVATE_BADGE = '<span class="private-badge">فقط صاحب عزا</span>';
   function myCondolenceItem(d, entry) {
     var item = el("div", "condolence-item is-mine is-open");
     var head = el("div", "cond-head");
@@ -1824,7 +1830,7 @@
     head.innerHTML = (av ? '<img class="cond-logo" src="' + esc(av) + '" alt="">'
       : '<span class="cond-logo mine-avatar">' + SogIcon("user", 22) + '</span>') +
       '<span class="cond-name">' + esc(entry.name || "همدردی شما") + '</span>' +
-      (iDonated() ? DONOR_BADGE : "");
+      (entry["private"] ? PRIVATE_BADGE : "") + (iDonated() ? DONOR_BADGE : "");
     if (av) zoomAvatar(head.querySelector(".cond-logo"), av);
     var body = el("div", "cond-body");
     var innerB = el("div");
@@ -1877,12 +1883,23 @@
         '<input name="melli" type="tel" inputmode="numeric" maxlength="10" placeholder="کد ملی ۱۰ رقمی مسئول ثبت"></label>' +
       '<label class="report-field"><span>متن همدردی</span>' +
         '<textarea name="message" rows="4" placeholder="متن همدردی خود را بنویسید…" required></textarea></label>' +
+      '<label class="cond-private"><input type="checkbox" name="private"><span class="cpv-box">' + SogIcon("check", 14) + "</span>" +
+        '<span class="cpv-tx"><b>فقط صاحب عزا ببیند</b><small></small></span></label>' +
       '<div class="report-actions">' +
         '<button type="button" class="btn-ghost" data-cancel>بی‌خیال</button>' +
         '<button type="submit" class="btn-primary">' + (editing ? "ذخیره‌ی تغییرات" : "ثبت همدردی") + '</button>' +
       '</div>';
 
     var ta = form.querySelector('textarea[name="message"]');
+    /* تیک نمایش: بدون تیک برای همه، با تیک فقط برای خانواده */
+    var priv = form.querySelector('input[name="private"]');
+    function paintPriv() {
+      form.querySelector(".cpv-tx small").textContent = priv.checked
+        ? "این همدردی فقط به خانواده‌ی سوگوار نشان داده می‌شود."
+        : "الان همه‌ی بازدیدکنندگان این همدردی را می‌بینند.";
+    }
+    priv.checked = !!(editing && editing["private"]);
+    priv.addEventListener("change", paintPriv); paintPriv();
     form.insertBefore(readyTextPicker(READY_CONDOLENCE, function (t) { ta.value = t; }), form.querySelector(".report-actions"));
 
     if (editing) {
@@ -1920,8 +1937,8 @@
     var draft = SogUtil.autosave("cond|" + id + (editing ? "|edit" : ""),
       { name: nameIn, message: ta }, {   /* کد ملی عمداً در پیش‌نویس نگه داشته نمی‌شود */
         before: ta.closest(".report-field").nextElementSibling,
-        get: function () { return { kind: kind }; },
-        set: function (o) { if (o.kind && o.kind !== kind) form.querySelector('.kind-btn[data-kind="' + o.kind + '"]').click(); }
+        get: function () { return { kind: kind, priv: priv.checked }; },
+        set: function (o) { priv.checked = !!o.priv; paintPriv(); if (o.kind && o.kind !== kind) form.querySelector('.kind-btn[data-kind="' + o.kind + '"]').click(); }
       });
 
     sheet.appendChild(close); sheet.appendChild(form);
@@ -1977,6 +1994,7 @@
         name: String(fd.get("name") || "").trim(),
         message: String(fd.get("message") || "").trim(),
         kind: kind,
+        "private": priv.checked,
         melli: kind === "org" ? toEnNum(String(fd.get("melli") || "")).replace(/\D/g, "") : "",
         date: faNum(t.y) + "/" + faNum(t.m < 10 ? "0" + t.m : t.m) + "/" + faNum(t.d < 10 ? "0" + t.d : t.d)
       };
@@ -1984,7 +2002,7 @@
         SogStore.setMyCondolence(id, entry);
         draft.clear();
         done();
-        toast(editing ? "همدردی شما ویرایش شد." : "همدردی شما ثبت شد.");
+        toast((editing ? "همدردی شما ویرایش شد" : "همدردی شما ثبت شد") + (entry["private"] ? "؛ فقط صاحب عزا آن را می‌بیند." : "."));
         render(d);
       };
       if (!DB) { finish(); return; }
@@ -1992,7 +2010,7 @@
       /* با Supabase: برای همه نمایش داده می‌شود؛ رمز ویرایش فقط روی همین دستگاه می‌ماند */
       var sendBtn = form.querySelector('button[type="submit"]');
       sendBtn.disabled = true;
-      var args = { p_name: entry.name, p_message: entry.message, p_kind: kind, p_melli: entry.melli || null };
+      var args = { p_name: entry.name, p_message: entry.message, p_kind: kind, p_melli: entry.melli || null, p_private: entry["private"] };
       /* عکس پروفایل یک‌بار بارگذاری می‌شود تا برای همه کنار همدردی دیده شود */
       var av = myAvatar();
       var avUp = !av ? Promise.resolve(null)
@@ -2103,7 +2121,7 @@
   }
 
   /* جستجو در همدردی‌ها: فقط یک آیکون در سرتیتر؛ با لمس، کادر جستجو باز می‌شود */
-  function addCondSearch(acc, inner) {
+  function addCondSearch(acc, inner, isOwner) {
     var head = acc.querySelector(".acc-head");
     var ico = el("span", "cond-search-ico", SogIcon("search", 18));
     ico.setAttribute("role", "button"); ico.setAttribute("aria-label", "جستجو در همدردی‌ها"); ico.tabIndex = 0;
@@ -2130,7 +2148,7 @@
         it.classList.toggle("cond-hit-hide", !ok);
         if (ok && q) n++;
       });
-      note.hidden = !q;
+      note.hidden = !q || (!!n && !isOwner);   /* تعداد همدردی فقط برای صاحب صفحه */
       note.textContent = n ? n.toLocaleString("fa-IR") + " همدردی پیدا شد" : "همدردی‌ای با این نام یا متن پیدا نشد";
     }
     inp.addEventListener("input", run);
@@ -2237,7 +2255,7 @@
           var sec = el("div", "cond-period" + (cur ? " is-current" : ""));
           var head = el(cur ? "div" : "button", "cp-head");
           head.innerHTML = '<span class="cp-title">' + esc(g.p.title) + "</span>" +
-            '<span class="cp-meta">' + (cur ? "در حال ثبت" : faNum(n) + " همدردی · بسته شد") + "</span>" +
+            '<span class="cp-meta">' + [cur ? "در حال ثبت" : "", isOwner ? faNum(n) + " همدردی" : "", cur ? "" : "بسته شد"].filter(Boolean).join(" · ") + "</span>" +
             (cur ? "" : ICON.chevron);
           sec.appendChild(head);
           var bodyP = el("div", "cp-body");
@@ -2279,8 +2297,11 @@
       inner.appendChild(actions);
     }
 
+    /* شمار کل فقط در نوار مدیریت صاحب صفحه */
+    if (isOwner) inner.querySelector(".owner-tag").insertAdjacentHTML("beforeend",
+      '<b class="owner-count">' + faNum(d.condolences.length + (mine ? 1 : 0)) + " همدردی ثبت شده</b>");
     var acc = accordion("همدردی با خانواده سوگوار", inner, { open: true });
-    addCondSearch(acc, inner);
+    addCondSearch(acc, inner, isOwner);
     return acc;
   }
   /* شمع مجازی / صلوات‌شمار — فعلاً نمایش داده نمی‌شود (LATER.candle) */
@@ -2319,7 +2340,7 @@
     var verified = cd.kind === "org" && cd.verified
       ? '<span class="cond-verified" title="تأییدشده">' + SogIcon("check", 11) + '</span>'
       : "";
-    head.innerHTML = logo + '<span class="cond-name">' + esc(cd.name) + verified + '</span>' + (cd.donated ? DONOR_BADGE : "") + ICON.chevron;
+    head.innerHTML = logo + '<span class="cond-name">' + esc(cd.name) + verified + '</span>' + (cd["private"] ? PRIVATE_BADGE : "") + (cd.donated ? DONOR_BADGE : "") + ICON.chevron;
     zoomAvatar(head.querySelector(".cond-logo"), cd.logo);
     var body = el("div", "cond-body");
     var inner = el("div");

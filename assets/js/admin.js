@@ -271,7 +271,7 @@
       D.db.conds.forEach(function (c) {
         out.unshift({ key: "db:" + c.id, dbId: c.id, listingId: c.listing_id, listing: names[c.listing_id] || "آگهی " + fa(c.listing_id),
                       name: c.name, message: c.message, date: faDate(c.created_at), kind: c.kind, melli: c.org_melli,
-                      verified: c.verified, status: c.status, botNote: c.review_note || "", live: true });
+                      verified: c.verified, status: c.status, botNote: c.review_note || "", priv: c["private"], live: true });
       });
       return out;
     }
@@ -923,7 +923,7 @@
         var row = el("article", "ad-row is-stack");
         row.innerHTML = '<div class="ad-row-title">' + esc(c.name) +
           (c.kind === "org" ? (c.verified ? ' <span class="ad-pill is-ok">اداری · تأییدشده</span>' : ' <span class="ad-pill is-warn">اداری · تأییدنشده</span>') : "") +
-          (c.local ? ' <span class="ad-pill is-info">این دستگاه</span>' : "") + (c.live ? ' <span class="ad-pill is-info">کاربر</span>' : "") + "</div>" +
+          (c.local ? ' <span class="ad-pill is-info">این دستگاه</span>' : "") + (c.live ? ' <span class="ad-pill is-info">کاربر</span>' : "") + (c.priv ? ' <span class="ad-pill is-warn">فقط صاحب عزا</span>' : "") + "</div>" +
           (c.kind === "org" && c.melli ? '<div class="ad-row-sub">کد ملی مسئول ثبت: ' + esc(fa(c.melli)) + "</div>" : "") +
           '<div class="ad-row-sub">برای ' + esc(c.listing) + (c.date ? " · " + esc(c.date) : "") + "</div>" +
           '<p class="ad-msg">' + esc(c.message) + "</p>" +

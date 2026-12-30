@@ -1068,9 +1068,10 @@
   /* ---------- سبک مشترک پاپ‌آپ‌ها ----------
      پنل شناور با گوشه‌های گرد؛ کارت تیره‌ی اطلاعات (عکس، نام، فهرست «عنوان : مقدار»
      با خط طلایی)، ردیف دکمه‌های دایره‌ای و دکمه‌ی جدای «بستن» زیر پنل. */
+  var NO_DATA = "ثبت نشده";   /* ردیف پدر همیشه هست، حتی وقتی خانواده ننوشته باشد */
   function popFacts(list) {
     var li = list.filter(function (f) { return f[1]; }).map(function (f) {
-      return "<li>" + (f[0] ? '<span class="pf-k">' + esc(f[0]) + "</span> : " : "") + esc(f[1]) + "</li>";
+      return "<li>" + (f[0] ? '<span class="pf-k">' + esc(f[0]) + "</span> : " : "") + (f[1] === NO_DATA ? '<span class="pf-none">' + f[1] + "</span>" : esc(f[1])) + "</li>";
     }).join("");
     return li ? '<ul class="pop-facts">' + li + "</ul>" : "";
   }
@@ -1218,7 +1219,7 @@
       var father = (fam.father && fam.father.name) || item.father || "";
       var tayefe = (fam.father && fam.father.tayefe) || item.tayefe || "";
       var deathDate = item.death_date || (det.death && det.death.date) || "";
-      var facts = popFacts([["پدر", father], ["طایفه", tayefe], ["درگذشت", deathDate], ["شهر", placeText(item)]]);
+      var facts = popFacts([["پدر", father || NO_DATA], ["طایفه", tayefe], ["درگذشت", deathDate], ["شهر", placeText(item)]]);
 
       /* تاریخ همیشه از خود آگهی؛ ساعت و مکان از مراسمِ هم‌نوع در جزئیات */
       var cer = (det.ceremonies || []).filter(function (c) { return c.type === item.ceremony_type; })[0] || null;
@@ -1353,7 +1354,7 @@
             '<div class="pop-head">' +
               '<span class="pop-badge">به یاد درگذشته</span>' +
               '<h3 class="pop-name">' + martyrTag(item) + esc(item.deceased_name) + "</h3>" +
-              popFacts([["پدر", item.father], ["طایفه", item.tayefe], ["شهر", placeText(item)]]) +
+              popFacts([["پدر", item.father || NO_DATA], ["طایفه", item.tayefe], ["شهر", placeText(item)]]) +
             "</div>" +
             popPhoto(item) +
           "</div>" +
@@ -1431,7 +1432,7 @@
 
     function paintInfo() {
       sheet.classList.add("pop-sheet");
-      var facts = popFacts([["پدر", item.father], ["طایفه", item.tayefe], ["شهر", placeText(item)]]);
+      var facts = popFacts([["پدر", item.father || NO_DATA], ["طایفه", item.tayefe], ["شهر", placeText(item)]]);
       /* درگذشت: روز هفته + تاریخ + ساعت، در یک ردیف تمام‌عرض زیر عکس */
       var dDate = item.death_date || item.event_date_jalali || "";
       var dq = toEn(dDate).split("/");

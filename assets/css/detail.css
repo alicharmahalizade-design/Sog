@@ -960,3 +960,14 @@
 .cond-search-note { margin: 8px 4px 0; font-size: 12.5px; color: var(--text-dim); }
 .condolence-item.cond-hit-hide { display: none; }
 .cond-period.is-searching .cp-body { display: block !important; }
+
+/* تیک «فقط صاحب عزا ببیند» در فرم همدردی */
+.cond-private { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--card-border); cursor: pointer; }
+.cond-private input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cpv-box { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px; border: 1.5px solid #5a5a5a; display: grid; place-items: center; color: transparent; }
+.cond-private input:checked + .cpv-box { background: var(--accent); border-color: var(--accent); color: #1c1206; }
+.cond-private input:focus-visible + .cpv-box { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cpv-tx b { display: block; font-size: 14px; line-height: 1.7; color: var(--text); }
+.cpv-tx small { display: block; font-size: 12px; line-height: 1.7; color: var(--text-mute); }
+.private-badge { flex: 0 0 auto; margin-inline-start: 8px; padding: 2px 9px; border-radius: 999px; background: #333; color: #dcdcdc; font-size: 10.5px; font-weight: 700; }
+.owner-count { margin-inline-start: auto; font-size: 13px; color: var(--text); }
