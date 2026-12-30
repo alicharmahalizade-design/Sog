@@ -355,3 +355,9 @@ button.acc-sub { width: 100%; border: none; font-family: inherit; text-align: st
 .mailbox .mb-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #393939; font-size: 11px; margin-inline-start: 4px; }
 .mailbox .mb-count.is-new { background: var(--badge, #e23b3b); color: #fff; }
 .mailbox .mb-list { display: flex; flex-direction: column; gap: 8px; max-height: 55vh; overflow-y: auto; margin-bottom: 12px; }
+
+/* زمان یادآوری در فهرست اعلان */
+.acc-lead {
+  flex: 0 0 auto; padding: 6px 10px; border: 0; border-radius: 10px; cursor: pointer; white-space: nowrap;
+  background: rgba(217,154,91,.14); color: var(--accent); font-family: inherit; font-size: 11.5px; font-weight: 700;
+}

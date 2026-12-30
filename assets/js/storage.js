@@ -509,7 +509,8 @@
     addReminder: function (r) {
       var all = readMap(REMIND_KEY);
       all[r.key] = { key: r.key, id: r.id, name: r.name || "", photo: r.photo || "",
-                     title: r.title || "", date: r.date || "", on: true, at: Date.now() };
+                     title: r.title || "", date: r.date || "", time: r.time || "", place: r.place || "",
+                     before: r.before || 0, on: true, at: Date.now() };
       writeMap(REMIND_KEY, all);
     },
     setReminderOn: function (key, on) {

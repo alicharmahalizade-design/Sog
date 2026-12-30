@@ -864,6 +864,11 @@
     return faNum(day) + " " + monthName + " " + faNum(year);
   }
 
+  function remindEvent(c) {
+    return { key: id + "|" + (c.type || c.title || "event"), id: id, name: currentName || "",
+             photo: (currentDetail && (currentDetail.photo || (currentDetail.photos || [])[0])) || "",
+             title: c.title || "مراسم", date: c.date || "", time: c.time_from || "", place: c.location || "" };
+  }
   function openRemindSheet(d) {
     closeReportSheet();
     var back = el("div", "sheet-backdrop");
@@ -877,7 +882,7 @@
 
     sheet.appendChild(close);
     sheet.appendChild(el("h3", "report-title", "یادآوری مراسم"));
-    sheet.appendChild(el("p", "remind-hint", "مراسم‌هایی را که می‌خواهید یادآوری‌شان را داشته باشید انتخاب کنید."));
+    sheet.appendChild(el("p", "remind-hint", "روی هر مراسم بزنید و بگویید چقدر قبل خبرتان کنیم."));
 
     /* همه‌ی رویدادها: مراسم‌ها، چهلم و سالگردها */
     var events = (d.ceremonies || []).slice();
@@ -896,59 +901,30 @@
     });
 
     var upcoming = events.filter(function (c) { return c.date && !isPastEvent(c); });
-    var saved = (window.SogStore && SogStore.getReminders && SogStore.getReminders()) || {};
-    var chosen = {};
 
     if (!upcoming.length) {
       sheet.appendChild(el("p", "remind-empty", "مراسمِ پیش‌روی ثبت‌شده‌ای برای این آگهی وجود ندارد."));
     } else {
       var list = el("div", "remind-list");
       upcoming.forEach(function (c) {
-        var key = id + "|" + (c.type || c.title || "event");
-        var on = !!(saved[key] && saved[key].on);
-        chosen[key] = on;
-
-        var row = el("button", "remind-row" + (on ? " is-on" : "")); row.type = "button";
+        var row = el("button", "remind-row"); row.type = "button";
         var info = el("span", "rr-info");
         info.appendChild(el("span", "rr-title", esc(c.title || "مراسم")));
         info.appendChild(el("span", "rr-meta",
           esc([c.nextYear ? "سالگرد بعدی: " + c.date : c.date, c.time_from ? "ساعت " + c.time_from : ""].filter(Boolean).join(" • "))));
         row.appendChild(info);
-        row.appendChild(el("span", "rr-check", SogIcon("check", 15)));
-        row.addEventListener("click", function () {
-          chosen[key] = !chosen[key];
-          row.classList.toggle("is-on", chosen[key]);
-        });
-        row.dataset.key = key;
-        row._ev = c;
+        var lead = el("span", "rr-lead");
+        row.appendChild(lead);
+        function paint() {
+          var r = SogRemind.saved(remindEvent(c).key);
+          row.classList.toggle("is-on", !!r);
+          lead.innerHTML = SogIcon("bell", 16) + "<span>" + (r ? SogRemind.label(r.before) : "انتخاب زمان") + "</span>";
+        }
+        paint();
+        row.addEventListener("click", function () { SogRemind.open(remindEvent(c), { toast: toast, done: paint }); });
         list.appendChild(row);
       });
       sheet.appendChild(list);
-
-      var save = el("button", "remind-save", "ثبت یادآوری"); save.type = "button";
-      save.addEventListener("click", function () {
-        var n = 0;
-        Array.prototype.forEach.call(list.querySelectorAll(".remind-row"), function (row) {
-          var key = row.dataset.key, c = row._ev;
-          if (chosen[key]) {
-            n++;
-            if (window.SogStore && SogStore.addReminder) {
-              SogStore.addReminder({
-                key: key, id: id, name: currentName || "",
-                photo: (currentDetail && (currentDetail.photo || (currentDetail.photos || [])[0])) || "",
-                title: c.title || "مراسم", date: c.date || ""
-              });
-            }
-            downloadICS(c);
-          } else if (window.SogStore && SogStore.removeReminder) {
-            SogStore.removeReminder(key);
-          }
-        });
-        closeReportSheet();
-        toast(n ? "یادآوری " + faNum(n) + " مراسم ثبت شد؛ در «پروفایل ← اعلان» قابل مدیریت است."
-                : "همه‌ی یادآوری‌های این آگهی برداشته شد.");
-      });
-      sheet.appendChild(save);
     }
 
     close.addEventListener("click", closeReportSheet);
@@ -1269,21 +1245,13 @@
         eb.appendChild(route);
       }
       if (c.date) {
-        var cal = el("button", "event-btn cal", ICON.calAdd + " یادآوری مراسم");
-        cal.type = "button";
-        cal.addEventListener("click", function () {
-          downloadICS(c);
-          /* یادآوری در پنل کاربری ثبت می‌شود تا کاربر بتواند جداگانه خاموشش کند */
-          if (window.SogStore && SogStore.addReminder) {
-            SogStore.addReminder({
-              key: id + "|" + (c.type || c.title || "event"),
-              id: id, name: currentName || "",
-              photo: (currentDetail && (currentDetail.photo || (currentDetail.photos || [])[0])) || "",
-              title: c.title || "مراسم", date: c.date || ""
-            });
-          }
-          toast("یادآوری این مراسم ثبت شد؛ در «تنظیمات ← اعلان» قابل مدیریت است.");
-        });
+        var cal = el("button", "event-btn cal"); cal.type = "button";
+        var paintCal = function () {
+          var r = SogRemind.saved(remindEvent(c).key);
+          cal.innerHTML = ICON.calAdd + (r ? " یادآوری: " + SogRemind.label(r.before) : " یادآوری مراسم");
+        };
+        paintCal();
+        cal.addEventListener("click", function () { SogRemind.open(remindEvent(c), { toast: toast, done: paintCal }); });
         eb.appendChild(cal);
       }
       wrap.appendChild(eb);
@@ -2872,57 +2840,9 @@
     } else run();
   }
 
-  /* ---------- افزودن به تقویم گوشی (.ics) ---------- */
+  /* ---------- ماه‌های شمسی ---------- */
   var JMONTHS = { "فروردین": 1, "اردیبهشت": 2, "خرداد": 3, "تیر": 4, "مرداد": 5, "شهریور": 6, "مهر": 7, "آبان": 8, "آذر": 9, "دی": 10, "بهمن": 11, "اسفند": 12 };
   function toEnNum(s) { return String(s).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); }); }
-  function j2g(jy, jm, jd) {
-    var gy = jy > 979 ? 1600 : 621; jy -= jy > 979 ? 979 : 0;
-    var days = 365 * jy + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
-    gy += 400 * Math.floor(days / 146097); days %= 146097;
-    if (days > 36524) { gy += 100 * Math.floor(--days / 36524); days %= 36524; if (days >= 365) days++; }
-    gy += 4 * Math.floor(days / 1461); days %= 1461;
-    if (days > 365) { gy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
-    var gd = days + 1;
-    var leap = (gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0);
-    var sal = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    var gm = 1; for (; gm <= 12 && gd > sal[gm]; gm++) gd -= sal[gm];
-    return [gy, gm, gd];
-  }
-  function parseJalali(dateText, timeText) {
-    var t = toEnNum(dateText || "");
-    var year = (t.match(/\b(1[34]\d{2})\b/) || [])[1];
-    var day = (t.match(/\b([0-3]?\d)\b/) || [])[1];
-    var month = null;
-    for (var k in JMONTHS) if (t.indexOf(k) !== -1) { month = JMONTHS[k]; break; }
-    if (!year || !month || !day) return null;
-    var g = j2g(parseInt(year, 10), month, parseInt(day, 10));
-    var hh = 9, mm = 0;
-    var tm = toEnNum(timeText || "").match(/(\d{1,2}):(\d{2})/);
-    if (tm) { hh = parseInt(tm[1], 10); mm = parseInt(tm[2], 10); }
-    return { gy: g[0], gm: g[1], gd: g[2], hh: hh, mm: mm };
-  }
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function downloadICS(c) {
-    var dt = parseJalali(c.date, c.time_from);
-    if (!dt) { alert("تاریخ مراسم قابل تبدیل نبود."); return; }
-    var start = dt.gy + pad(dt.gm) + pad(dt.gd) + "T" + pad(dt.hh) + pad(dt.mm) + "00";
-    var endH = (dt.hh + 2) % 24;
-    var end = dt.gy + pad(dt.gm) + pad(dt.gd) + "T" + pad(endH) + pad(dt.mm) + "00";
-    var title = (c.title || "مراسم") + " — " + (currentName || "");
-    var ics = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sog//fa", "BEGIN:VEVENT",
-      "UID:sog-" + id + "-" + (c.title || "") + "@sog",
-      "DTSTART:" + start, "DTEND:" + end,
-      "SUMMARY:" + title,
-      "LOCATION:" + (c.location || "").replace(/\n/g, " "),
-      "DESCRIPTION:" + (c.date || "") + " " + (c.time_from || ""),
-      "BEGIN:VALARM", "TRIGGER:-PT3H", "ACTION:DISPLAY", "DESCRIPTION:" + title, "END:VALARM",
-      "END:VEVENT", "END:VCALENDAR"
-    ].join("\r\n");
-    var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-    var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = "sog-" + (c.title || "event") + ".ics"; a.click();
-  }
   var currentName = "";
   var currentDetail = null;
 

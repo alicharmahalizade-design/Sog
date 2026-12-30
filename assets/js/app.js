@@ -1130,7 +1130,7 @@
 
   /* ---------- یادآوری از داخل پاپ‌آپ ----------
      مراسم پیش رو: خود مراسم؛ برگزارشده یا سال‌های گذشته: سالگرد بعدی.
-     در «حساب من ← اعلان» ثبت می‌شود و فایل تقویم هم به گوشی داده می‌شود. */
+     فاصله‌ی یادآوری را خود کاربر در کشوی remind.js انتخاب می‌کند. */
   function reminderFor(item, done, time) {
     if (!done && !item.is_past) {
       if (!eventDateOf(item)) return null;
@@ -1145,40 +1145,20 @@
     var day = Math.min(q[2], SogUtil.jalaliMonthLength(y, q[1]));
     return { key: item.id + "|salgard-next", jd: y + "/" + q[1] + "/" + day, time: "", title: "سالگرد" };
   }
-  function saveIcs(item, rem) {
-    var q = rem.jd.split("/").map(Number), g = SogUtil.jalaliToGregorian(q[0], q[1], q[2]);
-    var t = /(\d{1,2}):(\d{2})/.exec(toEn(rem.time || "")), h = t ? +t[1] : 9, m = t ? +t[2] : 0;
-    function p2(n) { return (n < 10 ? "0" : "") + n; }
-    var day = g.y + p2(g.m) + p2(g.d) + "T", title = rem.title + " — " + item.deceased_name;
-    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sog//fa", "BEGIN:VEVENT",
-      "UID:sog-" + rem.key.replace("|", "-") + "@sog",
-      "DTSTART:" + day + p2(h) + p2(m) + "00", "DTEND:" + day + (h < 22 ? p2(h + 2) + p2(m) : "2359") + "00",
-      "SUMMARY:" + title, "LOCATION:" + placeText(item),
-      "BEGIN:VALARM", "TRIGGER:-PT3H", "ACTION:DISPLAY", "DESCRIPTION:" + title, "END:VALARM",
-      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-    a.download = "sog-yadavari.ics"; a.click();
-  }
   function popRemind(item, rem) {
     if (!rem) return null;
     var b = popAct("", "");
-    function paint(on) {
+    function paint() {
+      var r = SogRemind.saved(rem.key), on = !!r, svg = SogIcon("bell", 24);
       b.classList.toggle("is-on", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-      var svg = SogIcon("bell", 24);
+      b.setAttribute("aria-label", on ? "یادآوری روشن، " + SogRemind.label(r.before) : "یادآوری");
       b.querySelector(".pa-ic").innerHTML = on ? svg.replace('fill="none"', 'fill="currentColor"') : svg;
-      b.querySelector(".pa-lbl").textContent = on ? "یادآوری روشن" : "یادآوری";
+      b.querySelector(".pa-lbl").textContent = on ? SogRemind.label(r.before) : "یادآوری";
     }
-    function isOn() { var r = SogStore.getReminders()[rem.key]; return !!(r && r.on); }
-    paint(isOn());
+    paint();
     b.addEventListener("click", function () {
-      if (isOn()) { SogStore.removeReminder(rem.key); paint(false); toast("یادآوری خاموش شد."); return; }
-      var words = pastDateWords(rem.jd);
-      SogStore.addReminder({ key: rem.key, id: item.id, name: item.deceased_name, photo: item.photo || "", title: rem.title, date: words });
-      paint(true);
-      toast("یادآوری " + rem.title + " (" + words + ") ثبت شد.");
-      saveIcs(item, rem);
+      SogRemind.open({ key: rem.key, id: item.id, name: item.deceased_name, photo: item.photo || "", title: rem.title,
+        date: pastDateWords(rem.jd), time: rem.time || "", place: placeText(item) }, { toast: toast, done: paint });
     });
     return b;
   }
@@ -1228,7 +1208,8 @@
       sheet.classList.remove("is-in"); back.classList.remove("is-in");
       setTimeout(function () { sheet.remove(); back.remove(); document.body.style.overflow = ""; }, 200);
     }
-    function onPop() { done(true); }
+    /* اگر کشویی روی همین پاپ‌آپ (مثل زمان یادآوری) بسته شده، خود پاپ‌آپ باز می‌ماند */
+    function onPop() { if (!(history.state || {}).ls) done(true); }
     function onKey(e) { if (e.key === "Escape") done(); }
 
     function paint(det) {
@@ -1358,7 +1339,7 @@
       sheet.classList.remove("is-in"); back.classList.remove("is-in");
       setTimeout(function () { sheet.remove(); back.remove(); document.body.style.overflow = ""; }, 200);
     }
-    function onPop() { done(true); }
+    function onPop() { if (!(history.state || {}).ls) done(true); }
     function onKey(e) { if (e.key === "Escape") done(); }
 
     var dText = pastDateWords(item.death_date || item.event_date_jalali);

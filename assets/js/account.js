@@ -630,7 +630,7 @@
     if (!rems.length) {
       body.appendChild(el("p", "acc-empty-row", "هنوز برای مراسمی یادآوری ثبت نکرده‌اید. در صفحه‌ی هر آگهی دکمه‌ی «یادآوری مراسم» را بزنید."));
     } else {
-      body.appendChild(el("p", "acc-subs-note", "یادآوری هر آگهی را می‌توانید جداگانه خاموش کنید."));
+      body.appendChild(el("p", "acc-subs-note", "برای تغییر زمان هر یادآوری، روی دکمه‌ی زمانش بزنید."));
       rems.forEach(function (r) {
         var row = el("div", "acc-sub");
 
@@ -644,6 +644,20 @@
         info.appendChild(el("span", "acc-sub-meta", esc([r.title, r.date].filter(Boolean).join(" • "))));
         link.appendChild(info);
         row.appendChild(link);
+
+        /* چقدر قبل خبر شود؛ همین‌جا قابل تغییر */
+        var lead = el("button", "acc-lead", SogRemind.label(r.before)); lead.type = "button";
+        lead.setAttribute("aria-label", "تغییر زمان یادآوری، " + SogRemind.label(r.before));
+        lead.addEventListener("click", function () {
+          SogRemind.open(r, { toast: toast, done: function () { SogStore.getReminders()[r.key] ? refreshLead() : render(); } });
+        });
+        function refreshLead() {
+          var n = SogStore.getReminders()[r.key];
+          Object.keys(n).forEach(function (k) { r[k] = n[k]; });
+          lead.textContent = SogRemind.label(r.before);
+          one.classList.toggle("on", r.on); one.setAttribute("aria-pressed", r.on ? "true" : "false");
+        }
+        row.appendChild(lead);
 
         var one = el("button", "switch sm" + (r.on ? " on" : ""));
         one.type = "button"; one.setAttribute("aria-pressed", r.on ? "true" : "false");
