@@ -14,7 +14,7 @@ html.chat-html, html.chat-html body { height: 100%; overflow: hidden; }
   position: sticky; top: 0; z-index: 20; flex: 0 0 auto;
   display: flex; align-items: center; gap: 12px;
   padding: 10px 14px; background: var(--surface);
-  border-bottom: 1px solid #27262b;
+  border-bottom: 1px solid #1d1d1d;
 }
 .chat-back { color: var(--text); display: grid; place-items: center; padding: 4px; }
 .chat-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
@@ -70,7 +70,7 @@ html.chat-html, html.chat-html body { height: 100%; overflow: hidden; }
   display: grid; place-items: center; cursor: pointer;
 }
 .voice-bar {
-  flex: 1 1 auto; height: 4px; border-radius: 999px; background: #4e4d52; position: relative; overflow: hidden;
+  flex: 1 1 auto; height: 4px; border-radius: 999px; background: #494949; position: relative; overflow: hidden;
 }
 .voice-fill { position: absolute; inset-inline-start: 0; top: 0; height: 100%; width: 0; background: var(--accent); }
 .voice-dur { font-size: 11px; color: var(--text-mute); direction: ltr; }
@@ -92,11 +92,11 @@ html.chat-html, html.chat-html body { height: 100%; overflow: hidden; }
 .chat-bar {
   flex: 0 0 auto; display: flex; align-items: flex-end; gap: 8px;
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-  background: var(--surface); border-top: 1px solid #27262b;
+  background: var(--surface); border-top: 1px solid #1d1d1d;
 }
 .chat-bar textarea {
   flex: 1 1 auto; min-width: 0; resize: none; max-height: 120px;
-  background: #1b1b1d; border: 1px solid #323136; border-radius: 18px;
+  background: #131313; border: 1px solid #292929; border-radius: 18px;
   padding: 10px 14px; color: var(--text); font-family: inherit; font-size: 14px; line-height: 1.7;
   outline: none;
 }
