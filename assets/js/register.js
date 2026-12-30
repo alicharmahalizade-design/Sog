@@ -672,9 +672,10 @@
       return steps;
     }
 
-    /* سوگ سال‌های گذشته: فقط اطلاعات مهم، در یک مرحله */
+    /* سوگ سال‌های گذشته: دو مرحله‌ی کوتاه که هرکدام بدون اسکرول در صفحه جا می‌شود */
     if (data.mode === "past") {
-      steps.push({ title: "ثبت سوگ سال‌های گذشته", build: buildPastPanel });
+      steps.push({ title: "مشخصات درگذشته", build: buildPastPanel, check: leadError });
+      steps.push({ title: "آرامگاه و ثبت‌کننده", build: buildPastPanel2 });
       return steps;
     }
 
@@ -1095,7 +1096,7 @@
 
   /* ---------- سوگ سریع: یک مرحله ---------- */
   /* عنوان «شهید / شهیده» (اختیاری)؛ در آگهی با رنگ قرمز پیش از نام می‌آید */
-  function martyrField() {
+  function martyrField(noHint) {
     var grid = el("div", "check-grid martyr-grid");
     ["شهید", "شهیده"].forEach(function (t) {
       var b = el("button", "check-chip martyr-chip" + (data.martyr === t ? " is-checked" : ""));
@@ -1109,7 +1110,7 @@
       });
       grid.appendChild(b);
     });
-    return field("شهید / شهیده", false, grid, "اگر درگذشته شهید است، یکی را انتخاب کنید.");
+    return field("شهید / شهیده", false, grid, noHint ? "" : "اگر درگذشته شهید است، یکی را انتخاب کنید.");
   }
 
   function buildQuickPanel() {
@@ -1221,25 +1222,38 @@
   }
 
   function buildPastPanel() {
-    var p = el("section", "reg-panel");
-    var slots = el("div", "photo-slots is-lead");
-    slots.appendChild(photoSlot(0, "انتخاب تصویر درگذشته"));
-    p.appendChild(field("تصویر درگذشته", true, slots));
-    p.appendChild(field("نام و نام خانوادگی درگذشته", true,
-      textInput("name", "نام و نام خانوادگی درگذشته را وارد کنید")));
+    var p = el("section", "reg-panel past-panel");
+    /* عکس کنار نام و شهر، تا همه در یک صفحه جا شود */
+    var lead = el("div", "past-lead");
+    lead.appendChild(field("تصویر", true, photoSlot(0, "انتخاب تصویر")));
+    var side = el("div", "past-side");
+    side.appendChild(field("نام و نام خانوادگی", true, textInput("name", "نام درگذشته")));
+    side.appendChild(field("شهر یا روستا", true, placeInput()));
+    lead.appendChild(side);
+    p.appendChild(lead);
     p.appendChild(field("تاریخ درگذشت", true, pastDateBox(), "اگر ماه یا روز را به یاد ندارید، فقط سال کافی است."));
-    p.appendChild(field("شهر یا روستا", true, placeInput()));
     p.appendChild(fieldRow(
       field("نام پدر", false, textInput("father", "نام پدر")),
       field("طایفه", false, textInput("father_tayefe", "نام طایفه"))
     ));
+    return p;
+  }
+  function buildPastPanel2() {
+    var p = el("section", "reg-panel past-panel");
     p.appendChild(field("محل آرامگاه", false, textInput("burial_place", "مثال : بهشت آباد، قطعه ۱۲", { max: 120 })));
-    p.appendChild(martyrField());
+    p.appendChild(martyrField(true));
     p.appendChild(applicantField());
     if (!MELLI_DONE) p.appendChild(field("کد ملی ثبت‌کننده", true,
-      textInput("melli", "کد ملی ۱۰ رقمی ثبت‌کننده", { type: "tel", inputmode: "numeric", max: 10 }),
-      "برای جلوگیری از ثبت آگهی جعلی لازم است و در آگهی نمایش داده نمی‌شود."));
+      textInput("melli", "کد ملی ۱۰ رقمی؛ در آگهی نمایش داده نمی‌شود", { type: "tel", inputmode: "numeric", max: 10 })));
     return p;
+  }
+  /* خطای مشخصات اصلی درگذشته (ثبت سریع و سال‌های گذشته)؛ خالی = درست است */
+  function leadError() {
+    if (!data.photos[0]) return "تصویر درگذشته را انتخاب کنید.";
+    if (String(data.name || "").trim().split(/\s+/).filter(Boolean).length < 2) return "نام و نام خانوادگی درگذشته را کامل وارد کنید.";
+    var pe = data.mode === "past" ? pastDateError() : "";
+    if (pe) return pe;
+    return String(data.city || "").trim() ? "" : "شهر یا روستا را انتخاب کنید.";
   }
 
   /* ---------- ناوبری ---------- */
@@ -1258,7 +1272,7 @@
     paintProgress();
   }
 
-  var MODE_TITLE = { quick: "ثبت سریع اطلاعیه سوگ", full: "ثبت کامل سوگ", past: "ثبت سوگ سال‌های گذشته" };
+  var MODE_TITLE = { quick: "ثبت سریع اطلاعیه سوگ", full: "ثبت کامل سوگ", past: "سوگ سال‌های گذشته" };
 
   function paintProgress() {
     var bar = document.querySelector(".reg-progress");
@@ -1312,7 +1326,10 @@
     var isLast = current === steps.length - 1;
     var next = el("button", "btn-next", isLast ? "ثبت آگهی" : "بعدی"); next.type = "button";
     next.addEventListener("click", function () {
-      if (isLast) submit(); else show(current + 1);
+      if (isLast) { submit(); return; }
+      var err = steps[current].check ? steps[current].check() : "";
+      if (err) { toast(err); return; }
+      show(current + 1);
     });
     bar.appendChild(prev); bar.appendChild(next);
   }
@@ -1500,14 +1517,8 @@
   })();
   function submit() {
     if (data.mode === "quick" || data.mode === "past") {
-      if (!data.photos[0]) { toast("تصویر درگذشته را انتخاب کنید."); return; }
-      var nm = String(data.name || "").replace(/\s+/g, " ").trim();
-      if (nm.split(" ").filter(Boolean).length < 2) {
-        toast("نام و نام خانوادگی درگذشته را کامل وارد کنید."); return;
-      }
-      var pe = data.mode === "past" ? pastDateError() : "";
-      if (pe) { toast(pe); return; }
-      if (!String(data.city || "").trim()) { toast("شهر یا روستا را انتخاب کنید."); return; }
+      var le = leadError();
+      if (le) { if (current > 0) show(0); toast(le); return; }
       if (data.mode === "quick" && !String(data.quick_note || "").trim()) {
         toast("متن اطلاعیه را بنویسید یا یکی از متن‌های آماده را انتخاب کنید."); return;
       }

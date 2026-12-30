@@ -574,3 +574,14 @@
 .acc-pick .ap-txt b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acc-pick .ap-txt small { font-size: 12.5px; color: var(--text-dim); text-align: right; }
 .acc-pick .ap-tick { flex: 0 0 auto; color: var(--accent); font-weight: 700; }
+
+/* ===== سوگ سال‌های گذشته: دو مرحله‌ی فشرده، بدون اسکرول ===== */
+.past-panel { padding-top: 0; padding-bottom: 72px; }
+.past-panel .field, .past-panel .field-row { margin-bottom: 14px; }
+.past-panel .field-row .field, .past-side .field:last-child { margin-bottom: 0; }
+.past-panel .field input { padding-block: 10px; }
+.past-lead { display: grid; grid-template-columns: 124px 1fr; gap: 14px; margin-bottom: 14px; }
+.past-lead > .field { display: flex; flex-direction: column; margin-bottom: 0; }
+.past-lead .photo-slot { flex: 1 1 auto; min-height: 0; padding: 0; display: grid; place-items: center; text-align: center; position: relative; overflow: hidden; }
+.past-lead .photo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.past-lead .photo-slot .slot-txt svg { width: 30px; height: 30px; }
