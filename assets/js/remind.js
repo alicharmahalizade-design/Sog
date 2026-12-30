@@ -79,13 +79,14 @@
       '<div class="pop-bar"><button type="button" class="pop-x" aria-label="بستن">' + SogIcon("close", 22) + '</button><i class="pop-handle" aria-hidden="true"></i></div>' +
       '<h3 class="lead-title">چقدر قبل خبرتان کنیم؟</h3>' +
       '<p class="lead-sub">' + esc(ev.title) + " " + esc(ev.name) + "</p>" +
-      '<div class="lead-pick"></div>' +
+      /* هر یادآوری یک کادر هم‌اندازه؛ زمان دقیقش کنار عنوان همان کادر */
+      '<div class="lead-cards"><section class="lead-card"><div class="lead-head"><b></b><span class="lead-at"></span></div><div class="lead-pick"></div></section>' +
       '<button type="button" class="lead-more">' + SogIcon("plus", 18) + "<span>یادآوری دوم</span><small>اختیاری</small></button>" +
-      '<div class="lead-second" hidden><div class="lead-second-head"><b>یادآوری دوم</b><button type="button" class="lead-second-x">حذف</button></div><div class="lead-pick is-compact"></div></div>' +
+      '<section class="lead-card lead-second" hidden><div class="lead-head"><b>یادآوری دوم</b><span class="lead-at"></span><button type="button" class="lead-second-x">حذف</button></div><div class="lead-pick"></div></section></div>' +
       '<p class="lead-when" role="status"></p>' +
-      '<button type="button" class="pop-main lead-ok">' + (cur ? "ذخیره زمان تازه" : "یادآوری کن") + "</button>" +
-      (cur ? '<button type="button" class="lead-off">خاموش کردن یادآوری</button>' : "") +
-      '<p class="lead-hint">بعد از تأیید، پنجره‌ی تقویم گوشی باز می‌شود؛ «افزودن» را بزنید تا سر وقت خبرتان کند.</p>';
+      '<div class="lead-acts"><button type="button" class="pop-main lead-ok">' + (cur ? "ذخیره زمان تازه" : "یادآوری کن") + "</button>" +
+      (cur ? '<button type="button" class="lead-off">خاموش کردن</button>' : "") + "</div>" +
+      '<p class="lead-hint">بعد از تأیید، در پنجره‌ی تقویم گوشی «افزودن» را بزنید.</p>';
 
     /* یک گروه انتخاب فاصله: گزینه‌های آماده + دلخواه */
     function picker(box, init, taken) {
@@ -93,24 +94,29 @@
       var unit = custom && pick % DAY === 0 ? DAY : HOUR, num = custom ? pick / unit : 3;
       box.innerHTML =
         '<div class="lead-grid" role="radiogroup" aria-label="فاصله تا مراسم">' +
-          LEADS.map(function (m) { return '<button type="button" role="radio" class="lead-opt" data-min="' + m + '"><b>' + span(m) + "</b><small>قبل</small></button>"; }).join("") +
-          '<button type="button" role="radio" class="lead-opt" data-min="custom"><b>دلخواه</b><small>خودم می‌نویسم</small></button></div>' +
+          LEADS.map(function (m) { return '<button type="button" role="radio" class="lead-opt" data-min="' + m + '">' + span(m) + "</button>"; }).join("") +
+          '<button type="button" role="radio" class="lead-opt" data-min="custom">دلخواه</button></div>' +
+        /* دلخواه جای همان سه ردیف می‌نشیند تا قد پاپ‌آپ عوض نشود */
         '<div class="lead-custom"><div class="lead-step"><button type="button" data-d="1" aria-label="بیشتر">+</button><output></output><button type="button" data-d="-1" aria-label="کمتر">−</button></div>' +
-          '<div class="lead-unit"><button type="button" data-u="' + HOUR + '">ساعت قبل</button><button type="button" data-u="' + DAY + '">روز قبل</button></div></div>';
+          '<div class="lead-unit"><button type="button" data-u="' + HOUR + '">ساعت قبل</button><button type="button" data-u="' + DAY + '">روز قبل</button></div>' +
+          '<button type="button" class="lead-list">برگشت به گزینه‌های آماده</button></div>';
       function paintBox() {
         [].forEach.call(box.querySelectorAll(".lead-opt"), function (b) {
           var m = b.dataset.min, on = custom ? m === "custom" : +m === pick;
           b.disabled = m === "custom" ? !max : !fits(+m) || +m === taken();
           b.classList.toggle("is-on", on); b.setAttribute("aria-checked", on ? "true" : "false");
         });
-        box.querySelector(".lead-custom").hidden = !custom;
+        box.querySelector(".lead-custom").hidden = !custom; box.querySelector(".lead-grid").hidden = custom;
         box.querySelector("output").textContent = fa(num);
         [].forEach.call(box.querySelectorAll("[data-u]"), function (b) { b.classList.toggle("is-on", +b.dataset.u === unit); });
       }
       box.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
         var top = unit === DAY ? 30 : 72;
-        if (b.dataset.min) { custom = b.dataset.min === "custom"; if (!custom) pick = +b.dataset.min; }
+        if (b.classList.contains("lead-list")) {
+          custom = false;
+          if (LEADS.indexOf(pick) === -1 || !fits(pick) || pick === taken()) pick = LEADS.filter(function (m) { return fits(m) && m !== taken(); }).pop() || 0;
+        } else if (b.dataset.min) { custom = b.dataset.min === "custom"; if (!custom) pick = +b.dataset.min; }
         else if (b.dataset.d) num = Math.min(top, Math.max(1, num + +b.dataset.d));
         else if (b.dataset.u) { unit = +b.dataset.u; num = Math.min(unit === DAY ? 30 : 72, num); }
         paint();
@@ -129,7 +135,6 @@
       var v1 = one.value(), v = [DAY, 2 * HOUR, HOUR].concat(LEADS).filter(function (m) { return fits(m) && m !== v1; })[0];
       if (!v) return;
       openSecond(v); paint();
-      second.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
     sheet.querySelector(".lead-second-x").addEventListener("click", function () { two = null; second.hidden = true; paint(); });
     function values() { return [one.value()].concat(two ? [two.value()] : []); }
@@ -138,13 +143,14 @@
       one.paint(); if (two) two.paint();
       more.hidden = !!two || LEADS.filter(fits).length < 2;
       ok.disabled = late || same;
+      sheet.querySelector(".lead-head b").textContent = two ? "یادآوری اول" : "زمان یادآوری";
+      [].forEach.call(sheet.querySelectorAll(".lead-at"), function (n, i) {
+        n.textContent = v[i] && fits(v[i]) ? alarmText(new Date(start.getTime() - v[i] * 6e4)) : "";
+      });
       when.classList.toggle("is-bad", late || same);
-      when.innerHTML = !late && !same
-        ? "<span>" + (two ? "زمان یادآوری‌ها" : "زمان یادآوری") + "</span>" + v.slice().sort(function (a, b) { return b - a; })
-            .map(function (x) { return "<b>" + alarmText(new Date(start.getTime() - x * 6e4)) + "</b>"; }).join("") +
-          (hasTime(ev) ? "" : "<small>ساعت مراسم اعلام نشده؛ از ساعت ۹ صبح همان روز حساب شده است.</small>")
-        : (left <= 0 ? "زمان این مراسم گذشته است." : same ? "زمان دو یادآوری یکی است؛ یکی را عوض کنید."
-          : (max ? "این زمان گذشته است؛ فاصله‌ی کمتری انتخاب کنید." : "کمتر از یک ساعت تا مراسم مانده است."));
+      when.textContent = !late && !same ? (hasTime(ev) ? "" : "ساعت مراسم اعلام نشده؛ از ساعت ۹ صبح حساب شده است.")
+        : left <= 0 ? "زمان این مراسم گذشته است." : same ? "زمان دو یادآوری یکی است؛ یکی را عوض کنید."
+        : max ? "این زمان گذشته است؛ فاصله‌ی کمتری انتخاب کنید." : "کمتر از یک ساعت تا مراسم مانده است.";
     }
     if (cur && cur.before2 && fits(cur.before2) && cur.before2 !== first) openSecond(cur.before2);
 
