@@ -1,6 +1,8 @@
-/* ثبت و ویرایش کسب‌وکار.
-   نوع رسانه‌ها به دسته بستگی دارد: قاری، مداح و خواننده «صدا و تصویر»،
-   بقیه (آشپز، پذیرایی، سنگ قبر و…) فقط «تصویر».
+/* ثبت و ویرایش کسب‌وکار: پاپ‌آپ مرحله‌ای.
+   SogBizReg.open({ edit: شناسه, onSaved, onClose }) روی هر صفحه‌ای باز می‌شود (صفحه‌ها آن را با
+   SogBizStore.openForm صدا می‌زنند تا فایل‌ها فقط وقت نیاز بارگذاری شوند)؛ biz-register.html فهرست
+   «کسب‌وکارهای من» است و همین پاپ‌آپ را باز می‌کند.
+   نوع رسانه‌ها به دسته بستگی دارد: قاری و مداح «صدا و تصویر»، بقیه فقط «تصویر».
    بدون بک‌اند: اطلاعات در localStorage و فایل‌ها در IndexedDB نگه داشته می‌شوند. */
 (function () {
   "use strict";
@@ -9,13 +11,8 @@
   var AUDIO_CATS = ["qari", "maddah"];
   var MAX_GALLERY = 8, MAX_AUDIO = 3, MAX_AUDIO_MB = 15;
 
-  var form = document.getElementById("brForm");
-  var editId = new URLSearchParams(location.search).get("edit");
-  var editing = editId ? SogBizStore.get(editId) : null;
-
-  /* وضعیت رسانه‌ها: هر مورد یا «idb:کلید» ذخیره‌شده است یا فایل تازه */
-  var media = { logo: null, cover: null, gallery: [], audio: [] };
-  var removed = [];   /* فایل‌هایی که هنگام ویرایش حذف شدند */
+  /* وضعیت همین بار باز شدن؛ open همه را از نو می‌سازد */
+  var form = null, editing = null, W = null, media = null, removed = [];
 
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -27,11 +24,6 @@
     var t = el("div", "sog-toast", esc(msg)); document.body.appendChild(t);
     setTimeout(function () { t.remove(); }, 2200);
   }
-
-  document.getElementById("backBtn").innerHTML = SogIcon("back", 22);
-  document.getElementById("backBtn").addEventListener("click", function () {
-    if (history.length > 1) history.back(); else location.href = "business.html";
-  });
 
   /* تصویر را کوچک می‌کند تا حافظه پر نشود */
   function shrink(file, maxW) {
@@ -140,100 +132,337 @@
     if (type === "tel") i.inputMode = "tel";
     return i;
   }
-  function section(title, sub) {
-    var s = el("section", "br-sec");
-    s.appendChild(el("h2", "br-sec-title", esc(title)));
-    if (sub) s.appendChild(el("p", "br-sec-sub", esc(sub)));
-    form.appendChild(s);
-    return s;
-  }
 
-  var CATS = [], CITIES = [];
+  var CATS = [], CITIES = [], SUGS = {};
+  var MOSQUE = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4V2"/><path d="M5 13c0-4.5 4.2-5.8 7-9 2.8 3.2 7 4.5 7 9"/><path d="M3 13h18"/><path d="M5 13v9"/><path d="M19 13v9"/><path d="M3 22h18"/><path d="M10 22v-4a2 2 0 0 1 4 0v4"/></svg>';
+  function catIcon(c) {
+    if (c.slug === "masjed") return MOSQUE;
+    var n = c.slug === "talar" ? "home" : c.icon === "mic" ? "reciter" : c.icon;
+    return SogIcon(SogIcon.has(n) ? n : "biz", 26);
+  }
+  function val(n) { var e = form.elements[n]; return e ? (e.value || "").trim() : ""; }
+  function catNow() { return CATS.filter(function (c) { return c.slug === val("category"); })[0] || {}; }
+
+  /* ---------- مرحله‌ها ---------- */
+  var STEPS = [
+    { t: "کسب‌وکار شما چیست؟", fields: ["category"] },
+    { t: "نام، شهر و تماس", fields: ["name", "city", "phone"] },
+    { t: "خدمات و معرفی", fields: ["description"] },
+    { t: "لوگو و تصاویر", fields: [], opt: true, filled: function () { return !!(media.logo || media.cover || media.gallery.length || media.audio.length); } },
+    { t: "راه‌های ارتباطی و آدرس", fields: ["whatsapp"], opt: true, filled: function () { return CONTACT.some(val); } },
+    { t: "بررسی و ثبت", fields: [] }
+  ];
+  var CONTACT = ["whatsapp", "eitaa", "telegram", "rubika", "instagram", "address", "hours", "manager"], LAST = STEPS.length - 1;
+
+  function stepBox() { var s = el("div", "bw-step"); s.hidden = true; form.appendChild(s); return s; }
 
   function build() {
-    if (!editing) {
-      form.appendChild(el("p", "br-free-note", "ثبت <b>مسجد</b> رایگان است. بقیه‌ی کسب‌وکارها با اشتراک ۳ ماهه، ۶ ماهه یا ۱ ساله نمایش داده می‌شوند."));
-    }
-    var s1 = section("اطلاعات اصلی");
-    s1.appendChild(field("نام کسب‌وکار", input("name", "مثال: تشریفات آرامش"), { req: true }));
-    var cat = el("select"); cat.name = "category";
-    cat.innerHTML = '<option value="">انتخاب دسته…</option>' + CATS.map(function (c) {
-      return '<option value="' + esc(c.slug) + '">' + esc(c.name) + "</option>";
-    }).join("");
-    s1.appendChild(field("دسته‌ی خدمات", cat, { req: true }));
-    s1.appendChild(field("شهرهای فعالیت", cityInput(), { req: true }));
-    s1.appendChild(field("نام مدیر", input("manager", "مثال: مهندس سیروس رزمجو")));
+    /* ۱) نوع کار: یک لمس = انتخاب و رفتن به مرحله‌ی بعد */
+    var s0 = stepBox();
+    s0.appendChild(el("p", "bw-lead", "ثبت <b>مسجد</b> رایگان است؛ بقیه با اشتراک، از " + SogBizStore.toman(SogBizStore.price(3, 1)) + "."));
+    var catF = el("div", "field"), cat = el("input"); cat.type = "hidden"; cat.name = "category";
+    var tiles = el("div", "bw-cats");
+    CATS.forEach(function (c) {
+      var b = el("button", "bw-cat", catIcon(c) + "<span>" + esc(c.name) + "</span>"); b.type = "button"; b.dataset.c = c.slug;
+      b.addEventListener("click", function () {
+        var first = !cat.value;
+        cat.value = c.slug; setErr("category", ""); syncCat(); bizAutoSave();
+        if (first || W.back) setTimeout(function () { if (W && W.step === 0) next(); }, 170);
+      });
+      tiles.appendChild(b);
+    });
+    catF.appendChild(cat); catF.appendChild(tiles); catF.appendChild(el("p", "br-err"));
+    s0.appendChild(catF);
 
-    /* مبلغ اشتراک: تا وقتی پرداخت نشده، مدت و شهرها قابل تغییر است */
-    var sp = section("اشتراک");
-    sp.id = "brPlanSec";
+    /* ۲) ضروری‌ها */
+    var s1 = stepBox();
+    var nameF = field("نام کسب‌وکار", input("name", ""), { req: true });
+    s1.appendChild(nameF);
+    s1.appendChild(field("شهرهای فعالیت", cityInput(), { req: true }));
+    s1.appendChild(field("شماره موبایل", input("phone", "۰۹۱۲۳۴۵۶۷۸۹", "tel"), { req: true, hint: "مشتری‌ها با همین شماره تماس می‌گیرند." }));
+
+    /* ۳) خدمات و معرفی */
+    var s2 = stepBox();
+    s2.appendChild(servicesField());
+    var desc = el("textarea"); desc.name = "description"; desc.rows = 4; desc.maxLength = 1200;
+    desc.placeholder = "سابقه، کیفیت کار، شرایط…";
+    var descF = field("معرفی کوتاه", desc, { req: true });
+    var auto = el("button", "bw-auto", SogIcon("edit", 14) + "متن آماده"); auto.type = "button";
+    auto.addEventListener("click", function () { desc.value = readyText(); desc.dispatchEvent(new Event("input", { bubbles: true })); });
+    descF.querySelector(".field-label").appendChild(auto);
+    function syncAuto() { auto.hidden = !!desc.value.trim(); }
+    desc.addEventListener("input", syncAuto);
+    s2.appendChild(descF);
+    var priceF = priceField(); s2.appendChild(priceF);
+
+    /* ۴) تصاویر؛ نمونه‌ی صدا فقط برای دسته‌های صدادار */
+    var s3 = stepBox();
+    var pair = el("div", "bw-pair");
+    pair.appendChild(singleImage("logo", "لوگو"));
+    pair.appendChild(singleImage("cover", "تصویر بالای صفحه"));
+    s3.appendChild(pair);
+    s3.appendChild(galleryField());
+    var audioF = audioField(); s3.appendChild(audioF);
+
+    /* ۵) تماس و آدرس */
+    var s4 = stepBox(); s4.classList.add("is-dense");
+    [[["واتساپ", "whatsapp", "همان شماره موبایل", "tel"], ["ایتا", "eitaa", "شماره یا آیدی"]],
+     [["تلگرام", "telegram", "آیدی بدون @"], ["روبیکا", "rubika", "شماره یا آیدی"]],
+     [["اینستاگرام", "instagram", "آیدی بدون @"], ["نام مدیر", "manager", "اختیاری"]]].forEach(function (p) {
+      var row = el("div", "field-row");
+      p.forEach(function (f) { row.appendChild(field(f[0], input(f[1], f[2], f[3]))); });
+      s4.appendChild(row);
+    });
+    s4.appendChild(field("آدرس", input("address", "خیابان، کوچه، پلاک")));
+    var hours = input("hours", "مثال: همه‌روزه ۸ تا ۲۲"), hoursF = field("ساعات کاری", hours), quick = el("div", "bw-quick");
+    ["همه‌روزه ۸ تا ۲۲", "شبانه‌روزی"].forEach(function (t) {
+      var b = el("button", "bw-sug", t); b.type = "button";
+      b.addEventListener("click", function () { hours.value = t; hours.dispatchEvent(new Event("input", { bubbles: true })); });
+      quick.appendChild(b);
+    });
+    hoursF.appendChild(quick); s4.appendChild(hoursF);
+
+    /* ۶) بررسی و اشتراک */
+    var s5 = stepBox(), review = el("div", "bw-review"); s5.appendChild(review);
+    W.review = review;
     planBox = makePlanBox({ months: editing && editing.order ? editing.order.months : 3 });
-    sp.appendChild(planBox.node);
-    sp.appendChild(el("p", "br-plan-foot", "پس از ثبت، مبلغ را با پشتیبانی هماهنگ می‌کنید؛ با تأیید پرداخت، کسب‌وکار برای همه نمایش داده می‌شود."));
+    var sp = el("div"); sp.id = "brPlanSec";
+    sp.appendChild(el("h3", "bw-h", "مدت اشتراک")); sp.appendChild(planBox.node);
+    s5.appendChild(sp);
+
+    /* آنچه به دسته و شهر بستگی دارد */
+    var nm = nameF.querySelector(".field-label").firstChild, nmIn = nameF.querySelector("input");
     syncPlan = function () {
       var free = isFreeCat(), list = pickedCities();
       if (free && list.length > 1) { setCities(list.slice(0, 1)); toast("مسجد فقط در یک شهر ثبت می‌شود."); }
       var paid = editing && !SogBizStore.plan(editing).unpaid && !SogBizStore.isFree(editing);
       sp.hidden = free || !!paid;
       planBox.set({ n: Math.max(1, pickedCities().length) });
-      var b = form.querySelector(".btn-next");
-      if (b && !editing) b.textContent = free ? "ثبت رایگان مسجد" : "ثبت کسب‌وکار";
     };
-    cat.addEventListener("change", syncPlan);
+    syncCat = function () {
+      var c = cat.value, person = AUDIO_CATS.indexOf(c) !== -1;
+      [].forEach.call(tiles.children, function (b) { var on = b.dataset.c === c; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+      nm.textContent = c === "masjed" ? "نام مسجد" : person ? "نام و نام خانوادگی" : "نام کسب‌وکار";
+      nmIn.placeholder = c === "masjed" ? "مثال: مسجد جامع" : person ? "مثال: حاج رضا احمدی" : "مثال: تشریفات آرامش";
+      cityLabel(c === "masjed" ? "شهر" : "شهرهای فعالیت");
+      audioF.hidden = !person; priceF.hidden = c === "masjed";
+      servicesField.paint(); syncPlan(); paintFoot();
+    };
 
-    var s2 = section("تماس", "شماره‌ی تماس برای مشتری‌ها نمایش داده می‌شود.");
-    s2.appendChild(field("شماره تماس", input("phone", "۰۹۱۲۳۴۵۶۷۸۹", "tel"), { req: true }));
-    var row = el("div", "field-row");
-    row.appendChild(field("واتساپ", input("whatsapp", "۰۹…", "tel")));
-    row.appendChild(field("ایتا", input("eitaa", "۰۹… یا آیدی")));
-    s2.appendChild(row);
-    var row2 = el("div", "field-row");
-    row2.appendChild(field("تلگرام", input("telegram", "آیدی بدون @")));
-    row2.appendChild(field("روبیکا", input("rubika", "۰۹… یا آیدی")));
-    s2.appendChild(row2);
-    s2.appendChild(field("اینستاگرام", input("instagram", "آیدی بدون @")));
+    if (editing) fill(editing); else W.resumed = bizAutoRestore();
+    if (!editing && !val("phone")) { var u = SogStore.getUser(); if (u && u.phone) form.elements.phone.value = W.prePhone = faNum(toEn(u.phone)); }
+    paintCities(); syncCat(); syncAuto();
+  }
+  /* متنی ساده از چیزهایی که کاربر تا اینجا گفته؛ خودش می‌تواند تغییرش دهد */
+  function readyText() {
+    var c = catNow(), where = " در " + pickedCities().map(function (x) { return x.name; }).join("، ");
+    if (servicesField.flush) servicesField.flush();
+    return (c.slug === "masjed" ? val("name") + where + "، برای برگزاری مراسم ختم و یادبود." : val("name") + "، " + c.name + where + ".") +
+      (services.length ? " خدمات: " + services.join("، ") + "." : "") + " برای هماهنگی تماس بگیرید.";
+  }
 
-    var s3 = section("آدرس و ساعات کاری");
-    var addr = el("textarea"); addr.name = "address"; addr.rows = 2; addr.placeholder = "شهر - خیابان - پلاک";
-    s3.appendChild(field("آدرس", addr));
-    s3.appendChild(field("ساعات کاری", input("hours", "مثال: همه‌روزه ۸ تا ۲۲")));
+  /* ---------- پاپ‌آپ ---------- */
+  var syncCat = function () {};
+  function open(o) {
+    if (W) return;
+    o = o || {};
+    editing = o.edit ? SogBizStore.get(o.edit) : null;
+    if (o.edit && !editing) { toast("این کسب‌وکار پیدا نشد."); return; }
+    media = { logo: null, cover: null, gallery: [], audio: [] }; removed = []; services = []; bizAutoDone = false; bizLast = "";
+    W = { o: o, step: 0, max: 0, back: false };
+    var root = el("div", "bw-root br"); W.root = root;
+    root.innerHTML = '<div class="bw-back"></div><section class="bw" role="dialog" aria-modal="true" aria-labelledby="bwTitle">' +
+      '<header class="bw-head"><span class="bw-grab"></span><div class="bw-ttl"><h2 id="bwTitle" tabindex="-1"></h2><p></p></div>' +
+      '<button type="button" class="bw-x" aria-label="بستن">' + SogIcon("close", 20, 2) + "</button></header>" +
+      '<div class="bw-bar" aria-hidden="true">' + STEPS.map(function () { return "<i></i>"; }).join("") + "</div>" +
+      '<form id="brForm" class="bw-form" novalidate autocomplete="off"></form>' +
+      '<footer class="bw-foot"><button type="button" class="bw-prev">قبلی</button><button type="button" class="bw-next"></button></footer></section>';
+    form = root.querySelector("form");
+    document.body.appendChild(root);
+    document.documentElement.classList.add("bw-lock");
+    history.pushState(Object.assign({}, history.state, { bw: 1 }), "");
+    window.addEventListener("popstate", onPop, true);
+    document.addEventListener("keydown", onKey);
+    root.querySelector(".bw-back").addEventListener("click", function () { close(); });
+    root.querySelector(".bw-x").addEventListener("click", function () { close(); });
+    root.querySelector(".bw-prev").addEventListener("click", prev);
+    root.querySelector(".bw-next").addEventListener("click", next);
+    form.addEventListener("submit", function (e) { e.preventDefault(); });
+    form.addEventListener("input", function (e) { if (e.target.name) setErr(e.target.name, ""); paintFoot(); });
+    bindGrab(root.querySelector(".bw-head"), root.querySelector(".bw"));
+    if (window.visualViewport) { visualViewport.addEventListener("resize", fitKeyboard); visualViewport.addEventListener("scroll", fitKeyboard); fitKeyboard(); }
+    requestAnimationFrame(function () { root.classList.add("is-in"); });
+    var me = W;
+    load().then(function () {
+      if (W !== me) return;
+      build(); SogUtil.clearable(form);
+      [].forEach.call(form.querySelectorAll("input:not([type=hidden])"), function (i) { i.setAttribute("enterkeyhint", "next"); });
+      if (editing) { W.max = LAST; show(LAST); W.snap = snap(); }
+      else {
+        W.max = Math.min(W.resumed || 0, LAST); show(W.max);
+        if (W.max > 0) resumeBar();
+      }
+    }).catch(function (e) { console.error(e); if (W === me) form.innerHTML = '<p class="bw-lead">فرم بارگذاری نشد؛ اینترنت را بررسی کنید و دوباره باز کنید.</p>'; });
+  }
+  var loaded = null;
+  function load() {
+    return loaded || (loaded = Promise.all([
+      fetch("data/businesses.json").then(function (r) { return r.json(); }),
+      fetch("data/cities.json").then(function (r) { return r.json(); })
+    ]).then(function (res) {
+      CATS = res[0].categories || []; CITIES = res[1].cities || [];
+      SUGS = { masjed: ["مجلس ختم", "مراسم هفتم و چهلم", "سیستم صوتی"], talar: ["سالن پذیرایی", "ناهار مراسم", "شام مراسم"] };
+      (res[0].businesses || []).forEach(function (b) {
+        var l = SUGS[b.category_slug] = SUGS[b.category_slug] || [];
+        (b.services || []).forEach(function (s) { if (l.indexOf(s) === -1 && l.length < 6) l.push(s); });
+      });
+    }).catch(function (e) { loaded = null; throw e; }));
+  }
+  function resumeBar() {
+    var b = el("p", "bw-resume", "<span>ادامه‌ی ثبت قبلی شما</span>"), x = el("button", null, "شروع از نو"); x.type = "button";
+    x.addEventListener("click", function () {
+      if (!confirm("اطلاعات ثبت نیمه‌کاره پاک شود و از اول شروع کنید؟")) return;
+      [media.logo, media.cover].concat(media.gallery, media.audio).forEach(drop);
+      try { localStorage.removeItem(BIZ_AUTO); } catch (e) {}
+      var o = W.o; bizAutoDone = true;
+      teardown(true, function () { open(o); });
+    });
+    b.appendChild(x); W.root.querySelector(".bw-bar").after(b); W.resume = b;
+  }
 
-    var s4 = section("معرفی و خدمات");
-    var desc = el("textarea"); desc.name = "description"; desc.rows = 5; desc.maxLength = 1200;
-    desc.placeholder = "کسب‌وکار خود را معرفی کنید: سابقه، کیفیت کار، شرایط…";
-    s4.appendChild(field("درباره‌ی کسب‌وکار", desc, { req: true, hint: "حداقل ۲۰ حرف" }));
-    s4.appendChild(servicesField());
-    s4.appendChild(priceField());
+  function show(i) {
+    var fwd = i >= W.step; W.step = i; W.max = Math.max(W.max, i);
+    if (W.resume && W.seen) { W.resume.remove(); W.resume = null; }
+    W.seen = true;
+    var s = STEPS[i];
+    [].forEach.call(form.children, function (n, k) { n.hidden = k !== i; n.classList.remove("is-fwd", "is-bwd"); if (k === i) n.classList.add(fwd ? "is-fwd" : "is-bwd"); });
+    W.root.querySelector("#bwTitle").textContent = i === LAST && editing ? "ویرایش کسب‌وکار" : s.t;
+    W.root.querySelector(".bw-ttl p").textContent = W.back || (editing && i === LAST) ? (i === LAST ? "هر بخش را بزنید تا تغییرش دهید" : "ویرایش") : "مرحله " + faNum(i + 1) + " از " + faNum(STEPS.length) + (s.opt ? " · اختیاری" : "");
+    var bar = W.root.querySelector(".bw-bar"); bar.hidden = !!editing;
+    [].forEach.call(bar.children, function (n, k) { n.className = k < i ? "is-done" : k === i ? "is-on" : ""; });
+    if (i === LAST) paintReview();
+    form.scrollTop = 0;
+    paintFoot(); bizAutoSave();
+    W.root.querySelector("#bwTitle").focus({ preventScroll: true });
+  }
+  function paintFoot() {
+    if (!W || W.saving || !form.children.length) return;
+    var i = W.step, s = STEPS[i], n = W.root.querySelector(".bw-next"), p = W.root.querySelector(".bw-prev");
+    p.hidden = i === 0 || W.back || (!!editing && i === LAST);
+    n.parentNode.hidden = i === 0 && !val("category");
+    n.textContent = i === LAST ? (editing ? "ذخیره‌ی تغییرات" : isFreeCat() ? "ثبت رایگان مسجد" : "ثبت کسب‌وکار")
+      : W.back ? "تأیید" : s.opt && !s.filled() ? "فعلاً رد می‌شوم" : "بعدی";
+    n.classList.toggle("is-skip", i !== LAST && !W.back && !!s.opt && !s.filled());
+  }
+  function next() {
+    if (!W || W.saving) return;
+    if (W.step === LAST) { save(); return; }
+    if (W.step === 2) servicesField.flush();
+    if (!validate(STEPS[W.step].fields)) return;
+    if (W.back) { W.back = false; show(LAST); } else show(W.step + 1);
+  }
+  function prev() { if (W.back) { next(); return; } if (W.step > 0) show(W.step - 1); }
+  function goEdit(i) { W.back = true; show(i); }
 
-    var s5 = section("تصاویر");
-    s5.appendChild(singleImage("logo", "لوگو", "مربعی، حداقل ۲۰۰×۲۰۰"));
-    s5.appendChild(singleImage("cover", "تصویر کاور", "تصویر بالای صفحه، افقی"));
-    s5.appendChild(galleryField());
-
-    /* بخش صدا فقط برای دسته‌های صدادار */
-    var s6 = section("نمونه نوا", "برای قاری و مداح: نمونه‌ی اجرای خود را بارگذاری کنید.");
-    s6.id = "brAudioSec";
-    s6.appendChild(audioField());
-    function syncAudio() {
-      var on = AUDIO_CATS.indexOf(cat.value) !== -1;
-      s6.hidden = !on;
+  function paintReview() {
+    var c = catNow(), box = W.review; box.innerHTML = "";
+    var pics = (media.logo ? 1 : 0) + (media.cover ? 1 : 0) + media.gallery.length;
+    var links = [["whatsapp", "واتساپ"], ["eitaa", "ایتا"], ["telegram", "تلگرام"], ["rubika", "روبیکا"], ["instagram", "اینستاگرام"], ["address", "آدرس"], ["hours", "ساعت کاری"], ["manager", "نام مدیر"]]
+      .filter(function (x) { return val(x[0]); }).map(function (x) { return x[1]; });
+    [["نوع", c.name, 0], ["نام", val("name"), 1], ["شهر", pickedCities().map(function (x) { return x.name; }).join("، "), 1], ["موبایل", val("phone"), 1],
+     ["معرفی", val("description"), 2],
+     ["تصاویر", [pics ? faNum(pics) + " تصویر" : "", media.audio.length && AUDIO_CATS.indexOf(c.slug) !== -1 ? faNum(media.audio.length) + " نوا" : ""].filter(Boolean).join("، "), 3],
+     ["ارتباط", links.join("، "), 4]].forEach(function (r) {
+      var b = el("button", "bw-row" + (r[1] ? "" : " is-none"), "<span>" + r[0] + "</span><b>" + esc(r[1] || "افزودن") + "</b>" + SogIcon("chevLeft", 16)); b.type = "button";
+      b.addEventListener("click", function () { goEdit(r[2]); });
+      box.appendChild(b);
+    });
+    if (editing) {
+      var pl = SogBizStore.plan(editing);
+      if (!pl.unpaid && !pl.free && pl.until) box.appendChild(el("p", "bw-row is-text", "<span>اشتراک</span><b>" + (pl.active ? "تا " + SogBizStore.faDate(pl.until) : "تمام شده") + "</b>"));
     }
-    cat.addEventListener("change", syncAudio);
+  }
 
-    var actions = el("div", "reg-actions");
-    var submit = el("button", "btn-next", editing ? "ذخیره‌ی تغییرات" : "ثبت کسب‌وکار");
-    submit.type = "submit";
-    actions.appendChild(submit);
-    form.appendChild(actions);
-
-    if (editing) fill(editing);
-    else bizAutoRestore();
-    syncAudio(); paintCities(); syncPlan();
+  /* ---------- بستن، برگشت گوشی، کیبورد ---------- */
+  function snap() {
+    var o = { s: services, m: mediaRefs(), n: planBox.get().months, b: [media.logo, media.cover].concat(media.gallery, media.audio).map(function (x) { return x ? x.ref || (x.blob && x.blob.size) : 0; }), a: media.audio.map(function (x) { return x.title; }) };
+    BIZ_FIELDS.forEach(function (k) { o[k] = val(k); });
+    return JSON.stringify(o);
+  }
+  function mayClose() {
+    if (W.saving) return false;
+    if (W.done || !W.snap || snap() === W.snap) return true;
+    return confirm("تغییرات ذخیره نشده است. بسته شود؟");
+  }
+  function close() { if (W && mayClose()) teardown(true); }
+  /* پس از بسته شدن: keepHistory نبود یعنی خود مرورگر برگشته */
+  function teardown(viaBtn, after) {
+    var w = W; if (!w) return;
+    if (!editing && !w.done) {
+      bizAutoSave();
+      var has = false; try { has = !!localStorage.getItem(BIZ_AUTO); } catch (e) {}
+      if (has && !after) toast("نیمه‌کاره ذخیره شد؛ هر وقت خواستید ادامه دهید.");
+    }
+    window.removeEventListener("popstate", onPop, true);
+    document.removeEventListener("keydown", onKey);
+    if (window.visualViewport) { visualViewport.removeEventListener("resize", fitKeyboard); visualViewport.removeEventListener("scroll", fitKeyboard); }
+    clearInterval(w.timer);
+    W = null;
+    document.documentElement.classList.remove("bw-lock");
+    w.root.classList.remove("is-in"); w.root.classList.add("is-out");
+    setTimeout(function () { w.root.remove(); }, 260);
+    function fin() {
+      if (after) { after(); return; }
+      if (w.done && w.o.onSaved) w.o.onSaved(); else if (w.o.onClose) w.o.onClose();
+    }
+    if (viaBtn && (history.state || {}).bw) {
+      window.addEventListener("popstate", function once(e) { window.removeEventListener("popstate", once, true); e.stopImmediatePropagation(); fin(); }, true);
+      history.back();
+    } else fin();
+  }
+  function onPop(e) {
+    e.stopImmediatePropagation();
+    function stay() { history.pushState(Object.assign({}, history.state, { bw: 1 }), ""); }
+    var top = document.querySelector(".city-onboard .cob-close, .crop-actions .btn-ghost");
+    if (top) { top.click(); stay(); return; }
+    if (!W.done && !W.saving && form.children.length && (W.back || (W.step > 0 && !editing))) {
+      stay();
+      if (W.back) { if (validate(STEPS[W.step].fields)) { W.back = false; show(LAST); } } else show(W.step - 1);
+      return;
+    }
+    if (!mayClose()) { stay(); return; }
+    teardown(false);
+  }
+  function onKey(e) {
+    if (document.querySelector(".city-onboard, .crop-modal")) return;
+    if (e.key === "Escape") { close(); return; }
+    var t = e.target;
+    if (e.key !== "Enter" || e.defaultPrevented || t.tagName !== "INPUT" || t.type === "file" || !form.contains(t)) return;
+    e.preventDefault();
+    var l = [].filter.call(form.children[W.step].querySelectorAll("input:not([type=hidden]):not([type=file]), textarea"), function (i) { return i.offsetParent; });
+    var n = l[l.indexOf(t) + 1];
+    if (n && !n.value) n.focus(); else { t.blur(); next(); }
+  }
+  /* کیبورد که باز می‌شود، پاپ‌آپ بالای آن می‌ماند تا دکمه‌ها دیده شوند */
+  function fitKeyboard() {
+    if (!W) return;
+    var v = visualViewport, gap = Math.max(0, window.innerHeight - v.height - v.offsetTop), kb = gap > 80;
+    W.root.style.setProperty("--kb", (kb ? gap : 0) + "px");
+    W.root.style.setProperty("--vh", (kb ? v.height : window.innerHeight) + "px");
+    W.root.classList.toggle("is-kb", kb || window.innerHeight < 480);
+    if (kb && form.contains(document.activeElement)) document.activeElement.scrollIntoView({ block: "nearest" });
+  }
+  function bindGrab(head, sheet) {
+    var y0 = null, dy = 0;
+    head.addEventListener("touchstart", function (e) { if (!e.target.closest("button")) { y0 = e.touches[0].clientY; dy = 0; sheet.style.transition = "none"; } }, { passive: true });
+    head.addEventListener("touchmove", function (e) { if (y0 != null) { dy = Math.max(0, e.touches[0].clientY - y0); sheet.style.transform = "translateY(" + dy + "px)"; } }, { passive: true });
+    ["touchend", "touchcancel"].forEach(function (n) { head.addEventListener(n, function () { if (y0 == null) return; y0 = null; sheet.style.transition = ""; sheet.style.transform = ""; if (dy > 110) close(); }); });
   }
 
   /* ---------- شهرهای فعالیت (اولی شهر اصلی است) ---------- */
   var planBox = null, syncPlan = function () {}, cityBtn = null;
-  function isFreeCat() { return SogBizStore.isFree({ category_slug: form.elements.category.value }); }
+  function cityLabel(t) { cityBtn.closest(".field").querySelector(".field-label").firstChild.textContent = t; }
+  function isFreeCat() { return SogBizStore.isFree({ category_slug: val("category") }); }
   function slugOf(name) {
     var c = CITIES.filter(function (x) { return x.name === name; })[0];
     return c ? c.slug : "c-" + encodeURIComponent(name.replace(/\u200c/g, " ").replace(/\s+/g, " ").trim()).replace(/%/g, "");
@@ -270,7 +499,7 @@
         title: max === 1 ? "انتخاب شهر" : "شهرهای فعالیت",
         sub: max === 1 ? "یک شهر را انتخاب کنید." : max ? "تا " + faNum(max) + " شهر در اشتراک شماست." : "مبلغ اشتراک به تعداد شهر بستگی دارد.",
         full: function () { toast("اشتراک شما برای " + faNum(max) + " شهر است؛ برای شهر بیشتر، تمدید کنید."); },
-        onChange: function (list) { setCities(list); setErr("city", ""); syncPlan(); bizAutoSave(); }
+        onChange: function (list) { setCities(list); setErr("city", ""); syncPlan(); if (W.step === LAST) paintReview(); bizAutoSave(); }
       });
     });
     w.appendChild(h); w.appendChild(cityBtn);
@@ -312,7 +541,7 @@
   function askPay(b, o) {
     var t = "سلام، برای پرداخت اشتراک کسب‌وکار «" + b.name + "» پیام می‌دهم: " + SogBizStore.term(o.months).label + "، " + faNum(o.n) + " شهر، مبلغ " + SogBizStore.toman(o.price) + ".";
     try { sessionStorage.setItem("sog:supportDraft", t); } catch (e) {}
-    location.href = "support.html";
+    if (W) teardown(true, function () { location.href = "support.html"; }); else location.href = "support.html";
   }
 
   /* شروع قیمت: با تایپ عدد، چند مبلغ پیشنهادی (هزار، میلیون…) زیر کادر می‌آید */
@@ -359,6 +588,7 @@
         box.appendChild(b);
       });
       box.hidden = !out.length;
+      if (out.length) box.scrollIntoView({ block: "nearest" });
     }
     i.addEventListener("input", paint);
     i.addEventListener("focus", paint);
@@ -373,41 +603,45 @@
     var wrap = el("div", "field");
     wrap.appendChild(el("label", "field-label", "خدمات"));
     var line = el("div", "br-svc-line");
-    var i = input("svc", "مثال: تاج گل");
+    var i = input("svc", "یک خدمت بنویسید یا از پایین انتخاب کنید");
     var add = el("button", "br-svc-add", "افزودن"); add.type = "button";
     line.appendChild(i); line.appendChild(add);
     var chips = el("div", "br-chips");
-    wrap.appendChild(el("p", "br-hint br-svc-hint",
-      "کارهایی را که انجام می‌دهید یکی‌یکی بنویسید و «افزودن» را بزنید؛ مثلاً: تاج گل، دسته گل، گل‌آرایی مزار. " +
-      "این‌ها در صفحه‌ی کسب‌وکار شما نشان داده می‌شوند و مشتری هنگام سفارش، یکی را انتخاب می‌کند."));
-    wrap.appendChild(line); wrap.appendChild(chips);
+    var sugs = el("div", "bw-sugs");
+    wrap.appendChild(line); wrap.appendChild(chips); wrap.appendChild(sugs);
+    function add1(v) { if (v && services.indexOf(v) === -1 && services.length < 12) services.push(v); }
+    /* انتخاب‌شده‌ها با ضربدر؛ پیشنهادهای همان دسته با یک لمس اضافه می‌شوند */
     function paint() {
-      chips.innerHTML = "";
+      chips.innerHTML = ""; sugs.innerHTML = "";
       services.forEach(function (sv, k) {
         var c = el("span", "br-chip", esc(sv) + ' <button type="button" aria-label="حذف">×</button>');
-        c.querySelector("button").addEventListener("click", function () { services.splice(k, 1); paint(); });
+        c.querySelector("button").addEventListener("click", function () { services.splice(k, 1); paint(); bizAutoSave(); });
         chips.appendChild(c);
       });
+      (SUGS[val("category")] || []).filter(function (s) { return services.indexOf(s) === -1; }).forEach(function (s) {
+        var b = el("button", "bw-sug", "+ " + esc(s)); b.type = "button";
+        b.addEventListener("click", function () { add1(s); paint(); bizAutoSave(); });
+        sugs.appendChild(b);
+      });
+      chips.hidden = !services.length; sugs.hidden = !sugs.children.length;
     }
     function push() {
-      var v = i.value.trim();
-      if (v && services.indexOf(v) === -1 && services.length < 12) services.push(v);
+      add1(i.value.trim());
       i.value = ""; paint(); i.focus();
     }
     add.addEventListener("click", push);
-    i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); push(); } });
+    i.addEventListener("keydown", function (e) { if (e.key === "Enter" && i.value.trim()) { e.preventDefault(); push(); } });
     wrap.paint = paint;
     servicesField.paint = paint;
     /* اگر چیزی نوشته شده ولی «افزودن» زده نشده، هنگام ثبت از دست نرود */
     servicesField.flush = function () {
-      var v = i.value.trim();
-      if (v && services.indexOf(v) === -1 && services.length < 12) services.push(v);
+      add1(i.value.trim());
       i.value = ""; paint();
     };
     return wrap;
   }
 
-  function singleImage(key, label, hint) {
+  function singleImage(key, label) {
     var f = el("div", "field");
     f.appendChild(el("label", "field-label", esc(label)));
     var box = el("label", "upload-box br-up br-up-" + key);
@@ -417,11 +651,10 @@
     box.appendChild(inner);
     var rm = el("button", "br-rm", "×"); rm.type = "button"; rm.setAttribute("aria-label", "حذف"); rm.hidden = true;
     f.appendChild(box); f.appendChild(rm);
-    f.appendChild(el("p", "br-hint", esc(hint)));
     function paint() {
       var it = media[key];
       var old = box.querySelector("img"); if (old) old.remove();
-      box.classList.toggle("has-img", !!it); inner.hidden = !!it; rm.hidden = !it;
+      box.classList.toggle("has-img", !!it); inner.hidden = !!it; rm.hidden = !it; paintFoot();
       if (it) previewURL(it).then(function (u) { var im = el("img"); im.src = u; im.alt = ""; box.appendChild(im); });
     }
     file.addEventListener("change", function () {
@@ -458,6 +691,7 @@
         t.appendChild(rm); grid.appendChild(t);
       });
       if (media.gallery.length < MAX_GALLERY) grid.appendChild(add);
+      paintFoot();
     }
     file.addEventListener("change", function () {
       var files = Array.prototype.slice.call(file.files || [], 0, MAX_GALLERY - media.gallery.length);
@@ -473,9 +707,9 @@
 
   function audioField() {
     var f = el("div", "field");
-    f.appendChild(el("label", "field-label", "فایل صوتی (تا " + faNum(MAX_AUDIO) + " فایل، هر کدام حداکثر " + faNum(MAX_AUDIO_MB) + " مگابایت)"));
+    f.appendChild(el("label", "field-label", "نمونه نوا (تا " + faNum(MAX_AUDIO) + " فایل)"));
     var list = el("div", "br-audios");
-    var add = el("label", "br-add br-add-audio", SogIcon("reciter", 22) + "<span>افزودن فایل صوتی (mp3، m4a، ogg)</span>");
+    var add = el("label", "br-add br-add-audio", SogIcon("reciter", 22) + "<span>افزودن فایل صوتی</span>");
     var file = el("input"); file.type = "file"; file.accept = "audio/*"; file.hidden = true;
     add.appendChild(file);
     f.appendChild(list); f.appendChild(add);
@@ -492,7 +726,7 @@
         row.appendChild(t); row.appendChild(au); row.appendChild(rm);
         list.appendChild(row);
       });
-      add.hidden = media.audio.length >= MAX_AUDIO;
+      add.hidden = media.audio.length >= MAX_AUDIO; paintFoot();
     }
     file.addEventListener("change", function () {
       var fl = file.files && file.files[0]; file.value = "";
@@ -509,10 +743,11 @@
   var bizAutoDone = false, bizLast = "";
   /* فایل تازه همان لحظه در حافظه‌ی مرورگر می‌نشیند تا با بستن صفحه از دست نرود (هنگام ویرایش، فقط با «ذخیره») */
   function keep(it) {
-    if (!editing) SogBizStore.putMedia(it.blob).then(function (ref) {
+    var ed = editing, w = W;
+    if (!ed) SogBizStore.putMedia(it.blob).then(function (ref) {
       it.ref = ref;
       if (it.gone) { SogBizStore.delMedia(ref); return; }
-      delete it.blob; bizAutoSave();
+      if (W === w) { delete it.blob; bizAutoSave(); }
     }).catch(function () {});
     return it;
   }
@@ -527,10 +762,10 @@
     return { logo: r(media.logo), cover: r(media.cover), gallery: media.gallery.map(r).filter(Boolean), audio: media.audio.map(r).filter(Boolean) };
   }
   function bizAutoSave() {
-    if (editing || bizAutoDone || !form.elements.name) return;
-    var o = { services: services.slice(), media: mediaRefs(), months: planBox ? planBox.get().months : 3 };
+    if (!W || editing || bizAutoDone || !form.elements.name) return;
+    var o = { services: services.slice(), media: mediaRefs(), months: planBox ? planBox.get().months : 3, step: W.max };
     var any = services.length > 0 || !!(o.media.logo || o.media.cover || o.media.gallery.length || o.media.audio.length);
-    BIZ_FIELDS.forEach(function (k) { var e = form.elements[k]; if (e) { o[k] = e.value; if (String(e.value).trim()) any = true; } });
+    BIZ_FIELDS.forEach(function (k) { var e = form.elements[k]; if (e) { o[k] = e.value; if (String(e.value).trim() && !(k === "phone" && e.value === W.prePhone)) any = true; } });
     var json = JSON.stringify(o);
     if (json === bizLast) return;
     bizLast = json;
@@ -549,25 +784,28 @@
       if (o.months && planBox) planBox.set({ months: o.months });
       if (o.services && o.services.length) { services = o.services.slice(); servicesField.paint(); }
       bizLast = JSON.stringify(o);
-      setTimeout(function () { toast("ادامه‌ی ثبت نیمه‌کاره؛ اطلاعات قبلی شما بازگردانی شد."); }, 2700);
     }
     form.addEventListener("input", bizAutoSave);
     form.addEventListener("change", bizAutoSave);
-    setInterval(bizAutoSave, 1500);
-    document.addEventListener("visibilitychange", function () { if (document.hidden) bizAutoSave(); });
-    window.addEventListener("pagehide", bizAutoSave);
+    W.timer = setInterval(bizAutoSave, 1500);
+    /* پیش‌نویس‌های قدیمی مرحله ندارند: اولین مرحله‌ی ناقص */
+    if (!o) return 0;
+    if (o.step != null) return o.category ? o.step : 0;
+    for (var i = 0; i < 3; i++) if (!validate(STEPS[i].fields, true)) return i;
+    return LAST;
   }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) bizAutoSave(); });
+  window.addEventListener("pagehide", bizAutoSave);
 
   /* ---------- پر کردن فرم هنگام ویرایش ---------- */
   function fill(b) {
-    document.getElementById("brTitle").textContent = "ویرایش کسب‌وکار";
     ["name", "manager", "phone", "whatsapp", "eitaa", "telegram", "rubika", "instagram", "address", "hours", "description", "price_from"].forEach(function (k) {
       if (form.elements[k]) form.elements[k].value = b[k] || "";
     });
     form.elements.category.value = (b.category_slug === "khanande" ? "maddah" : b.category_slug) || "";   /* «خواننده» با «مداح» یکی شد */
     setCities(SogBizStore.cities(b));
     services = (b.services || []).slice(); servicesField.paint();
-    media.logo = b.logo ? { ref: b.logo } : null;
+    media.logo = b.logo && b.logo !== "assets/img/logo.png" ? { ref: b.logo } : null;
     media.cover = b.cover ? { ref: b.cover } : null;
     media.gallery = (b.gallery || []).map(function (r) { return { ref: r }; });
     media.audio = (b.audio || []).map(function (a) { return { ref: a.src, title: a.title }; });
@@ -582,22 +820,24 @@
     if (f) f.classList.toggle("has-err", !!msg);
   }
 
-  function validate() {
-    var ok = true, first = null;
+  /* only: نام فیلدهایی که بررسی شوند؛ quiet: بدون نمایش خطا */
+  function validate(only, quiet) {
+    var first = null;
     function need(name, cond, msg) {
-      setErr(name, cond ? "" : msg);
-      if (!cond) { ok = false; if (!first) first = form.elements[name]; }
+      if (only && only.indexOf(name) === -1) return;
+      if (!quiet) setErr(name, cond ? "" : msg);
+      if (!cond && !first) first = name;
     }
-    var v = function (n) { return (form.elements[n].value || "").trim(); };
-    need("name", v("name").length >= 2, "نام کسب‌وکار را بنویسید.");
-    need("category", !!v("category"), "دسته را انتخاب کنید.");
+    need("category", !!val("category"), "یکی را انتخاب کنید.");
+    need("name", val("name").length >= 2, "نام را بنویسید.");
     need("city", pickedCities().length > 0, "شهر را انتخاب کنید.");
-    need("phone", /^09\d{9}$/.test(toEn(v("phone")).replace(/\D/g, "")), "شماره موبایل ۱۱ رقمی و با ۰۹ شروع شود.");
-    var wa = toEn(v("whatsapp")).replace(/\D/g, "");
+    need("phone", /^09\d{9}$/.test(toEn(val("phone")).replace(/\D/g, "")), "شماره موبایل ۱۱ رقمی و با ۰۹ شروع شود.");
+    need("description", val("description").length >= 20, "حداقل ۲۰ حرف بنویسید، یا «متن آماده» را بزنید.");
+    var wa = toEn(val("whatsapp")).replace(/\D/g, "");
     need("whatsapp", !wa || /^09\d{9}$/.test(wa), "شماره واتساپ درست نیست.");
-    need("description", v("description").length >= 20, "حداقل ۲۰ حرف درباره‌ی کسب‌وکار بنویسید.");
-    if (first) (first.closest(".field") || first).scrollIntoView({ behavior: "smooth", block: "center" });
-    return ok;
+    validate.first = first;
+    if (first && !quiet) form.elements[first].closest(".field").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return !first;
   }
 
   /* ارسال به Supabase برای بررسی؛ فایل‌های IndexedDB بارگذاری و با آدرس عمومی جایگزین می‌شوند */
@@ -626,11 +866,15 @@
   /* فایل تازه را ذخیره و ارجاعش را برمی‌گرداند */
   function store(it) { return it.blob ? SogBizStore.putMedia(it.blob) : Promise.resolve(it.ref); }
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (!validate()) { toast("لطفاً موارد مشخص‌شده را کامل کنید."); return; }
-    var btn = form.querySelector(".btn-next"); btn.disabled = true; btn.textContent = "در حال ذخیره…";
-    var v = function (n) { return (form.elements[n].value || "").trim(); };
+  function save() {
+    if (!validate(null, true)) {
+      var bad = validate.first;
+      STEPS.forEach(function (s, i) { if (s.fields.indexOf(bad) !== -1) goEdit(i); });
+      validate(STEPS[W.step].fields); return;
+    }
+    var w = W, btn = W.root.querySelector(".bw-next"), v = val;
+    W.saving = true; btn.disabled = true; btn.textContent = "در حال ذخیره…";
+    function again() { w.saving = false; btn.disabled = false; paintFoot(); }
     var cat = CATS.filter(function (c) { return c.slug === v("category"); })[0] || {};
     var towns = pickedCities(), city = towns[0], free = SogBizStore.isFree({ category_slug: cat.slug });
     /* تازه یا پرداخت‌نشده: سفارش اشتراک همراهش می‌رود؛ اشتراک فعال دست نمی‌خورد */
@@ -673,38 +917,53 @@
       removed.forEach(SogBizStore.delMedia);
       /* با Supabase: نسخه‌ای با فایل‌های بارگذاری‌شده برای بررسی مدیر فرستاده می‌شود */
       return sendForReview(biz).then(function () {
-        document.getElementById("brView").href = "business-detail.html?id=" + encodeURIComponent(biz.id);
-        var pay = document.getElementById("brPay"), due = !free && fresh;
-        document.getElementById("brOkText").textContent = due
-          ? "بعد از پرداخت اشتراک و تأیید سوگ، برای همه نمایش داده می‌شود. تا آن زمان فقط شما آن را می‌بینید."
-          : "پس از تأیید سوگ برای همه نمایش داده می‌شود. تا آن زمان فقط شما آن را می‌بینید.";
-        document.getElementById("brPlanNote").textContent = due
-          ? "اشتراک " + SogBizStore.term(order.months).label + " · " + faNum(order.n) + " شهر · " + SogBizStore.toman(order.price)
-          : free ? "ثبت مسجد رایگان است." : "";
-        pay.hidden = !due;
-        pay.onclick = function () { askPay(biz, order); };
         bizAutoDone = true; try { localStorage.removeItem(BIZ_AUTO); } catch (e) {}
-        document.getElementById("brSuccess").classList.add("show");
+        w.saving = false; w.done = true;
+        success(biz, !free && fresh ? order : null, free);
       }, function (err) {
         console.error(err);
-        btn.disabled = false; btn.textContent = editing ? "ذخیره‌ی تغییرات" : "ثبت کسب‌وکار";
+        again();
         toast("روی این دستگاه ذخیره شد ولی برای بررسی ارسال نشد؛ اتصال اینترنت را بررسی کنید و دوباره بزنید.");
         throw null;
       });
     }).catch(function (err) {
       if (err === null) return;
       console.error(err);
-      btn.disabled = false; btn.textContent = editing ? "ذخیره‌ی تغییرات" : "ثبت کسب‌وکار";
+      again();
       toast("ذخیره نشد؛ حافظه‌ی مرورگر پر است. تعداد یا حجم فایل‌ها را کم کنید.");
     });
-  });
+  }
+
+  /* پایان: همان پاپ‌آپ، با یک قدم بعدی روشن */
+  function success(biz, due, free) {
+    var sh = W.root.querySelector(".bw"), href = "business-detail.html?id=" + encodeURIComponent(biz.id);
+    W.root.classList.add("is-done");
+    [].slice.call(sh.children).forEach(function (n) { if (!n.classList.contains("bw-head")) n.remove(); });
+    sh.querySelector(".bw-ttl").innerHTML = "";
+    var d = el("div", "bw-ok", '<span class="bw-ok-ic">' + SogIcon("check", 38, 2.6) + "</span><h2 tabindex=\"-1\">" + (editing ? "تغییرات ذخیره شد" : "«" + esc(biz.name) + "» ثبت شد") + "</h2>" +
+      "<p>" + (due ? "برای نمایش به همه، یک قدم مانده: پرداخت اشتراک." : "پس از تأیید سوگ برای همه نمایش داده می‌شود.") + "</p>" +
+      (due ? '<p class="bw-ok-sum"><span>اشتراک ' + SogBizStore.term(due.months).label + " · " + faNum(due.n) + " شهر</span><b>" + SogBizStore.toman(due.price) + "</b></p>" : free ? '<p class="bw-ok-free">ثبت مسجد رایگان است.</p>' : ""));
+    var acts = el("div", "bw-ok-acts");
+    if (due) {
+      var pay = el("button", "bw-next", "پیام به پشتیبانی برای پرداخت"); pay.type = "button"; pay.id = "brPay";
+      pay.addEventListener("click", function () { askPay(biz, due); });
+      acts.appendChild(pay);
+    }
+    var view = el("button", due ? "bw-prev" : "bw-next", "مشاهده‌ی صفحه"); view.type = "button";
+    view.addEventListener("click", function () { teardown(true, function () { if (/business-detail/.test(location.pathname)) location.reload(); else location.href = href; }); });
+    acts.appendChild(view); d.appendChild(acts); sh.appendChild(d);
+    d.querySelector("h2").focus({ preventScroll: true });
+  }
 
   /* ---------- کسب‌وکارهای من ---------- */
   function paintMine() {
-    var box = document.getElementById("brMine");
+    var box = document.getElementById("brMine"), go = document.getElementById("brStart");
     adminEdits();
-    var list = SogBizStore.all();
-    box.hidden = !list.length || !!editing;
+    var list = SogBizStore.all(), draft = false;
+    try { draft = !!localStorage.getItem(BIZ_AUTO); } catch (e) {}
+    box.hidden = !list.length;
+    document.getElementById("brIntro").hidden = !!list.length;
+    go.textContent = draft ? "ادامه‌ی ثبت نیمه‌کاره" : list.length ? "ثبت کسب‌وکار جدید" : "شروع ثبت";
     if (box.hidden) return;
     box.innerHTML = "";
     box.appendChild(el("h2", "br-sec-title", "کسب‌وکارهای من"));
@@ -715,7 +974,8 @@
       SogBizStore.mediaURL(b.logo).then(function (u) { lg.style.backgroundImage = 'url("' + u + '")'; });
       var info = el("a", "br-mine-info", '<b>' + esc(b.name) + '</b><span>' + esc(b.category_name) + " • " + esc(SogBizStore.cityText(b)) + ' • <i>در انتظار تأیید</i></span>');
       info.href = "business-detail.html?id=" + encodeURIComponent(b.id);
-      var ed = el("a", "br-mine-btn", "ویرایش"); ed.href = "biz-register.html?edit=" + encodeURIComponent(b.id);
+      var ed = el("button", "br-mine-btn", "ویرایش"); ed.type = "button";
+      ed.addEventListener("click", function () { open({ edit: b.id, onSaved: paintMine }); });
       var del = el("button", "br-mine-btn danger", "حذف"); del.type = "button";
       del.addEventListener("click", function () {
         if (!confirm("«" + b.name + "» حذف شود؟")) return;
@@ -737,7 +997,6 @@
       item.appendChild(planStrip(b));
       box.appendChild(item);
     });
-    box.appendChild(el("p", "br-sec-sub br-new", "یا یک کسب‌وکار جدید ثبت کنید:"));
     syncPlans(list);
   }
   /* با Supabase: تمدیدی که مدیر روی نسخه‌ی منتشرشده ثبت کرده به همین دستگاه هم می‌رسد */
@@ -814,13 +1073,18 @@
     });
   }
 
-  Promise.all([
-    fetch("data/businesses.json").then(function (r) { return r.json(); }),
-    fetch("data/cities.json").then(function (r) { return r.json(); })
-  ]).then(function (res) {
-    CATS = res[0].categories || []; CITIES = res[1].cities || [];
-    if (editId && !editing) toast("این کسب‌وکار پیدا نشد؛ فرم خالی است.");
-    form.innerHTML = "";
-    build(); SogUtil.clearable(form); paintMine();
-  }).catch(function () { form.innerHTML = '<p class="br-sec-sub">خطا در بارگذاری فرم.</p>'; });
+  window.SogBizReg = { open: open };
+
+  /* ---------- صفحه‌ی biz-register.html ---------- */
+  if (document.getElementById("brPage")) {
+    var backBtn = document.getElementById("backBtn");
+    backBtn.innerHTML = SogIcon("back", 22);
+    backBtn.addEventListener("click", function () { if (history.length > 1) history.back(); else location.href = "business.html"; });
+    var after = { onSaved: paintMine, onClose: paintMine };
+    document.getElementById("brStart").addEventListener("click", function () { open(Object.assign({}, after)); });
+    paintMine();
+    var editId = new URLSearchParams(location.search).get("edit");
+    if (editId) { history.replaceState(history.state, "", "biz-register.html"); open(Object.assign({ edit: editId }, after)); }
+    else if (!SogBizStore.all().length && !(history.state || {}).seen) { history.replaceState({ seen: 1 }, ""); open(Object.assign({}, after)); }
+  }
 })();

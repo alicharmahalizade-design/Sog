@@ -466,6 +466,7 @@
             "هنوز کسب‌وکاری در این بخش" + (state.sel.length ? " در " + esc(cityNames()) : "") + " ثبت نشده است.") + "</p>";
         var reg = el("a", "sv-empty-cta", g.key === "hall" ? "مسجد، تالار یا رستوران دارید؟ ثبت کنید (مسجد رایگان)" : "کسب‌وکار این حوزه را دارید؟ ثبت کنید");
         reg.href = "biz-register.html";
+        reg.addEventListener("click", regBiz);
         e.appendChild(reg);
         list.appendChild(e);
         return;
@@ -622,12 +623,24 @@
     return row;
   }
 
+  /* ثبت کسب‌وکار همین‌جا در پاپ‌آپ؛ پس از ثبت، فهرست تازه می‌شود */
+  function regBiz(e) {
+    if (e) e.preventDefault();
+    SogBizStore.openForm({ onSaved: function () { location.reload(); }, onClose: paintJoin });
+  }
+  function paintJoin() {
+    var n = document.querySelector(".bh-join-go"), d = false; if (!n) return;
+    try { d = !!localStorage.getItem("sog:bizAutosave"); } catch (e) {}
+    n.textContent = d ? "ادامه" : "ثبت";
+  }
   function joinBanner() {
     var a = el("a", "bh-join");
     a.href = "biz-register.html";
     a.innerHTML = '<span class="bh-join-ic">' + SogIcon("biz", 24) + "</span>" +
       '<span class="bh-join-tx"><b>کسب‌وکار مراسم دارید؟</b><small>اشتراک از ' + SogBizStore.toman(SogBizStore.price(3, 1)) + '؛ ثبت مسجد رایگان</small></span>' +
       '<span class="bh-join-go">ثبت</span>';
+    a.addEventListener("click", regBiz);
+    setTimeout(paintJoin, 0);
     return a;
   }
 
@@ -924,7 +937,7 @@
   }
   function composeStory(myBiz) {
     if (!myBiz.length) {
-      if (confirm("برای گذاشتن استوری، اول کسب‌وکارتان را ثبت کنید. به صفحه‌ی ثبت کسب‌وکار بروید؟")) location.href = "biz-register.html";
+      if (confirm("برای گذاشتن استوری، اول کسب‌وکارتان را ثبت کنید. الان ثبت می‌کنید؟")) regBiz();
       return;
     }
     var file = el("input"); file.type = "file"; file.accept = "image/*";

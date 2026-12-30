@@ -74,7 +74,7 @@
   /* ---------- تشخیص اینکه این لمس باید کشیدن تب باشد یا نه ---------- */
   function blocked(target) {
     if (document.body.style.overflow === "hidden") return true;            /* پاپ‌آپ یا پنجره‌ی باز */
-    if (document.querySelector(".lb, .crop-modal, .pp-sheet.is-in, .notify-sheet.is-in, .story-sheet.is-in, .av-pop")) return true;
+    if (document.querySelector(".lb, .bw-root, .crop-modal, .pp-sheet.is-in, .notify-sheet.is-in, .story-sheet.is-in, .av-pop")) return true;
     for (var n = target; n && n !== document.body; n = n.parentElement) {
       if (n.nodeType !== 1) continue;
       var tag = n.tagName;

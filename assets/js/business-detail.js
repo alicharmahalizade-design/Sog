@@ -308,6 +308,7 @@
       own.innerHTML = '<span class="bp-own-state">در انتظار تأیید سوگ — فقط شما این صفحه را می‌بینید</span>';
       var ed = el("a", "bp-own-edit", "ویرایش");
       ed.href = "biz-register.html?edit=" + encodeURIComponent(b.id);
+      ed.addEventListener("click", function (e) { e.preventDefault(); SogBizStore.openForm({ edit: b.id, onSaved: function () { location.reload(); } }); });
       own.appendChild(ed);
       root.appendChild(own);
     }

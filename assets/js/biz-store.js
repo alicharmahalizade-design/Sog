@@ -131,7 +131,25 @@
       img.src = url;
     });
   }
+  /* پاپ‌آپ ثبت/ویرایش: فایل‌هایش فقط همان وقتی که لازم شود بارگذاری می‌شوند */
+  var VER = ((document.currentScript || {}).src || "").split("?")[1] || "", formReady = null;
+  function openForm(opts) {
+    function tag(src) {
+      return new Promise(function (res, rej) {
+        var css = /\.css$/.test(src), n = document.createElement(css ? "link" : "script");
+        if (css) { n.rel = "stylesheet"; n.href = src + "?" + VER; } else { n.src = src + "?" + VER; n.async = false; }
+        n.onload = res; n.onerror = rej; document.head.appendChild(n);
+      });
+    }
+    formReady = formReady || Promise.all(["assets/css/register.css", "assets/css/biz-register.css"].concat(
+      g.SogPlayer ? [] : "assets/js/sog-player.js", g.SogPlacePicker ? [] : "assets/js/place-picker.js",
+      g.SogCity ? [] : "assets/js/city-picker.js", g.SogBizReg ? [] : "assets/js/biz-register.js").map(tag));
+    formReady.then(function () { g.SogBizReg.open(opts); }).catch(function () {
+      formReady = null; location.href = "biz-register.html" + (opts && opts.edit ? "?edit=" + encodeURIComponent(opts.edit) : "");
+    });
+  }
   g.SogBizStore = {
+    openForm: openForm,
     TERMS: TERMS, term: term, price: price, toman: toman, isFree: isFree, extend: extend, cities: cities, cityText: cityText,
     plan: plan, faDate: faDate, DAY_MS: DAY_MS,
     storyImage: storyImage,
