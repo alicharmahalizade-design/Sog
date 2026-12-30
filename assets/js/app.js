@@ -770,7 +770,11 @@
       }
       return toFa(out);
     }
-    var dur = 1200, t0 = 0;
+    /* جای عدد نهایی از اول رزرو می‌شود تا دکمه هنگام شمارش تکان نخورد */
+    node.textContent = label;
+    node.style.minWidth = Math.ceil(node.getBoundingClientRect().width) + "px";
+    node.textContent = fmt(0);
+    var dur = 1600, t0 = 0;
     node.classList.add("is-counting");
     function step(ts) {
       if (!t0) t0 = ts;
@@ -778,9 +782,16 @@
       var e = 1 - Math.pow(1 - p, 3);          /* نرم‌شدن در انتها */
       node.textContent = fmt(Math.round(target * e));
       if (p < 1) requestAnimationFrame(step);
-      else { node.textContent = label; node.classList.remove("is-counting"); }
+      else {
+        node.textContent = label; node.style.minWidth = "";
+        node.classList.remove("is-counting"); node.classList.add("is-counted");
+      }
     }
-    requestAnimationFrame(step);
+    /* شمارش تا رفتن اسپلش صبر می‌کند، وگرنه پشت آن تمام می‌شود و دیده نمی‌شود */
+    (function wait() {
+      if (document.getElementById("sogSplash")) { setTimeout(wait, 80); return; }
+      setTimeout(function () { requestAnimationFrame(step); }, 150);
+    })();
   }
 
   /* ---------- نوار ابزار (نزدیک‌من، فیلتر نوع مراسم، مرتب‌سازی) ---------- */

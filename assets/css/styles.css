@@ -163,6 +163,9 @@ option { direction: rtl; text-align: right; }
   direction: ltr; font-variant-numeric: tabular-nums; transition: background .2s, color .2s;
 }
 .all-iran .ai-total:empty { display: none; }
+.all-iran .ai-total.is-counted { animation: ai-pop .38s ease-out; }   /* پایان شمارش */
+@keyframes ai-pop { 40% { transform: scale(1.14); } }
+@media (prefers-reduced-motion: reduce) { .all-iran .ai-total.is-counted { animation: none; } }
 .all-iran.is-active { border-color: var(--accent); color: #fff; }
 .all-iran.is-active .ai-total { background: var(--accent); color: #1a1206; }
 .hc-div {
