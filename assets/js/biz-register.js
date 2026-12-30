@@ -6,7 +6,7 @@
   "use strict";
 
   /* دسته‌هایی که نمونه‌ی صدا هم دارند */
-  var AUDIO_CATS = ["qari", "maddah", "khanande"];
+  var AUDIO_CATS = ["qari", "maddah"];
   var MAX_GALLERY = 8, MAX_AUDIO = 3, MAX_AUDIO_MB = 15;
 
   var form = document.getElementById("brForm");
@@ -337,12 +337,12 @@
       var crop = key === "logo" ? cropImage(fl, 1, 400, "برش لوگو (مربعی)") : cropImage(fl, 16 / 9, 1200, "برش تصویر کاور");
       crop.then(function (b) {
         if (!b) return;   /* «بی‌خیال» */
-        if (media[key] && media[key].ref) removed.push(media[key].ref);
-        media[key] = { blob: b }; paint();
+        drop(media[key]);
+        media[key] = keep({ blob: b }); paint();
       });
       file.value = "";
     });
-    rm.addEventListener("click", function () { if (media[key] && media[key].ref) removed.push(media[key].ref); media[key] = null; paint(); });
+    rm.addEventListener("click", function () { drop(media[key]); media[key] = null; paint(); });
     singleImage[key] = paint;
     return f;
   }
@@ -361,7 +361,7 @@
         var t = el("div", "br-thumb");
         previewURL(it).then(function (u) { t.style.backgroundImage = 'url("' + u + '")'; });
         var rm = el("button", "br-rm", "×"); rm.type = "button"; rm.setAttribute("aria-label", "حذف");
-        rm.addEventListener("click", function () { if (it.ref) removed.push(it.ref); media.gallery.splice(k, 1); paint(); });
+        rm.addEventListener("click", function () { drop(it); media.gallery.splice(k, 1); paint(); });
         t.appendChild(rm); grid.appendChild(t);
       });
       if (media.gallery.length < MAX_GALLERY) grid.appendChild(add);
@@ -369,7 +369,7 @@
     file.addEventListener("change", function () {
       var files = Array.prototype.slice.call(file.files || [], 0, MAX_GALLERY - media.gallery.length);
       Promise.all(files.map(function (fl) { return shrink(fl, 1200); })).then(function (bs) {
-        bs.forEach(function (b) { media.gallery.push({ blob: b }); }); paint();
+        bs.forEach(function (b) { media.gallery.push(keep({ blob: b })); }); paint();
       });
       file.value = "";
     });
@@ -395,7 +395,7 @@
         var au = SogPlayer("", it.title);
         previewURL(it).then(function (u) { au.setSrc(u); });
         var rm = el("button", "br-rm", "×"); rm.type = "button"; rm.setAttribute("aria-label", "حذف");
-        rm.addEventListener("click", function () { if (it.ref) removed.push(it.ref); media.audio.splice(k, 1); paint(); });
+        rm.addEventListener("click", function () { drop(it); media.audio.splice(k, 1); paint(); });
         row.appendChild(t); row.appendChild(au); row.appendChild(rm);
         list.appendChild(row);
       });
@@ -405,7 +405,7 @@
       var fl = file.files && file.files[0]; file.value = "";
       if (!fl) return;
       if (fl.size > MAX_AUDIO_MB * 1024 * 1024) { toast("حجم فایل صوتی بیش از " + faNum(MAX_AUDIO_MB) + " مگابایت است."); return; }
-      media.audio.push({ blob: fl, title: fl.name.replace(/\.[^.]+$/, "") }); paint();
+      media.audio.push(keep({ blob: fl, title: fl.name.replace(/\.[^.]+$/, "") })); paint();
     });
     audioField.paint = paint;
     return f;
@@ -414,9 +414,29 @@
   /* ---------- ذخیره‌ی خودکار ثبتِ نیمه‌کاره (فقط ثبت جدید، نه ویرایش) ---------- */
   var BIZ_AUTO = "sog:bizAutosave", BIZ_FIELDS = ["name", "category", "city", "manager", "phone", "whatsapp", "eitaa", "telegram", "rubika", "instagram", "address", "hours", "description", "price_from"];
   var bizAutoDone = false, bizLast = "";
+  /* فایل تازه همان لحظه در حافظه‌ی مرورگر می‌نشیند تا با بستن صفحه از دست نرود (هنگام ویرایش، فقط با «ذخیره») */
+  function keep(it) {
+    if (!editing) SogBizStore.putMedia(it.blob).then(function (ref) {
+      it.ref = ref;
+      if (it.gone) { SogBizStore.delMedia(ref); return; }
+      delete it.blob; bizAutoSave();
+    }).catch(function () {});
+    return it;
+  }
+  function drop(it) {
+    if (!it) return;
+    it.gone = true;
+    if (!it.ref) return;
+    if (editing) removed.push(it.ref); else SogBizStore.delMedia(it.ref);
+  }
+  function mediaRefs() {
+    function r(it) { return it && it.ref ? { ref: it.ref, title: it.title } : null; }
+    return { logo: r(media.logo), cover: r(media.cover), gallery: media.gallery.map(r).filter(Boolean), audio: media.audio.map(r).filter(Boolean) };
+  }
   function bizAutoSave() {
     if (editing || bizAutoDone || !form.elements.name) return;
-    var o = { services: services.slice() }, any = services.length > 0;
+    var o = { services: services.slice(), media: mediaRefs() };
+    var any = services.length > 0 || !!(o.media.logo || o.media.cover || o.media.gallery.length || o.media.audio.length);
     BIZ_FIELDS.forEach(function (k) { var e = form.elements[k]; if (e) { o[k] = e.value; if (String(e.value).trim()) any = true; } });
     var json = JSON.stringify(o);
     if (json === bizLast) return;
@@ -426,6 +446,12 @@
   function bizAutoRestore() {
     var o = null; try { o = JSON.parse(localStorage.getItem(BIZ_AUTO)); } catch (e) {}
     if (o) {
+      if (o.category === "khanande") o.category = "maddah";
+      if (o.media) {
+        media.logo = o.media.logo; media.cover = o.media.cover;
+        media.gallery = o.media.gallery || []; media.audio = o.media.audio || [];
+        singleImage.logo(); singleImage.cover(); galleryField.paint(); audioField.paint();
+      }
       BIZ_FIELDS.forEach(function (k) { var e = form.elements[k]; if (e && o[k] != null) e.value = o[k]; });
       if (o.services && o.services.length) { services = o.services.slice(); servicesField.paint(); }
       bizLast = JSON.stringify(o);
@@ -444,7 +470,7 @@
     ["name", "manager", "phone", "whatsapp", "eitaa", "telegram", "rubika", "instagram", "address", "hours", "description", "price_from"].forEach(function (k) {
       if (form.elements[k]) form.elements[k].value = b[k] || "";
     });
-    form.elements.category.value = b.category_slug || "";
+    form.elements.category.value = (b.category_slug === "khanande" ? "maddah" : b.category_slug) || "";   /* «خواننده» با «مداح» یکی شد */
     form.elements.city.value = b.city_slug || "";
     services = (b.services || []).slice(); servicesField.paint();
     media.logo = b.logo ? { ref: b.logo } : null;

@@ -190,7 +190,11 @@
     document.body.style.overflow = "hidden";
     requestAnimationFrame(function () { sheet.classList.add("is-in"); back.classList.add("is-in"); });
 
+    var draft = SogUtil.autosave("bizreport|" + b.id,
+      { type: form.querySelector('select[name="type"]'), note: form.querySelector('textarea[name="note"]') },
+      { before: form.querySelector(".report-actions") });
     function done() {
+      draft.stop();
       sheet.remove(); back.remove();
       document.body.style.overflow = "";
     }
@@ -217,6 +221,7 @@
           type: String(fd.get("type") || ""), note: String(fd.get("note") || "").slice(0, 3000)
         }).catch(function (er) { console.error(er); });
       }
+      draft.clear();
       done();
       toast("گزارش شما ثبت و برای پشتیبانی سوگ و صاحب کسب‌وکار ارسال شد.");
     });
@@ -420,7 +425,19 @@
     var success = sheet.querySelector(".order-success"); if (success) success.outerHTML = formHTML;
     var sel = document.getElementById("orderService"); sel.innerHTML = "";
     (b.services || ["خدمت"]).forEach(function (s) { var o = document.createElement("option"); o.textContent = s; o.value = s; sel.appendChild(o); });
+    bindOrderDraft(b);
     sheet.hidden = false; backdrop.hidden = false; document.body.style.overflow = "hidden";
+  }
+  /* سفارش نیمه‌کاره برای هر کسب‌وکار جدا نگه داشته می‌شود */
+  var orderDraft = null;
+  function bindOrderDraft(b) {
+    if (orderDraft) orderDraft.stop();
+    var f = document.getElementById("orderForm"), n = f.querySelector(".as-note");
+    if (n) n.remove();
+    f.elements.note.value = "";
+    orderDraft = SogUtil.autosave("order|" + b.id,
+      { service: f.elements.service, name: f.elements.name, phone: f.elements.phone, note: f.elements.note },
+      { before: f.querySelector('button[type="submit"]') });
   }
   function closeOrder() { sheet.hidden = true; backdrop.hidden = true; document.body.style.overflow = ""; }
   document.getElementById("sheetClose").addEventListener("click", closeOrder);
@@ -438,6 +455,7 @@
       "کسب‌وکار: " + currentBiz.name;
     var link = SogUtil.waLink(currentBiz.whatsapp || currentBiz.phone, msg);
     // پیام موفقیت + باز کردن واتساپ
+    if (orderDraft) { orderDraft.clear(); orderDraft.stop(); orderDraft = null; }
     e.target.replaceWith(el("div", "order-success",
       '<div class="ok-ico">' + SogIcon("check", 30) + '</div>' +
       '<p>در حال انتقال به واتساپ برای ارسال سفارش به «' + esc(currentBiz.name) + '»…</p>'));

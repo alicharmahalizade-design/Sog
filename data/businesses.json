@@ -47,12 +47,7 @@
     },
     {
       "slug": "maddah",
-      "name": "مداح و سخنران",
-      "icon": "mic"
-    },
-    {
-      "slug": "khanande",
-      "name": "مداح و نوازنده",
+      "name": "مداح، سخنران و نوازنده",
       "icon": "mic"
     },
     {
@@ -552,7 +547,7 @@
       "id": 510,
       "name": "مداح حاج محمود",
       "category_slug": "maddah",
-      "category_name": "مداح و سخنران",
+      "category_name": "مداح، سخنران و نوازنده",
       "city": "اصفهان",
       "city_slug": "isfahan",
       "logo": "assets/img/biz/logo-maddah.svg",

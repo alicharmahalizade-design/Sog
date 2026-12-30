@@ -514,12 +514,14 @@
       });
       sheet.querySelector(".mg-close").addEventListener("click", done);
       var go = sheet.querySelector(".mg-go");
+      var mgDraft = go && SogUtil.autosave("manager|" + id,
+        { name: sheet.querySelector(".mg-name"), rel: sheet.querySelector(".mg-rel") }, { before: sheet.querySelector(".report-actions") });
       if (go) go.addEventListener("click", function () {
         var name = sheet.querySelector(".mg-name").value.trim();
         var rel = sheet.querySelector(".mg-rel").value;
         if (name.length < 2) { toast("نام را بنویسید."); sheet.querySelector(".mg-name").focus(); return; }
         go.disabled = true;
-        var made = function (m) { load().then(function (l) { paint(l); shareInvite(m); }); };
+        var made = function (m) { mgDraft.clear(); mgDraft.stop(); load().then(function (l) { paint(l); shareInvite(m); }); };
         if (DB && token) {
           DB.rpc("add_listing_manager", { p_id: String(id), p_owner: token, p_name: name, p_relation: rel })
             .then(function (inv) { made({ name: name, relation: rel, invite: inv }); })
@@ -999,6 +1001,10 @@
     document.body.style.overflow = "hidden";
     requestAnimationFrame(function () { sheet.classList.add("is-in"); back.classList.add("is-in"); });
 
+    var draft = SogUtil.autosave("report|" + ((d && d.id) || id) + (cd ? "|" + (cd.db_id || condKey(cd)) : ""),
+      { type: form.querySelector('select[name="type"]'), note: form.querySelector('textarea[name="note"]') },
+      { before: form.querySelector(".report-actions") });
+
     /* نام فایل انتخاب‌شده زیر کادر نشان داده می‌شود */
     var file = form.querySelector('input[name="photo"]');
     file.addEventListener("change", function () {
@@ -1047,6 +1053,7 @@
           });
         }).catch(function (er) { console.error(er); });
       }
+      draft.clear(); draft.stop();
       form.replaceWith(el("div", "report-done",
         '<div class="ok-ico">' + SogIcon("check", 30) + '</div>' +
         '<p>' + (cd ? "گزارش شما ثبت و برای ثبت‌کننده‌ی این همدردی و ادمین این صفحه ارسال شد." : "گزارش شما ثبت و برای پشتیبانی سوگ و ثبت‌کننده‌ی آگهی ارسال شد.") + ' با تشکر از همراهی‌تان.</p>'));
@@ -1611,14 +1618,16 @@
       var row = el("div", "ack-edit-actions");
       var cancel = el("button", "btn-ghost", "بی‌خیال"); cancel.type = "button";
       var save = el("button", "btn-primary", "ذخیره‌ی متن"); save.type = "button";
-      cancel.addEventListener("click", paintView);
+      cancel.addEventListener("click", function () { ackDraft.stop(); paintView(); });
       save.addEventListener("click", function () {
         SogStore.setAckText(id, ta.value);
+        ackDraft.clear(); ackDraft.stop();
         paintView();
         toast("متن سپاسگزاری به‌روزرسانی شد.");
       });
       row.appendChild(cancel); row.appendChild(save);
       view.appendChild(row);
+      var ackDraft = SogUtil.autosave("ack|" + id, { text: ta }, { before: row });
       ta.focus();
     }
 
@@ -1749,6 +1758,7 @@
     textInput.rows = 3; textInput.placeholder = "خاطره یا جمله‌ای از این عزیز بنویسید…"; textInput.className = "gb-input"; textInput.required = true;
     var send = el("button", "gb-send", "ثبت خاطره"); send.type = "submit";
     form.appendChild(nameInput); form.appendChild(textInput); form.appendChild(send);
+    var gbDraft = SogUtil.autosave("guest|" + id, { name: nameInput, text: textInput }, { before: send });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -1761,6 +1771,7 @@
         mine: true
       });
       nameInput.value = ""; textInput.value = "";
+      gbDraft.clear();
       paint();
       toast("خاطره‌ی شما در دفتر یادبود ثبت شد.");
     });
@@ -1937,12 +1948,21 @@
       });
     });
 
+    /* همدردی نیمه‌کاره با بستن کادر یا صفحه از بین نمی‌رود */
+    var draft = SogUtil.autosave("cond|" + id + (editing ? "|edit" : ""),
+      { name: nameIn, message: ta }, {   /* کد ملی عمداً در پیش‌نویس نگه داشته نمی‌شود */
+        before: ta.closest(".report-field").nextElementSibling,
+        get: function () { return { kind: kind }; },
+        set: function (o) { if (o.kind && o.kind !== kind) form.querySelector('.kind-btn[data-kind="' + o.kind + '"]').click(); }
+      });
+
     sheet.appendChild(close); sheet.appendChild(form);
     document.body.appendChild(back); document.body.appendChild(sheet);
     document.body.style.overflow = "hidden";
     requestAnimationFrame(function () { sheet.classList.add("is-in"); back.classList.add("is-in"); });
 
     function done() {
+      draft.stop();
       sheet.remove(); back.remove();
       document.body.style.overflow = "";
     }
@@ -1994,6 +2014,7 @@
       };
       var finish = function () {
         SogStore.setMyCondolence(id, entry);
+        draft.clear();
         done();
         toast(editing ? "همدردی شما ویرایش شد." : "همدردی شما ثبت شد.");
         render(d);

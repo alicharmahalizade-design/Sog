@@ -173,7 +173,81 @@
     new MutationObserver(scan).observe(root, { childList: true, subtree: true });
   }
 
+  /* ---------- ذخیره‌ی خودکار فرم‌های کوتاه ----------
+     autosave(کلید, {نام: فیلد}, گزینه‌ها): هر تغییر روی همین دستگاه می‌ماند و دفعه‌ی بعد برمی‌گردد.
+     پیش‌نویسِ هر حساب جداست و بعد از ۳۰ روز پاک می‌شود.
+     گزینه‌ها: before (جای خط «پیش‌نویس ذخیره شد»)، get/set (حالت‌های غیر فیلد)، after (پس از بازگردانی) */
+  var DRAFT_KEY = "sog:formDrafts", DRAFT_DAYS = 30;
+  function readDrafts() {
+    var m = {}; try { m = JSON.parse(localStorage.getItem(DRAFT_KEY)) || {}; } catch (e) {}
+    var old = Date.now() - DRAFT_DAYS * 864e5;
+    Object.keys(m).forEach(function (k) { if (!m[k] || !(m[k].at > old)) delete m[k]; });
+    return m;
+  }
+  function writeDraft(key, v) {
+    var m = readDrafts();
+    if (v) m[key] = { v: v, at: Date.now() }; else delete m[key];
+    try {
+      if (Object.keys(m).length) localStorage.setItem(DRAFT_KEY, JSON.stringify(m)); else localStorage.removeItem(DRAFT_KEY);
+      return true;
+    } catch (e) { return false; }
+  }
+  function autosave(name, fields, opts) {
+    opts = opts || {};
+    var acc = ""; try { acc = (g.SogStore && SogStore.getActiveId && SogStore.getActiveId()) || ""; } catch (e) {}
+    var key = name + "|" + acc, keys = Object.keys(fields), stopped = false, seen = false, note = null;
+    function snap() {
+      var o = opts.get ? opts.get() : {};
+      keys.forEach(function (k) { o[k] = fields[k].value; });
+      return o;
+    }
+    function put(o) {
+      if (opts.set) opts.set(o);
+      keys.forEach(function (k) { if (o[k] != null) fields[k].value = o[k]; });
+      if (opts.after) opts.after();
+    }
+    function say(text) {
+      if (!opts.before) return;
+      if (!note) {
+        note = document.createElement("p"); note.className = "as-note";
+        note.innerHTML = '<span role="status"></span><button type="button">پاک کردن</button>';
+        note.lastChild.addEventListener("click", function () { put(base); clear(); });
+        opts.before.parentNode.insertBefore(note, opts.before);
+      }
+      note.hidden = !text;
+      if (text && note.firstChild.textContent !== text) note.firstChild.textContent = text;
+    }
+    var base = snap(), baseJ = JSON.stringify(base), last = baseJ;
+    var d = readDrafts()[key];
+    if (d && d.v) { put(d.v); last = JSON.stringify(snap()); if (last !== baseJ) say("پیش‌نویس قبلی شما برگشت"); }
+    function save() {
+      if (stopped) return;
+      var j = JSON.stringify(snap());
+      if (j === last) return;
+      last = j;
+      if (j === baseJ) { writeDraft(key, null); say(""); }
+      else if (writeDraft(key, JSON.parse(j))) say("پیش‌نویس ذخیره شد");
+    }
+    /* پس از ثبت موفق یا «پاک کردن»: مقدار فعلی مبنا می‌شود و پیش‌نویس می‌رود */
+    function clear() { baseJ = last = JSON.stringify(snap()); writeDraft(key, null); say(""); }
+    function stop() {
+      save(); stopped = true; clearInterval(timer);
+      document.removeEventListener("visibilitychange", save); window.removeEventListener("pagehide", save);
+      keys.forEach(function (k) { fields[k].removeEventListener("input", save); fields[k].removeEventListener("change", save); });
+    }
+    keys.forEach(function (k) { fields[k].addEventListener("input", save); fields[k].addEventListener("change", save); });
+    document.addEventListener("visibilitychange", save);
+    window.addEventListener("pagehide", save);
+    /* تغییرهای بدون رویداد (مثل متن آماده) را هم می‌گیرد؛ با بسته شدن فرم تمام می‌شود */
+    var timer = setInterval(function () {
+      var on = !keys.length || fields[keys[0]].isConnected;
+      if (on) { seen = true; save(); } else if (seen) stop();
+    }, 700);
+    return { save: save, clear: clear, stop: stop };
+  }
+
   g.SogUtil = {
+    autosave: autosave,
     clearable: clearable,
     toEn: toEn, waLink: waLink, badge: badge,
     longPress: longPress,

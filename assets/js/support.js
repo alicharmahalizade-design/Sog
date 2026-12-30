@@ -266,6 +266,11 @@
     if (!t) return;
     push({ from: "me", text: t });
     input.value = ""; input.style.height = "auto";
+    chatDraft.clear();
+  });
+  /* پیام نوشته‌شده ولی نفرستاده می‌ماند */
+  var chatDraft = SogUtil.autosave("chat", { text: input }, {
+    after: function () { setTimeout(function () { input.style.height = "auto"; input.style.height = Math.min(120, input.scrollHeight) + "px"; }, 0); }
   });
   input.addEventListener("input", function () {
     input.style.height = "auto";

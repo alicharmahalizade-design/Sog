@@ -1814,3 +1814,12 @@ input:autofill, textarea:autofill, select:autofill {
   background: linear-gradient(#e2a869, #d2924f); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 24px -10px rgba(217,154,91,.7);
 }
 .pop-main:active { filter: brightness(.93); }
+
+/* ===== خط «پیش‌نویس ذخیره شد» در فرم‌های کوتاه ===== */
+.as-note {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 2px 2px 12px; font-size: 12.5px; line-height: 1.8; color: var(--text-mute);
+}
+.as-note[hidden] { display: none; }
+.as-note span::before { content: "✓"; margin-inline-end: 6px; color: #6ec07f; }
+.as-note button { padding: 4px 2px; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; }
