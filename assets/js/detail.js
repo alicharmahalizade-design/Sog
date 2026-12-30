@@ -1408,43 +1408,12 @@
     });
   }
 
-  /* بزرگ‌نمایی درجا: تصویر از خودِ آواتار باز می‌شود و روی نام می‌نشیند؛ لمس هر جا می‌بندد */
+  /* دایره دقیقاً بالای نامِ همدردی‌کننده، هم‌مرکز با نام؛ اگر جا نبود زیر نام */
   function popAvatar(img, src) {
-    var old = document.querySelector(".av-pop");
-    if (old) old.remove();
-    var SIZE = 156, r = img.getBoundingClientRect();
-    /* دایره دقیقاً بالای نامِ همدردی‌کننده، هم‌مرکز با نام */
-    var head = img.closest(".cond-head");
-    var nameEl = head && head.querySelector(".cond-name");
-    var n = nameEl ? nameEl.getBoundingClientRect() : r;
-    var left = Math.min(Math.max(8, n.left + n.width / 2 - SIZE / 2), window.innerWidth - SIZE - 8);
-    var top = n.top - SIZE - 10;
-    var bar = document.querySelector(".detail-bar.is-in");
-    var minTop = (bar ? bar.getBoundingClientRect().bottom : 0) + 8;
-    if (top < minTop) top = n.bottom + 10;    /* جا نبود: زیر نام */
-    var pop = el("div", "av-pop");
-    pop.style.left = left + "px"; pop.style.top = top + "px";
-    pop.style.width = pop.style.height = SIZE + "px";
-    pop.style.backgroundImage = 'url("' + src.replace(/"/g, "%22") + '")';
-    /* شروع از اندازه و جای آواتار */
-    pop.style.transformOrigin = (r.left + r.width / 2 - left) + "px " + (r.top + r.height / 2 - top) + "px";
-    pop.style.transform = "scale(" + (r.width / SIZE) + ")";
-    document.body.appendChild(pop);
-    requestAnimationFrame(function () { requestAnimationFrame(function () { pop.classList.add("is-in"); pop.style.transform = ""; }); });
-    function close() {
-      document.removeEventListener("click", close, true);
-      window.removeEventListener("scroll", close, true);
-      document.removeEventListener("keydown", onKey);
-      pop.classList.remove("is-in");
-      pop.style.transform = "scale(" + (r.width / SIZE) + ")";
-      setTimeout(function () { pop.remove(); }, 220);
-    }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    setTimeout(function () {
-      document.addEventListener("click", close, true);
-      window.addEventListener("scroll", close, true);
-      document.addEventListener("keydown", onKey);
-    }, 0);
+    var SIZE = 156, head = img.closest(".cond-head"), name = head && head.querySelector(".cond-name");
+    var n = (name || img).getBoundingClientRect(), bar = document.querySelector(".detail-bar.is-in");
+    var above = n.top - SIZE - 10 >= (bar ? bar.getBoundingClientRect().bottom : 0) + 8;
+    SogPhotoPop(img, src, { size: SIZE, x: n.left + n.width / 2, y: above ? n.top - 10 - SIZE / 2 : n.bottom + 10 + SIZE / 2 });
   }
 
   /* نمایشگر تمام‌صفحه‌ی مشترک (assets/js/lightbox.js) */

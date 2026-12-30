@@ -1880,3 +1880,14 @@ input:autofill, textarea:autofill, select:autofill {
 .pop-act.is-on, .pop-act.is-on .pa-ic, .pop-act.is-on .pa-lbl { color: var(--accent); }
 .city-search, .city-option, .cob-item, .cob-close, .icon-btn.city-btn, .tool-chip { background: var(--card); }
 .city-option.is-active { background: var(--accent-soft); }
+
+/* بزرگ‌نمایی دایره‌ای عکس: از جای خودش باز می‌شود؛ لمس هر جا می‌بندد */
+.av-back { position: fixed; inset: 0; z-index: 130; touch-action: none; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .22s ease; }
+.av-pop {
+  position: fixed; z-index: 131; pointer-events: none; opacity: 0;
+  background: #242424 center / cover no-repeat; box-shadow: 0 0 0 2px var(--accent), 0 18px 44px rgba(0,0,0,.65);
+  transition: transform .26s cubic-bezier(.2,.8,.2,1), border-radius .26s cubic-bezier(.2,.8,.2,1), opacity .14s ease;
+}
+.av-pop.is-in { opacity: 1; border-radius: 50% !important; }
+.av-back.is-in { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .av-pop, .av-back { transition: none; } }

@@ -2413,8 +2413,9 @@
      لمس بقیه‌ی کارت مثل قبل پاپ‌آپ آگهی را باز می‌کند */
   document.addEventListener("click", function (e) {
     var ph = e.target.closest && e.target.closest("[data-full]");
-    if (!ph || !window.SogLightbox) return;
+    if (!ph || !window.SogPhotoPop) return;
     e.preventDefault(); e.stopPropagation();
-    SogLightbox([ph.getAttribute("data-full")], 0, { back: !ph.classList.contains("nt-photo") });
+    var box = ph.parentElement.getBoundingClientRect();   /* وسط کارت، هم‌تراز با خود عکس */
+    SogPhotoPop(ph, ph.getAttribute("data-full"), { size: Math.round(Math.min(280, window.innerWidth * .66)), x: box.left + box.width / 2 });
   }, true);
 })();

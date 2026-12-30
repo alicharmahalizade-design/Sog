@@ -121,5 +121,45 @@
     show(i);
   }
 
+  /* ---------- بزرگ‌نمایی دایره‌ای درجا ----------
+     عکس از جای خودش باز می‌شود و دایره می‌شود؛ لمس یا کشیدن هر جای صفحه، Esc و برگشت گوشی می‌بندد.
+     o: { size, x, y } مرکز دایره؛ بدون آن، روی خود عکس می‌نشیند. */
+  function photoPop(node, src, o) {
+    if (!src || document.querySelector(".av-pop")) return;
+    o = o || {};
+    var r = node.getBoundingClientRect(), S = o.size || 156, W = window.innerWidth, H = window.innerHeight;
+    var x = o.x != null ? o.x : r.left + r.width / 2, y = o.y != null ? o.y : r.top + r.height / 2;
+    var left = Math.min(Math.max(12, x - S / 2), W - S - 12), top = Math.min(Math.max(12, y - S / 2), H - S - 12);
+    var back = el("div", "av-back"), pop = el("div", "av-pop"), k = r.width / S, cs = getComputedStyle(node);
+    pop.style.cssText = "left:" + left + "px;top:" + top + "px;width:" + S + "px;height:" + S + "px";
+    pop.style.backgroundImage = 'url("' + src.replace(/"/g, "%22") + '")';
+    if (node.tagName !== "IMG") pop.style.backgroundPosition = cs.backgroundPosition;
+    /* شروع: همان جا، اندازه و گردی گوشه‌ی عکس کوچک */
+    var from = "translate(" + (r.left + r.width / 2 - left - S / 2) + "px," + (r.top + r.height / 2 - top - S / 2) + "px) scale(" + k + ")";
+    pop.style.transform = from;
+    pop.style.borderRadius = /%/.test(cs.borderTopLeftRadius) ? "50%" : (parseFloat(cs.borderTopLeftRadius) || 0) / k + "px";
+    document.body.appendChild(back); document.body.appendChild(pop);
+    history.pushState(Object.assign({}, history.state, { av: 1 }), "");
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      back.classList.add("is-in"); pop.classList.add("is-in"); pop.style.transform = "none";
+    }); });
+    var closed = false;
+    function close(viaPop) {
+      if (closed) return; closed = true;
+      window.removeEventListener("popstate", onPop, true);
+      document.removeEventListener("keydown", onKey, true);
+      if (viaPop !== true && (history.state || {}).av) history.back();
+      back.classList.remove("is-in"); pop.classList.remove("is-in"); pop.style.transform = from;
+      setTimeout(function () { back.remove(); pop.remove(); }, 240);
+    }
+    function onPop() { close(true); }
+    function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
+    window.addEventListener("popstate", onPop, true);
+    document.addEventListener("keydown", onKey, true);
+    back.addEventListener("click", function (e) { e.stopPropagation(); close(); });
+    back.addEventListener("touchmove", close, { passive: true });
+    back.addEventListener("wheel", close, { passive: true });
+  }
+  window.SogPhotoPop = photoPop;
   window.SogLightbox = openLightbox;
 })();
