@@ -29,26 +29,31 @@
     if (min % WEEK === 0) return fa(min / WEEK) + " هفته";
     return min % DAY === 0 ? fa(min / DAY) + " روز" : fa(min / HOUR) + " ساعت";
   }
-  function label(min) { return span(min || OLD_LEAD) + " قبل"; }   /* یادآوری‌های قدیمی ۳ ساعت قبل بودند */
+  function label(min, min2) {
+    min = min || OLD_LEAD;
+    return (min2 ? span(Math.max(min, min2)) + " و " + span(Math.min(min, min2)) : span(min)) + " قبل";
+  }   /* یادآوری‌های قدیمی ۳ ساعت قبل بودند */
   function alarmText(at) {
     var j = SogUtil.gregorianToJalali(at.getFullYear(), at.getMonth() + 1, at.getDate());
     return SogUtil.jalaliWeekday(j.y, j.m, j.d) + " " + fa(j.d) + " " + MONTHS[j.m - 1] + "، ساعت " + fa(p2(at.getHours()) + ":" + p2(at.getMinutes()));
   }
   function saved(key) { var r = SogStore.getReminders()[key]; return r && r.on ? r : null; }
 
-  function saveIcs(ev, min) {
+  function saveIcs(ev, mins) {
     var s = startOf(ev), e = new Date(s.getTime() + 2 * 36e5);
     function stamp(d) { return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "T" + p2(d.getHours()) + p2(d.getMinutes()) + "00"; }
     function txt(v) { return String(v || "").replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, " "); }
     var title = txt(ev.title + " — " + ev.name);
-    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sog//fa", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sog//fa", "METHOD:PUBLISH", "BEGIN:VEVENT",
       "UID:sog-" + encodeURIComponent(ev.key) + "@sog",
       "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d+/g, ""),
       "SEQUENCE:" + Math.floor(Date.now() / 1000 - 17e8),   /* تغییر فاصله، همان رویداد را به‌روز می‌کند */
-      "DTSTART:" + stamp(s), "DTEND:" + stamp(e), "SUMMARY:" + title, "LOCATION:" + txt(ev.place),
-      "BEGIN:VALARM", "TRIGGER:-" + (min % DAY === 0 ? "P" + min / DAY + "D" : "PT" + min / HOUR + "H"),
-      "ACTION:DISPLAY", "DESCRIPTION:" + title, "END:VALARM",
-      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      "DTSTART:" + stamp(s), "DTEND:" + stamp(e), "SUMMARY:" + title, "LOCATION:" + txt(ev.place)];
+    mins.forEach(function (min) {
+      lines.push("BEGIN:VALARM", "TRIGGER:-" + (min % DAY === 0 ? "P" + min / DAY + "D" : "PT" + min / HOUR + "H"),
+        "ACTION:DISPLAY", "DESCRIPTION:" + title, "END:VALARM");
+    });
+    var ics = lines.concat("END:VEVENT", "END:VCALENDAR").join("\r\n");
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
     a.download = "sog-yadavari.ics"; a.click();
@@ -64,9 +69,8 @@
     function fits(min) { return min < left; }
     var max = LEADS.filter(fits).pop() || 0;
     var last = 0; try { last = +localStorage.getItem(LAST_KEY) || 0; } catch (e) {}
-    var pick = cur ? cur.before || OLD_LEAD : (hasTime(ev) ? last || 2 * HOUR : Math.max(last, DAY));
-    if (!fits(pick)) pick = max;
-    var custom = pick && LEADS.indexOf(pick) === -1, unit = custom && pick % DAY ? HOUR : (custom ? DAY : HOUR), num = custom ? pick / unit : 3;
+    var first = cur ? cur.before || OLD_LEAD : (hasTime(ev) ? last || 2 * HOUR : Math.max(last, DAY));
+    if (!fits(first)) first = max;
 
     var back = document.createElement("div"), sheet = document.createElement("div");
     back.className = "sheet-backdrop lead-back"; sheet.className = "notify-sheet pop-sheet lead-sheet";
@@ -75,42 +79,74 @@
       '<div class="pop-bar"><button type="button" class="pop-x" aria-label="بستن">' + SogIcon("close", 22) + '</button><i class="pop-handle" aria-hidden="true"></i></div>' +
       '<h3 class="lead-title">چقدر قبل خبرتان کنیم؟</h3>' +
       '<p class="lead-sub">' + esc(ev.title) + " " + esc(ev.name) + "</p>" +
-      '<div class="lead-grid" role="radiogroup" aria-label="فاصله تا مراسم">' +
-        LEADS.map(function (m) { return '<button type="button" role="radio" class="lead-opt" data-min="' + m + '"' + (fits(m) ? "" : " disabled") + "><b>" + span(m) + "</b><small>قبل</small></button>"; }).join("") +
-        '<button type="button" role="radio" class="lead-opt" data-min="custom"' + (max ? "" : " disabled") + "><b>دلخواه</b><small>خودم می‌نویسم</small></button></div>" +
-      '<div class="lead-custom"><div class="lead-step"><button type="button" data-d="1" aria-label="بیشتر">+</button><output></output><button type="button" data-d="-1" aria-label="کمتر">−</button></div>' +
-        '<div class="lead-unit"><button type="button" data-u="' + HOUR + '">ساعت قبل</button><button type="button" data-u="' + DAY + '">روز قبل</button></div></div>' +
+      '<div class="lead-pick"></div>' +
+      '<button type="button" class="lead-more">' + SogIcon("plus", 18) + "<span>یادآوری دوم</span><small>اختیاری</small></button>" +
+      '<div class="lead-second" hidden><div class="lead-second-head"><b>یادآوری دوم</b><button type="button" class="lead-second-x">حذف</button></div><div class="lead-pick is-compact"></div></div>' +
       '<p class="lead-when" role="status"></p>' +
       '<button type="button" class="pop-main lead-ok">' + (cur ? "ذخیره زمان تازه" : "یادآوری کن") + "</button>" +
       (cur ? '<button type="button" class="lead-off">خاموش کردن یادآوری</button>' : "") +
       '<p class="lead-hint">بعد از تأیید، پنجره‌ی تقویم گوشی باز می‌شود؛ «افزودن» را بزنید تا سر وقت خبرتان کند.</p>';
 
-    var ok = sheet.querySelector(".lead-ok"), when = sheet.querySelector(".lead-when");
-    function value() { return custom ? num * unit : pick; }
-    function paint() {
-      var v = value(), good = !!v && fits(v);
-      [].forEach.call(sheet.querySelectorAll(".lead-opt"), function (b) {
-        var on = custom ? b.dataset.min === "custom" : +b.dataset.min === pick;
-        b.classList.toggle("is-on", on); b.setAttribute("aria-checked", on ? "true" : "false");
+    /* یک گروه انتخاب فاصله: گزینه‌های آماده + دلخواه */
+    function picker(box, init, taken) {
+      var pick = init, custom = !!pick && LEADS.indexOf(pick) === -1;
+      var unit = custom && pick % DAY === 0 ? DAY : HOUR, num = custom ? pick / unit : 3;
+      box.innerHTML =
+        '<div class="lead-grid" role="radiogroup" aria-label="فاصله تا مراسم">' +
+          LEADS.map(function (m) { return '<button type="button" role="radio" class="lead-opt" data-min="' + m + '"><b>' + span(m) + "</b><small>قبل</small></button>"; }).join("") +
+          '<button type="button" role="radio" class="lead-opt" data-min="custom"><b>دلخواه</b><small>خودم می‌نویسم</small></button></div>' +
+        '<div class="lead-custom"><div class="lead-step"><button type="button" data-d="1" aria-label="بیشتر">+</button><output></output><button type="button" data-d="-1" aria-label="کمتر">−</button></div>' +
+          '<div class="lead-unit"><button type="button" data-u="' + HOUR + '">ساعت قبل</button><button type="button" data-u="' + DAY + '">روز قبل</button></div></div>';
+      function paintBox() {
+        [].forEach.call(box.querySelectorAll(".lead-opt"), function (b) {
+          var m = b.dataset.min, on = custom ? m === "custom" : +m === pick;
+          b.disabled = m === "custom" ? !max : !fits(+m) || +m === taken();
+          b.classList.toggle("is-on", on); b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        box.querySelector(".lead-custom").hidden = !custom;
+        box.querySelector("output").textContent = fa(num);
+        [].forEach.call(box.querySelectorAll("[data-u]"), function (b) { b.classList.toggle("is-on", +b.dataset.u === unit); });
+      }
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        var top = unit === DAY ? 30 : 72;
+        if (b.dataset.min) { custom = b.dataset.min === "custom"; if (!custom) pick = +b.dataset.min; }
+        else if (b.dataset.d) num = Math.min(top, Math.max(1, num + +b.dataset.d));
+        else if (b.dataset.u) { unit = +b.dataset.u; num = Math.min(unit === DAY ? 30 : 72, num); }
+        paint();
       });
-      sheet.querySelector(".lead-custom").hidden = !custom;
-      sheet.querySelector("output").textContent = fa(num);
-      [].forEach.call(sheet.querySelectorAll("[data-u]"), function (b) { b.classList.toggle("is-on", +b.dataset.u === unit); });
-      ok.disabled = !good;
-      when.classList.toggle("is-bad", !good);
-      when.innerHTML = good
-        ? "<span>زمان یادآوری</span><b>" + alarmText(new Date(start.getTime() - v * 6e4)) + "</b>" +
-          (hasTime(ev) ? "" : "<small>ساعت مراسم اعلام نشده؛ از ساعت ۹ صبح همان روز حساب شده است.</small>")
-        : (left <= 0 ? "زمان این مراسم گذشته است." : (max ? "این زمان گذشته است؛ فاصله‌ی کمتری انتخاب کنید." : "کمتر از یک ساعت تا مراسم مانده است."));
+      return { value: function () { return custom ? num * unit : pick; }, paint: paintBox };
     }
-    sheet.addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.min) { custom = b.dataset.min === "custom"; if (!custom) pick = +b.dataset.min; }
-      else if (b.dataset.d) num = Math.min(unit === DAY ? 30 : 72, Math.max(1, num + +b.dataset.d));
-      else if (b.dataset.u) { unit = +b.dataset.u; num = Math.min(unit === DAY ? 30 : 72, num); }
-      else return;
-      paint();
+    var ok = sheet.querySelector(".lead-ok"), when = sheet.querySelector(".lead-when");
+    var more = sheet.querySelector(".lead-more"), second = sheet.querySelector(".lead-second"), two = null;
+    var one = picker(sheet.querySelector(".lead-pick"), first, function () { return two ? two.value() : 0; });
+    function openSecond(v) {
+      var box = second.querySelector(".lead-pick"), fresh = box.cloneNode(false);
+      box.replaceWith(fresh);   /* شنونده‌های دفعه‌ی قبل نمانند */
+      two = picker(fresh, v, one.value); second.hidden = false; more.hidden = true;
+    }
+    more.addEventListener("click", function () {
+      var v1 = one.value(), v = [DAY, 2 * HOUR, HOUR].concat(LEADS).filter(function (m) { return fits(m) && m !== v1; })[0];
+      if (!v) return;
+      openSecond(v); paint();
+      second.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
+    sheet.querySelector(".lead-second-x").addEventListener("click", function () { two = null; second.hidden = true; paint(); });
+    function values() { return [one.value()].concat(two ? [two.value()] : []); }
+    function paint() {
+      var v = values(), late = v.some(function (x) { return !x || !fits(x); }), same = v.length === 2 && v[0] === v[1];
+      one.paint(); if (two) two.paint();
+      more.hidden = !!two || LEADS.filter(fits).length < 2;
+      ok.disabled = late || same;
+      when.classList.toggle("is-bad", late || same);
+      when.innerHTML = !late && !same
+        ? "<span>" + (two ? "زمان یادآوری‌ها" : "زمان یادآوری") + "</span>" + v.slice().sort(function (a, b) { return b - a; })
+            .map(function (x) { return "<b>" + alarmText(new Date(start.getTime() - x * 6e4)) + "</b>"; }).join("") +
+          (hasTime(ev) ? "" : "<small>ساعت مراسم اعلام نشده؛ از ساعت ۹ صبح همان روز حساب شده است.</small>")
+        : (left <= 0 ? "زمان این مراسم گذشته است." : same ? "زمان دو یادآوری یکی است؛ یکی را عوض کنید."
+          : (max ? "این زمان گذشته است؛ فاصله‌ی کمتری انتخاب کنید." : "کمتر از یک ساعت تا مراسم مانده است."));
+    }
+    if (cur && cur.before2 && fits(cur.before2) && cur.before2 !== first) openSecond(cur.before2);
 
     /* دکمه‌ی برگشت گوشی فقط همین کشو را می‌بندد */
     var closed = false, overflow = document.body.style.overflow;
@@ -127,12 +163,12 @@
     function onPop() { close(true); }
     function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
     ok.addEventListener("click", function () {
-      var v = value();
-      SogStore.addReminder({ key: ev.key, id: ev.id, name: ev.name, photo: ev.photo, title: ev.title, date: ev.date, time: ev.time, place: ev.place, before: v });
-      try { localStorage.setItem(LAST_KEY, v); } catch (e) {}
+      var v = values();
+      SogStore.addReminder({ key: ev.key, id: ev.id, name: ev.name, photo: ev.photo, title: ev.title, date: ev.date, time: ev.time, place: ev.place, before: v[0], before2: v[1] || 0 });
+      try { localStorage.setItem(LAST_KEY, v[0]); } catch (e) {}
       saveIcs(ev, v);
       close();
-      toast("یادآوری برای " + label(v) + " از مراسم ثبت شد.");
+      toast("یادآوری برای " + label(v[0], v[1]) + " از مراسم ثبت شد.");
     });
     if (cur) sheet.querySelector(".lead-off").addEventListener("click", function () {
       SogStore.removeReminder(ev.key); close();

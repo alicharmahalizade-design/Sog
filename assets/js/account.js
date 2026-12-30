@@ -646,15 +646,15 @@
         row.appendChild(link);
 
         /* چقدر قبل خبر شود؛ همین‌جا قابل تغییر */
-        var lead = el("button", "acc-lead", SogRemind.label(r.before)); lead.type = "button";
-        lead.setAttribute("aria-label", "تغییر زمان یادآوری، " + SogRemind.label(r.before));
+        var lead = el("button", "acc-lead", SogRemind.label(r.before, r.before2)); lead.type = "button";
+        lead.setAttribute("aria-label", "تغییر زمان یادآوری، " + SogRemind.label(r.before, r.before2));
         lead.addEventListener("click", function () {
           SogRemind.open(r, { toast: toast, done: function () { SogStore.getReminders()[r.key] ? refreshLead() : render(); } });
         });
         function refreshLead() {
           var n = SogStore.getReminders()[r.key];
           Object.keys(n).forEach(function (k) { r[k] = n[k]; });
-          lead.textContent = SogRemind.label(r.before);
+          lead.textContent = SogRemind.label(r.before, r.before2);
           one.classList.toggle("on", r.on); one.setAttribute("aria-pressed", r.on ? "true" : "false");
         }
         row.appendChild(lead);

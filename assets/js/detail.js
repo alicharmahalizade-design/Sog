@@ -923,7 +923,7 @@
         function paint() {
           var r = SogRemind.saved(remindEvent(c).key);
           row.classList.toggle("is-on", !!r);
-          lead.innerHTML = SogIcon("bell", 16) + "<span>" + (r ? SogRemind.label(r.before) : "انتخاب زمان") + "</span>";
+          lead.innerHTML = SogIcon("bell", 16) + "<span>" + (r ? SogRemind.label(r.before, r.before2) : "انتخاب زمان") + "</span>";
         }
         paint();
         row.addEventListener("click", function () { SogRemind.open(remindEvent(c), { toast: toast, done: paint }); });
@@ -1253,7 +1253,7 @@
         var cal = el("button", "event-btn cal"); cal.type = "button";
         var paintCal = function () {
           var r = SogRemind.saved(remindEvent(c).key);
-          cal.innerHTML = ICON.calAdd + (r ? " یادآوری: " + SogRemind.label(r.before) : " یادآوری مراسم");
+          cal.innerHTML = ICON.calAdd + (r ? " یادآوری: " + SogRemind.label(r.before, r.before2) : " یادآوری مراسم");
         };
         paintCal();
         cal.addEventListener("click", function () { SogRemind.open(remindEvent(c), { toast: toast, done: paintCal }); });

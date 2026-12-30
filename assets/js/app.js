@@ -1152,9 +1152,9 @@
     function paint() {
       var r = SogRemind.saved(rem.key), on = !!r, svg = SogIcon("bell", 24);
       b.classList.toggle("is-on", on);
-      b.setAttribute("aria-label", on ? "یادآوری روشن، " + SogRemind.label(r.before) : "یادآوری");
+      b.setAttribute("aria-label", on ? "یادآوری روشن، " + SogRemind.label(r.before, r.before2) : "یادآوری");
       b.querySelector(".pa-ic").innerHTML = on ? svg.replace('fill="none"', 'fill="currentColor"') : svg;
-      b.querySelector(".pa-lbl").textContent = on ? SogRemind.label(r.before) : "یادآوری";
+      b.querySelector(".pa-lbl").textContent = on ? SogRemind.label(r.before, r.before2) : "یادآوری";
     }
     paint();
     b.addEventListener("click", function () {

@@ -510,7 +510,7 @@
       var all = readMap(REMIND_KEY);
       all[r.key] = { key: r.key, id: r.id, name: r.name || "", photo: r.photo || "",
                      title: r.title || "", date: r.date || "", time: r.time || "", place: r.place || "",
-                     before: r.before || 0, on: true, at: Date.now() };
+                     before: r.before || 0, before2: r.before2 || 0, on: true, at: Date.now() };
       writeMap(REMIND_KEY, all);
     },
     setReminderOn: function (key, on) {

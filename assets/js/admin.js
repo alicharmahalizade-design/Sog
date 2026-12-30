@@ -124,7 +124,7 @@
       q("listings", "select=id,data,status,created_at&order=created_at.desc&limit=2000"),
       q("businesses", "select=id,data,status,created_at&order=created_at.desc&limit=2000"),
       q("submissions", "select=*&order=created_at.desc&limit=1000"),
-      q("condolences", "select=id,listing_id,name,message,kind,org_melli,verified,status,review_note,created_at&order=created_at.desc&limit=3000"),
+      q("condolences", "select=id,listing_id,name,message,kind,org_melli,verified,status,review_note,private,created_at&order=created_at.desc&limit=3000"),
       q("reports", "select=*&order=created_at.desc&limit=1000"),
       q("support_messages", "select=*&order=id.asc&limit=5000"),
       q("messages", "select=*&order=id.desc&limit=500"),
