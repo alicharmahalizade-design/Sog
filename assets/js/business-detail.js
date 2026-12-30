@@ -294,10 +294,10 @@
     var head = el("div", "bp-head");
     var logo = el("div", "bp-logo"); logo.style.backgroundImage = 'url("' + b.logo + '")';
     var hi = el("div", "bp-headinfo");
-    hi.appendChild(el("div", "bp-name", esc(b.name) + " " + SogUtil.badge(b)));
+    hi.appendChild(el("div", "bp-name", esc(b.name) + " " + SogUtil.badge(b) + SogBizStore.tag(b)));
     var sub = el("div", "bp-sub");
-    sub.innerHTML = '<span class="bp-rating">' + STAR + " " + esc(b.rating) + ' <span style="color:var(--text-mute)">(' + esc(b.reviews) + ' نظر)</span></span>' +
-      '<span class="dot"></span>' + esc(b.category_name) + '<span class="dot"></span>' + esc(SogBizStore.cityText(b));
+    /* کسب‌وکار تازه هنوز امتیازی ندارد */
+    sub.innerHTML = (/[۰-۹0-9]/.test(b.rating || "") ? '<span class="bp-rating">' + STAR + " " + esc(b.rating) + ' <span style="color:var(--text-mute)">(' + esc(b.reviews) + ' نظر)</span></span><span class="dot"></span>' : "") + esc(b.category_name) + '<span class="dot"></span>' + esc(SogBizStore.cityText(b));
     hi.appendChild(sub);
     head.appendChild(logo); head.appendChild(hi);
     root.appendChild(head);
@@ -305,11 +305,19 @@
     /* کسب‌وکاری که خود کاربر ثبت کرده: وضعیت و دکمه‌ی ویرایش */
     if (b.mine) {
       var own = el("div", "bp-own");
-      own.innerHTML = '<span class="bp-own-state">در انتظار تأیید سوگ — فقط شما این صفحه را می‌بینید</span>';
+      var st = SogBizStore.state(b), unpaid = SogBizStore.plan(b).unpaid;
+      own.innerHTML = '<span class="bp-own-state"><b>' + (st.key === "on" ? "کسب‌وکار شما" : "پیش‌نمایش صفحه‌ی شما") + "</b>" +
+        (st.key === "on" ? "اشتراک فعال است" : st.key === "off" ? "برای دیگران پنهان است؛ اشتراک را تمدید کنید" :
+          unpaid ? "پس از پرداخت و تأیید، برای همه نمایش داده می‌شود" : "پس از تأیید سوگ، برای همه نمایش داده می‌شود") + "</span>";
       var ed = el("a", "bp-own-edit", "ویرایش");
       ed.href = "biz-register.html?edit=" + encodeURIComponent(b.id);
       ed.addEventListener("click", function (e) { e.preventDefault(); SogBizStore.openForm({ edit: b.id, onSaved: function () { location.reload(); } }); });
       own.appendChild(ed);
+      if (unpaid && b.order) {
+        var pay = el("button", "bp-own-pay", "پرداخت " + SogBizStore.toman(b.order.price)); pay.type = "button";
+        pay.addEventListener("click", function () { SogBizStore.payDraft(b, b.order); location.href = "support.html"; });
+        own.appendChild(pay);
+      }
       root.appendChild(own);
     }
 
@@ -349,7 +357,7 @@
     /* کادر توضیحات که خودِ خدمات‌دهنده می‌نویسد (فعلاً روی همین دستگاه ذخیره می‌شود) */
     root.appendChild(ownerNote(b));
     root.appendChild(ownerVerify(b));
-    root.appendChild(reportRow(b));
+    if (!b.mine) root.appendChild(reportRow(b));
 
     // ساعات کاری
     if (b.hours) { var s2 = el("div", "bp-section"); s2.appendChild(el("h2", null, "ساعات کاری")); s2.appendChild(el("div", "bp-hours", '<span class="ico">' + IC.clock + '</span>' + esc(b.hours))); root.appendChild(s2); }

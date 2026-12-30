@@ -483,7 +483,7 @@
     go.type = "button";
     go.innerHTML = '<span class="sv-av" style="' + bg(b.logo) + '"></span>' +
       '<span class="sv-tx"><b><span class="sv-nm">' + esc(b.name) + "</span>" + SogUtil.badge(b) + "</b>" +
-      '<span class="sv-meta">' + (b.rating ? '<span class="sv-rate">' + STAR + esc(b.rating) + "</span>" : "") +
+      '<span class="sv-meta">' + (b.mine ? SogBizStore.tag(b) : b.rating ? '<span class="sv-rate">' + STAR + esc(b.rating) + "</span>" : "") +
         '<span class="sv-dot"></span><span>' + esc(SogBizStore.cityText(b)) + "</span>" +
         (b.price_from ? '<span class="sv-dot"></span><span class="sv-price">' + esc(b.price_from) + "</span>" : "") + "</span></span>";
     go.addEventListener("click", function () { showQuick(b); });
@@ -516,8 +516,8 @@
     var id = el("div", "gs-id");
     id.innerHTML = '<span class="sv-av is-lg" style="' + bg(b.logo) + '"></span>' +
       '<span class="gs-id-tx"><b>' + esc(b.name) + " " + SogUtil.badge(b) + "</b>" +
-      '<span class="sv-meta">' + (b.rating ? '<span class="sv-rate">' + STAR + esc(b.rating) + "</span>" : "") +
-      (b.reviews ? '<span class="sv-rev">' + esc(b.reviews) + " نظر</span>" : "") + "</span></span>" +
+      '<span class="sv-meta">' + (b.mine ? SogBizStore.tag(b) : b.rating ? '<span class="sv-rate">' + STAR + esc(b.rating) + "</span>" : "") +
+      (b.reviews && !b.mine ? '<span class="sv-rev">' + esc(b.reviews) + " نظر</span>" : "") + "</span></span>" +
       (b.price_from ? '<span class="gs-price"><small>شروع قیمت</small><b>' + esc(String(b.price_from).replace(/^از\s*/, "")) + "</b></span>" : "");
     scroll.appendChild(id);
 

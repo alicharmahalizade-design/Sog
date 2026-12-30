@@ -593,8 +593,7 @@
   }
   /* پیام آماده برای پشتیبانی؛ کاربر خودش می‌فرستد */
   function askPay(b, o) {
-    var t = "سلام، برای پرداخت اشتراک کسب‌وکار «" + b.name + "» پیام می‌دهم: " + SogBizStore.term(o.months).label + "، " + faNum(o.n) + " شهر، مبلغ " + SogBizStore.toman(o.price) + ".";
-    try { sessionStorage.setItem("sog:supportDraft", t); } catch (e) {}
+    SogBizStore.payDraft(b, o);
     if (W) teardown(true, function () { location.href = "support.html"; }); else location.href = "support.html";
   }
 
@@ -1026,7 +1025,7 @@
       var row = el("div", "br-mine-row");
       var lg = el("span", "br-mine-logo");
       SogBizStore.mediaURL(b.logo).then(function (u) { lg.style.backgroundImage = 'url("' + u + '")'; });
-      var info = el("a", "br-mine-info", '<b>' + esc(b.name) + '</b><span>' + esc(b.category_name) + " • " + esc(SogBizStore.cityText(b)) + ' • <i>در انتظار تأیید</i></span>');
+      var info = el("a", "br-mine-info", '<b>' + esc(b.name) + '</b><span>' + esc(b.category_name) + " • " + esc(SogBizStore.cityText(b)) + ' • <i>' + SogBizStore.state(b).text + '</i></span>');
       info.href = "business-detail.html?id=" + encodeURIComponent(b.id);
       var ed = el("button", "br-mine-btn", "ویرایش"); ed.type = "button";
       ed.addEventListener("click", function () { open({ edit: b.id, onSaved: paintMine }); });

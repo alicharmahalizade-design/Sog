@@ -131,6 +131,24 @@
       img.src = url;
     });
   }
+  /* وضعیت کسب‌وکارِ خود کاربر؛ برای کسب‌وکار دیگران null */
+  function state(b) {
+    if (!b || !b.mine) return null;
+    var p = plan(b);
+    if (!p.free && !p.unpaid && !p.active) return { key: "off", text: "اشتراک تمام شده" };
+    if (p.unpaid || !(b.plan || b.verified)) return { key: "wait", text: "در انتظار تأیید" };
+    return { key: "on", text: "تأیید شده" };
+  }
+  function tag(b) {
+    var s = state(b);
+    return s ? '<span class="biz-state is-' + s.key + '">' + s.text + "</span>" : "";
+  }
+  /* پیام آماده‌ی پرداخت برای پشتیبانی؛ کاربر خودش می‌فرستد. o: {months, n, price} */
+  function payDraft(b, o) {
+    var t = "سلام، برای پرداخت اشتراک کسب‌وکار «" + b.name + "» پیام می‌دهم: " + term(o.months).label + "، " + String(o.n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }) + " شهر، مبلغ " + toman(o.price) + ".";
+    try { sessionStorage.setItem("sog:supportDraft", t); } catch (e) {}
+  }
+
   /* پاپ‌آپ ثبت/ویرایش: فایل‌هایش فقط همان وقتی که لازم شود بارگذاری می‌شوند */
   var VER = ((document.currentScript || {}).src || "").split("?")[1] || "", formReady = null;
   function openForm(opts) {
@@ -149,7 +167,7 @@
     });
   }
   g.SogBizStore = {
-    openForm: openForm,
+    openForm: openForm, state: state, tag: tag, payDraft: payDraft,
     TERMS: TERMS, term: term, price: price, toman: toman, isFree: isFree, extend: extend, cities: cities, cityText: cityText,
     plan: plan, faDate: faDate, DAY_MS: DAY_MS,
     storyImage: storyImage,
