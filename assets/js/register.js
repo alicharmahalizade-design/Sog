@@ -60,14 +60,78 @@
 
   var MELLI_DONE = false;
   /* نام و موبایل ثبت‌کننده از حساب کاربری پر می‌شود (قابل ویرایش) */
-  (function () {
-    var u = {};
-    try { u = (window.SogStore && SogStore.getUser && SogStore.getUser()) || {}; } catch (e) {}
+  function activeUser() {
+    try { return (window.SogStore && SogStore.getUser && SogStore.getUser()) || {}; } catch (e) { return {}; }
+  }
+  function applyAccount() {
+    var u = activeUser();
+    data.account_id = u.id || "";
     data.applicant_name = String(u.name || "").trim();
-    if (u.phone) data.phone = String(u.phone);
+    data.phone = String(u.phone || "");
     /* کاربرِ احراز هویت‌شده دوباره کد ملی نمی‌دهد؛ همان کد ملی حسابش استفاده می‌شود */
-    if (u.verified && u.melli && validMelli(u.melli)) { data.melli = String(u.melli); MELLI_DONE = true; }
-  })();
+    MELLI_DONE = !!(u.verified && u.melli && validMelli(u.melli));
+    data.melli = MELLI_DONE ? String(u.melli) : "";
+  }
+  applyAccount();
+
+  /* نام ثبت‌کننده؛ اگر چند حساب روی دستگاه باشد، کنارش دکمه‌ی «تغییر حساب» می‌آید */
+  function applicantField() {
+    var inp = textInput("applicant_name", "نام و نام خانوادگی شما");
+    var accs = window.SogStore && SogStore.getAccounts ? SogStore.getAccounts() : [];
+    if (accs.length < 2) return field("نام ثبت‌کننده", false, inp);
+    var wrap = el("div", "applicant-wrap");
+    var b = el("button", "applicant-switch", "<span>تغییر حساب</span>" + SogIcon("chevron", 16));
+    b.type = "button";
+    b.setAttribute("aria-haspopup", "dialog");
+    b.addEventListener("click", openAccountSheet);
+    wrap.appendChild(inp); wrap.appendChild(b);
+    return field("نام ثبت‌کننده", false, wrap);
+  }
+  function openAccountSheet() {
+    var back = el("div", "sheet-backdrop");
+    var sheet = el("div", "notify-sheet acc-sheet");
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-label", "انتخاب حساب ثبت‌کننده");
+    function done() {
+      document.removeEventListener("keydown", onKey);
+      sheet.classList.remove("is-in");
+      setTimeout(function () { sheet.remove(); back.remove(); document.body.style.overflow = ""; }, 200);
+    }
+    function onKey(e) { if (e.key === "Escape") done(); }
+    sheet.appendChild(el("div", "sheet-handle"));
+    sheet.appendChild(el("h3", "ns-title", "با کدام حساب ثبت می‌کنید؟"));
+    var act = activeUser().id;
+    SogStore.getAccounts().forEach(function (a) {
+      var on = a.id === act, av = "";
+      try { av = localStorage.getItem("sog:avatar:" + a.id) || ""; } catch (e) {}
+      var r = el("button", "acc-pick" + (on ? " is-active" : ""),
+        '<span class="ap-av">' + (av ? "" : SogIcon("user", 22)) + "</span>" +
+        '<span class="ap-txt"><b>' + esc(a.name || "کاربر سوگ") + "</b>" +
+        (a.phone ? '<small dir="ltr">' + esc(faNum(a.phone)) + "</small>" : "") + "</span>" +
+        '<span class="ap-tick">' + (on ? "✓" : "") + "</span>");
+      r.type = "button";
+      if (on) r.setAttribute("aria-current", "true");
+      if (av) r.querySelector(".ap-av").style.backgroundImage = 'url("' + av + '")';
+      r.addEventListener("click", function () {
+        done();
+        if (on || !SogStore.switchAccount(a.id)) return;
+        applyAccount();
+        /* همین مرحله با اطلاعات حساب تازه دوباره ساخته می‌شود؛ جای صفحه عوض نمی‌شود */
+        var y = window.scrollY, node = steps[current].build();
+        node.classList.add("is-active");
+        panels.innerHTML = ""; panels.appendChild(node);
+        window.scrollTo(0, y);
+        toast("ثبت با حساب «" + (a.name || faNum(a.phone)) + "»");
+      });
+      sheet.appendChild(r);
+    });
+    back.addEventListener("click", done);
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(back); document.body.appendChild(sheet);
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(function () { sheet.classList.add("is-in"); });
+  }
 
   /* ویرایشگر برش: جابه‌جایی با کشیدن، بزرگ‌نمایی با اسلایدر، نسبت ۴:۵ */
   function openCropper(file, onDone, onClose) {
@@ -843,7 +907,7 @@
     steps.push({ title: "ارتباط با شما", build: function () {
       var p = el("section", "reg-panel");
       p.appendChild(el("p", "panel-sub", "برای ارتباط با شما شماره تلفن و کانال‌های ارتباطی مجازی خود را وارد کنید …"));
-      p.appendChild(field("نام ثبت‌کننده", false, textInput("applicant_name", "نام و نام خانوادگی شما")));
+      p.appendChild(applicantField());
       p.appendChild(field("موبایل", true, textInput("phone", "۰۹۱۲۳۴۵۶۷۸۹", { type: "tel", inputmode: "tel" })));
       if (!MELLI_DONE) p.appendChild(field("کد ملی ثبت‌کننده", true,
         textInput("melli", "کد ملی ۱۰ رقمی ثبت‌کننده‌ی آگهی", { type: "tel", inputmode: "numeric", max: 10 }),
@@ -1098,7 +1162,7 @@
     picker.appendChild(track);
     p.appendChild(picker);
 
-    p.appendChild(field("نام ثبت‌کننده", false, textInput("applicant_name", "نام و نام خانوادگی شما")));
+    p.appendChild(applicantField());
     if (!MELLI_DONE) p.appendChild(field("کد ملی ثبت‌کننده", true,
       textInput("melli", "کد ملی ۱۰ رقمی ثبت‌کننده", { type: "tel", inputmode: "numeric", max: 10 }),
       "برای جلوگیری از ثبت آگهی جعلی لازم است و در آگهی نمایش داده نمی‌شود."));
@@ -1171,6 +1235,7 @@
     ));
     p.appendChild(field("محل آرامگاه", false, textInput("burial_place", "مثال : بهشت آباد، قطعه ۱۲", { max: 120 })));
     p.appendChild(martyrField());
+    p.appendChild(applicantField());
     if (!MELLI_DONE) p.appendChild(field("کد ملی ثبت‌کننده", true,
       textInput("melli", "کد ملی ۱۰ رقمی ثبت‌کننده", { type: "tel", inputmode: "numeric", max: 10 }),
       "برای جلوگیری از ثبت آگهی جعلی لازم است و در آگهی نمایش داده نمی‌شود."));
@@ -1577,7 +1642,11 @@
     try { restored = JSON.parse(localStorage.getItem(AUTO_KEY)); } catch (e) {}
   }
   if (restored && restored.data && restored.data.mode) {
+    var nowAcct = data.account_id, nowMelli = data.melli;
     Object.keys(restored.data).forEach(function (k) { data[k] = restored.data[k]; });
+    /* اگر بین این دو بازدید حساب عوض شده، مشخصات ثبت‌کننده از حساب فعلی می‌آید */
+    if (restored.data.account_id != null && restored.data.account_id !== nowAcct) applyAccount();
+    else { data.account_id = nowAcct; if (MELLI_DONE) data.melli = nowMelli; }
     steps = buildSteps();
     show(+restored.step || 0);
     setTimeout(function () { toast("ادامه‌ی ثبت نیمه‌کاره؛ اطلاعات قبلی شما بازگردانی شد."); }, 2700);

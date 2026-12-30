@@ -550,3 +550,27 @@
 .sep-title { font-size: 13px; font-weight: 700; color: var(--accent); }
 .sep-box input { text-align: right; }
 .sep-box input:placeholder-shown { direction: rtl; }
+
+/* ===== تغییر حساب ثبت‌کننده ===== */
+.applicant-wrap { position: relative; }
+.applicant-wrap input { padding-inline-end: 132px; }
+.applicant-switch {
+  position: absolute; inset-inline-end: 7px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: var(--accent-soft); color: var(--accent);
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.acc-pick {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 12px 14px;
+  border: 1px solid #2e2e2e; border-radius: 16px; background: #101010; color: var(--text);
+  font: inherit; text-align: start; cursor: pointer;
+}
+.acc-pick.is-active { border-color: var(--accent); }
+.acc-pick .ap-av {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: #262626 center/cover no-repeat; color: var(--accent);
+}
+.acc-pick .ap-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.acc-pick .ap-txt b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-pick .ap-txt small { font-size: 12.5px; color: var(--text-dim); text-align: right; }
+.acc-pick .ap-tick { flex: 0 0 auto; color: var(--accent); font-weight: 700; }
