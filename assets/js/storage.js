@@ -89,6 +89,57 @@
     return [];
   }
 
+  /* ---------- صاحب هر آگهی ----------
+     شناسه‌ی آگهی → فهرست حساب‌هایی که آن را مدیریت می‌کنند [{id, phone}].
+     شماره هم نگه داشته می‌شود تا بعد از خروج و ورود دوباره با همان شماره، آگهی‌ها برگردند. */
+  var OWNERS_KEY = "sog:adOwners";
+  function listingIds() {
+    try { return JSON.parse(localStorage.getItem("sog:myListings")) || []; } catch (e) { return []; }
+  }
+  function ownerRec(a) { return { id: a.id, phone: phoneKey(a.phone) }; }
+  function sameOwner(o, a) { return o.id === a.id || (!!o.phone && o.phone === phoneKey(a.phone)); }
+  function addOwner(id, acct, only) {
+    if (!acct) return;
+    var m = readMap(OWNERS_KEY), l = only ? [] : (m[id] || []).filter(function (o) { return !sameOwner(o, acct); });
+    l.push(ownerRec(acct)); m[id] = l; writeMap(OWNERS_KEY, m);
+  }
+  function activeAcct() {
+    var id = currentAcct();
+    return accounts().filter(function (a) { return a.id === id; })[0] || null;
+  }
+  /* آگهی‌های قدیمیِ بدون صاحب: از روی فرم خودشان (حساب، موبایل، نام) وگرنه اولین حساب دستگاه */
+  function assignOwners() {
+    var all = accounts();
+    if (!all.length) return;
+    var m = readMap(OWNERS_KEY), forms = null, changed = false;
+    listingIds().concat(Object.keys(readMap("sog:ownerTokens"))).forEach(function (id) {
+      if (m[id]) return;
+      forms = forms || readMap("sog:myAdForms");
+      var f = forms[id] || {}, pk = phoneKey(f.phone), nm = String(f.applicant_name || "").trim();
+      var hit = all.filter(function (a) { return f.account_id && a.id === f.account_id; })[0] ||
+        all.filter(function (a) { return pk && phoneKey(a.phone) === pk; })[0] ||
+        all.filter(function (a) { return nm && String(a.name || "").trim() === nm; })[0] || all[0];
+      m[id] = [ownerRec(hit)]; changed = true;
+    });
+    if (changed) writeMap(OWNERS_KEY, m);
+  }
+  /* با تغییر شماره یا شناسه‌ی یک حساب، مالکیت آگهی‌هایش همراهش می‌ماند */
+  function moveOwner(oldA, newA) {
+    var m = readMap(OWNERS_KEY), changed = false;
+    Object.keys(m).forEach(function (id) {
+      m[id] = m[id].map(function (o) {
+        if (!sameOwner(o, oldA)) return o;
+        changed = true; return ownerRec(newA);
+      });
+    });
+    if (changed) writeMap(OWNERS_KEY, m);
+  }
+  function isMineAd(id) {
+    var a = activeAcct(), l = readMap(OWNERS_KEY)[id];
+    if (!l) return !a;                 /* بدون هیچ حسابی، آگهیِ بی‌صاحب مال همین دستگاه است */
+    return !!a && l.some(function (o) { return sameOwner(o, a); });
+  }
+
   /* یک‌بار: همه‌ی آگهی‌هایی که روی این دستگاه «در انتظار تأیید» مانده بودند منتشر می‌شوند */
   (function publishPendingOnce() {
     try {
@@ -252,15 +303,24 @@
         });
       }
       m[id] = t; writeMap("sog:ownerTokens", m);
+      addOwner(id, activeAcct());
       return t;
     },
-    ownerToken: function (id) { return readMap("sog:ownerTokens")[id] || ""; },
+    ownerToken: function (id) { return isMineAd(id) ? readMap("sog:ownerTokens")[id] || "" : ""; },
+    /* هر حساب فقط آگهی‌های خودش را می‌بیند و مدیریت می‌کند */
+    isMyListing: isMineAd,
+    myListingIds: function () { return listingIds().filter(isMineAd); },
+    /* آیا این آگهی با یکی از حساب‌های همین دستگاه ثبت شده است؟ */
+    registeredHere: function (id) { return !!readMap("sog:ownerTokens")[id] && !readMap("sog:managerOf")[id]; },
+    /* آگهی به حساب فعال سپرده می‌شود (وقتی هنگام ویرایش، حساب ثبت‌کننده عوض شده) */
+    claimListing: function (id) { addOwner(id, activeAcct(), true); },
     /* مدیر همکار (با لینک دعوت): مثل ثبت‌کننده مدیریت می‌کند ولی مدیر اضافه/حذف نمی‌کند */
     isManagerOnly: function (id) { return !!readMap("sog:managerOf")[id]; },
     becomeManager: function (id, token) {
       id = String(id);
       var t = readMap("sog:ownerTokens"); t[id] = token; writeMap("sog:ownerTokens", t);
       var m = readMap("sog:managerOf"); m[id] = true; writeMap("sog:managerOf", m);
+      addOwner(id, activeAcct());
       try {
         var ids = JSON.parse(localStorage.getItem("sog:myListings")) || [];
         if (ids.map(String).indexOf(id) === -1) ids.push(id);
@@ -270,10 +330,10 @@
     /* بدون Supabase: فهرست مدیرانی که ثبت‌کننده روی همین دستگاه دعوت کرده */
     getLocalManagers: function (id) { return readMap("sog:managers")[id] || []; },
     setLocalManagers: function (id, list) { var m = readMap("sog:managers"); m[id] = list; writeMap("sog:managers", m); },
-    /* [{id, token}] همه‌ی آگهی‌هایی که این دستگاه ثبت کرده */
+    /* [{id, token}] آگهی‌هایی که حساب فعال ثبت کرده */
     ownedItems: function () {
       var m = readMap("sog:ownerTokens");
-      return Object.keys(m).map(function (k) { return { id: k, token: m[k] }; });
+      return Object.keys(m).filter(isMineAd).map(function (k) { return { id: k, token: m[k] }; });
     },
     getMyAds: function () { try { return JSON.parse(localStorage.getItem(MYADS_KEY)) || []; } catch (e) { return []; } },
     addMyAd: function (ad) {
@@ -299,6 +359,7 @@
       var m = readMap("sog:myAdForms"); delete m[id]; writeMap("sog:myAdForms", m);
       var t = readMap("sog:ownerTokens"); delete t[id]; writeMap("sog:ownerTokens", t);
       var mo = readMap("sog:managerOf"); delete mo[id]; writeMap("sog:managerOf", mo);
+      var ow = readMap(OWNERS_KEY); delete ow[id]; writeMap(OWNERS_KEY, ow);
       try {
         var ids = (JSON.parse(localStorage.getItem("sog:myListings")) || []).filter(function (x) { return String(x) !== String(id); });
         localStorage.setItem("sog:myListings", JSON.stringify(ids));
@@ -404,13 +465,25 @@
         name: u.name || "", phone: u.phone || "",
         melli: u.melli || "", verified: !!u.verified
       };
-      if (i === -1) all.push(rec); else all[i] = rec;
+      if (i === -1) all.push(rec); else { moveOwner(all[i], rec); all[i] = rec; }
       writeAccounts(all); setActiveId(rec.id);
+      assignOwners();
       return rec;
     },
     removeAccount: function (id) {
+      var gone = accounts().filter(function (a) { return a.id === id; })[0];
       var all = accounts().filter(function (a) { return a.id !== id; });
+      /* حسابِ بدون شماره راه برگشتی ندارد؛ آگهی‌هایش بی‌صاحب نمی‌ماند */
+      if (gone && !phoneKey(gone.phone)) {
+        var om = readMap(OWNERS_KEY);
+        Object.keys(om).forEach(function (k) {
+          om[k] = om[k].filter(function (o) { return o.id !== id; });
+          if (!om[k].length) delete om[k];
+        });
+        writeMap(OWNERS_KEY, om);
+      }
       writeAccounts(all);
+      assignOwners();
       try { localStorage.removeItem("sog:avatar:" + id); } catch (e) {}
       if (activeId() === id) setActiveId(all.length ? all[0].id : "");
       return all;
@@ -453,5 +526,6 @@
     setPref: function (k, v) { var p = readMap(PREFS_KEY); p[k] = v; writeMap(PREFS_KEY, p); }
   };
 
+  assignOwners();
   global.SogStore = Store;
 })(window);

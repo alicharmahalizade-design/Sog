@@ -42,8 +42,7 @@
 
   /* آیا این کاربر آگهی سوگ ثبت کرده است؟ */
   function hasRegisteredListing() {
-    try { return (JSON.parse(localStorage.getItem("sog:myListings")) || []).length > 0; }
-    catch (e) { return false; }
+    return !!(window.SogStore && SogStore.myListingIds().length);
   }
 
   /* امتیاز دادن به کسب‌وکار */

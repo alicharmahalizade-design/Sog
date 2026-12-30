@@ -1511,6 +1511,10 @@
     if (!id || !window.SogStore) return;
     var form = SogStore.getMyAdForm(id);
     if (!form) { setTimeout(function () { toast("اطلاعات این آگهی برای ویرایش روی این دستگاه نیست."); }, 300); return; }
+    if (!SogStore.isMyListing(id)) {
+      setTimeout(function () { toast("این آگهی با حساب دیگری ثبت شده؛ برای ویرایش به همان حساب بروید."); }, 2700);
+      return;
+    }
     Object.keys(form).forEach(function (k) { data[k] = form[k]; });
     editingId = savedId = id;
     document.title = "ویرایش آگهی | سوگ";
@@ -1568,7 +1572,7 @@
     /* فرم کامل برای ویرایش بعدی؛ در حالت ویرایش، نسخه‌ی محلی آگهی جایگزین می‌شود */
     if (window.SogStore && newId) {
       SogStore.saveMyAdForm(newId, data);
-      if (editingId) { SogStore.removeMyAd(newId); SogStore.addMyAd(buildAd(newId)); }
+      if (editingId) { SogStore.claimListing(newId); SogStore.removeMyAd(newId); SogStore.addMyAd(buildAd(newId)); }
     }
 
     /* با Supabase: آگهی برای بررسی به پنل مدیریت فرستاده می‌شود و پس از تأیید برای همه منتشر می‌شود */

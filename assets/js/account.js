@@ -20,7 +20,9 @@
     myListings().forEach(function (id) { if (ids.indexOf(String(id)) === -1) ids.push(String(id)); });
     return ids;
   }
+  var inboxAcct = null;     /* پیام‌ها و گزارش‌های کدام حساب بارگذاری شده */
   function loadInbox() {
+    inboxAcct = SogStore.getActiveId();
     if (DB) {
       var items = owned();
       return Promise.all([
@@ -116,6 +118,11 @@
   var OPEN_ROWS = [];
   function render() {
     var y = window.pageYOffset;
+    /* با عوض شدن حساب، صندوق پیام و گزارش‌ها هم از نو خوانده می‌شود */
+    if (inboxAcct !== SogStore.getActiveId()) {
+      INBOX = []; MYREPORTS = [];
+      loadInbox().catch(function () {}).then(render);
+    }
     if (root.children.length) {
       OPEN_ROWS = Array.prototype.map.call(root.querySelectorAll(".acc-item.is-open .ar-label"), function (n) { return n.textContent; });
     }
@@ -742,10 +749,9 @@
     return b;
   }
 
-  /* آگهی‌هایی که خودِ کاربر ثبت کرده */
+  /* آگهی‌هایی که همین حساب ثبت کرده */
   function myListings() {
-    try { return JSON.parse(localStorage.getItem("sog:myListings")) || []; }
-    catch (e) { return []; }
+    return SogStore.myListingIds();
   }
 
   function showMyListings() {

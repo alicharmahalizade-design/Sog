@@ -551,7 +551,7 @@
     var inv = new URLSearchParams(location.search).get("invite");
     if (!inv || !/^[0-9a-f-]{36}$/i.test(inv)) return;
     var clean = function () { try { history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(id)); } catch (e) {} };
-    if (SogStore.ownerToken(String(id)) && !SogStore.isManagerOnly(String(id))) { clean(); return; }   /* خود ثبت‌کننده */
+    if (SogStore.registeredHere(String(id))) { clean(); return; }   /* خود ثبت‌کننده */
     var ok = function (tok) {
       SogStore.becomeManager(id, tok); clean();
       setTimeout(function () {
@@ -1824,12 +1824,9 @@
   function condKey(cd) { return (cd.name || "") + "|" + String(cd.date || ""); }
 
   /* آیا کاربر ثبت‌کننده‌ی این آگهی است؟
-     تا وقتی حساب کاربری واقعی وصل نشده، آگهی‌هایی که خودِ کاربر روی این دستگاه ثبت کرده مالک محسوب می‌شوند. */
+     فقط حسابی که آگهی را ثبت کرده (یا مدیر آن شده) مالک است، نه حساب‌های دیگر همین دستگاه. */
   function ownerMode(d) {
-    try {
-      var mine = JSON.parse(localStorage.getItem("sog:myListings")) || [];
-      return mine.indexOf(String(d.id)) !== -1 || mine.indexOf(Number(d.id)) !== -1;
-    } catch (e) { return false; }
+    return SogStore.myListingIds().map(String).indexOf(String(d.id)) !== -1;
   }
 
   /* همدردی خودِ کاربر: بالای فهرست و قابل ویرایش */
