@@ -1694,3 +1694,58 @@ input:autofill, textarea:autofill, select:autofill {
 
 /* ===== تم زغالی و برنزی: کارت‌ها با حاشیه‌ی ظریف ===== */
 .listing-card, .forty-row, .arc-card { background: #27262b; box-shadow: inset 0 0 0 1px #343338; }
+
+/* ===== نورپردازی گزینه‌ی فعال =====
+   میله‌ی روشن لب کادر است و نورش روی همان سطح می‌افتد و محو می‌شود.
+   فقط روی گزینه‌ی «انتخاب‌شده / باز» می‌نشیند تا معنایش گم نشود. */
+:root {
+  --glow-line: #f0b478;                       /* هسته‌ی روشن میله */
+  --glow-1: rgba(217,154,91,.34);
+  --glow-2: rgba(217,154,91,.10);
+  --glow-0: rgba(217,154,91,0);
+}
+
+/* نوار پایین: نور از خط بالای تب روی آیکون می‌تابد */
+.bn-item:not(.bn-center)::after {
+  content: ""; position: absolute; top: -8px; bottom: -4px; left: 50%; width: 76px; max-width: 100%;
+  transform: translateX(-50%); pointer-events: none; opacity: 0; transition: opacity .3s ease;
+  background: radial-gradient(ellipse 50% 92% at 50% 0, var(--glow-1), var(--glow-2) 52%, var(--glow-0) 100%);
+}
+.bn-item.is-active:not(.bn-center)::after { opacity: 1; }
+.bn-item.is-active::before { background: var(--glow-line); box-shadow: 0 0 10px 1px rgba(217,154,91,.75), 0 3px 18px 2px rgba(217,154,91,.4); }
+.bn-item .bn-ico, .bn-item .bn-label { position: relative; z-index: 1; }
+
+/* تب‌های بالا: نور از خط زیر تب به بالا */
+.page-tabs .tab.is-active {
+  border-bottom-color: var(--glow-line);
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(217,154,91,.28), rgba(217,154,91,.09) 52%, var(--glow-0) 100%);
+}
+
+/* شهر انتخاب‌شده: لبه‌ی راست روشن، نور به چپ محو می‌شود */
+.all-iran.is-active, .city-chip.is-active {
+  background: linear-gradient(to left, rgba(217,154,91,.36), rgba(217,154,91,.10) 62%, rgba(217,154,91,.04)), #28272c;
+  box-shadow: 0 0 14px -3px rgba(217,154,91,.45);
+}
+
+/* سطرهای بازشو و کارت‌های انتخابی: میله‌ی روشن لب راست + نور روی سطح */
+.accordion > .acc-head, .acc-item > .acc-row, .mode-card, .ready-card { position: relative; }
+.accordion > .acc-head::before, .acc-item > .acc-row::before, .mode-card::before, .ready-card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  opacity: 0; transition: opacity .3s ease;
+  background:
+    linear-gradient(to left, rgba(240,180,120,.5), var(--glow-0) 60%) top / 100% 1px no-repeat,
+    radial-gradient(ellipse 58% 130% at 100% 50%, var(--glow-1), var(--glow-2) 55%, var(--glow-0) 100%);
+}
+.accordion > .acc-head::after, .acc-item > .acc-row::after {
+  content: ""; position: absolute; right: 0; top: 50%; width: 4px; height: 30px; margin-top: -15px;
+  border-radius: 4px 0 0 4px; pointer-events: none; opacity: 0; transform: scaleY(.3);
+  background: var(--glow-line); box-shadow: 0 0 14px 2px rgba(217,154,91,.7);
+  transition: opacity .3s ease, transform .3s ease;
+}
+.accordion.is-open > .acc-head::before, .acc-item.is-open > .acc-row::before,
+.mode-card:active::before, .ready-card.is-picked::before { opacity: 1; }
+.accordion.is-open > .acc-head::after, .acc-item.is-open > .acc-row::after { opacity: 1; transform: none; }
+.acc-head > *, .acc-row > *, .mode-card > * { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .bn-item::after, .acc-head::before, .acc-head::after, .acc-row::before, .acc-row::after { transition: none !important; }
+}
