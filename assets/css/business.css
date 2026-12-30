@@ -589,31 +589,30 @@
 .bh-row-track.is-fill .bh-tile { flex: 1 1 0; min-width: 0; }
 .bh-row-track.is-fill .bh-tile-cover { height: 112px; }
 
-/* ===== خدمات مراسم: ردیف‌های سبک و بی‌خط =====
-   یک سطح ذغالی، آیکون بدون قاب، تعداد خاکستری کنار فلش. رنگ برنزی فقط برای دکمه و حالت فعال است. */
-.sv-intro { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 24px 18px 0; }
-.sv-intro b { font-size: 18px; font-weight: 700; color: var(--text); }
-.sv-intro small { font-size: 12px; color: var(--text-mute); }
-.sv-list { display: flex; flex-direction: column; gap: 8px; padding: 16px 14px 0; }
+/* ===== خدمات مراسم: یک فهرست یک‌تکه، هر ردیف فقط آیکون و عنوان ===== */
+.sv-list { margin: 20px 14px 0; border-radius: 22px; background: var(--card); overflow: hidden; }
 .sv-head {
-  width: 100%; min-height: 70px; display: flex; align-items: center; gap: 14px; padding: 12px 18px 12px 14px;
-  border: 0; border-radius: 20px; background: var(--card); color: inherit; font: inherit; text-align: start; cursor: pointer;
-  transition: background .15s, transform .12s ease; -webkit-tap-highlight-color: transparent;
+  position: relative; width: 100%; min-height: 62px; display: flex; align-items: center; gap: 16px; padding: 10px 18px;
+  border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.sv-head:active { background: #2e2e2e; transform: scale(.985); }
+.sv-head + .sv-head::before { content: ""; position: absolute; top: 0; inset-inline: 60px 0; height: 1px; background: #303030; }
+.sv-head:active { background: #2e2e2e; }
 .sv-head:focus-visible, .sv-go:focus-visible, .sv-call:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.sv-ic { flex: 0 0 28px; display: grid; place-items: center; color: var(--text); }
-.sv-ic svg { width: 26px; height: 26px; stroke-width: 1.5; }
-.sv-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.sv-tx > b { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; font-weight: 600; line-height: 23px; color: var(--text); }
-.sv-tx small { font-size: 12px; line-height: 19px; color: var(--text-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sv-end { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-mute); }
-.sv-end svg { width: 16px; height: 16px; }
-/* حوزه‌ای که هنوز کسب‌وکار ندارد */
-.sv-head.is-soon .sv-ic, .sv-head.is-soon .sv-tx > b { color: #9a9a9a; }
-.sv-head.is-soon .sv-end { font-size: 12px; }
+.sv-head > svg { flex: 0 0 auto; color: #6a6a6a; }
+.sv-ic { flex: 0 0 26px; display: grid; place-items: center; }
+.sv-ic svg { width: 24px; height: 24px; stroke-width: 1.5; }
+.sv-title { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 500; line-height: 24px; }
+/* حوزه‌هایی که هنوز کسب‌وکار ندارند */
+.sv-soon-title { margin: 28px 20px 0; font-size: 13px; font-weight: 500; color: var(--text-mute); }
+.sv-list.is-soon { margin-top: 10px; background: none; border-radius: 0; }
+.is-soon .sv-head { min-height: 48px; padding-block: 6px; color: var(--text-mute); }
+.is-soon .sv-head::before { display: none; }
+.is-soon .sv-title { font-size: 14px; font-weight: 400; }
 
 /* ردیف کسب‌وکار داخل پاپ‌آپ */
+.sv-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.sv-tx > b { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 15px; font-weight: 600; line-height: 23px; color: var(--text); }
+.sv-tx small { font-size: 12px; line-height: 19px; color: var(--text-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sv-item { position: relative; display: flex; align-items: center; }
 .sv-item + .sv-item::before { content: ""; position: absolute; top: 0; inset-inline: 74px 16px; height: 1px; background: #303030; }
 .sv-go {
@@ -630,7 +629,6 @@
 .sv-rev { color: var(--text-mute); }
 .sv-meta { white-space: nowrap; overflow: hidden; }
 .sv-price { overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 374px) { .sv-item .sv-rev { display: none; } }
 .sv-dot { width: 3px; height: 3px; border-radius: 50%; background: #5a5a5a; }
 .sv-call { flex: 0 0 auto; width: 44px; height: 44px; margin-inline-end: 12px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: #333333; transition: transform .15s; }
 .sv-call:active { transform: scale(.94); }
@@ -640,7 +638,6 @@
 .sv-empty-ic { color: var(--text-mute); }
 .sv-empty p { margin: 0; font-size: 13px; color: var(--text-dim); }
 .sv-empty-cta { font-size: 13px; color: var(--accent); text-decoration: none; }
-@media (prefers-reduced-motion: reduce) { .sv-head, .sv-call { transition: none; } }
 
 body.gs-lock { overflow: hidden; }
 .gs-backdrop {
@@ -691,10 +688,7 @@ body.gs-lock { overflow: hidden; }
   font: inherit; font-size: 12.5px; white-space: nowrap; min-height: 36px; padding: 0 14px;
   color: var(--text-dim); background: #333333; border: 0; border-radius: 999px; cursor: pointer;
 }
-.gs-chip-n { font-size: 10.5px; color: #919191; }
 .gs-chip.is-on { background: var(--accent); color: #1a1208; font-weight: 700 }
-.gs-chip.is-on .gs-chip-n { color: #5a3d1c; }
-.gs-chip.is-empty { opacity: .38; cursor: default; }
 
 .gs-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .gs-list { padding: 6px 4px 20px; }
@@ -714,10 +708,7 @@ body.gs-lock { overflow: hidden; }
 .gs-price small { font-size: 11px; color: var(--text-mute) }
 .gs-price b { font-size: 14px; color: var(--text) }
 .gs-desc { margin: 10px 16px 0; font-size: 13px; line-height: 1.9; color: #c4c4c4; }
-.gs-block { padding: 14px 16px 0; }
-.gs-block h4 { margin: 0 0 8px; font-size: 12.5px; color: #a3a3a3; font-weight: 500; }
-.gs-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.gs-tag { font-size: 12px; color: var(--text-dim); background: #333333; border-radius: 999px; padding: 5px 12px }
+.gs-svcs { margin: 8px 16px 0; font-size: 13px; line-height: 1.9; color: var(--text-mute); }
 .gs-facts { margin: 16px 16px 0 }
 .gs-fact { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; font-size: 13px; color: var(--text-dim); line-height: 1.7 }
 .gs-fact svg { flex: 0 0 auto; color: var(--text-mute); margin-top: 3px }

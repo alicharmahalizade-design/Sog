@@ -310,28 +310,25 @@
   function tidy(t) { return String(t || "").replace(/\s+،/g, "،").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")"); }
 
   function renderHome(main) {
-    /* سرصفحه: عنوان و خلاصه‌ی پوشش */
-    var all = pool();
-    var intro = el("div", "sv-intro");
-    intro.innerHTML = '<b>خدمات مراسم</b><small>' + faNum(all.length) + " کسب‌وکار در " +
-      faNum(GROUPS.filter(function (g) { return groupItems(g).length; }).length) + " حوزه" +
-      (state.city !== "all" ? " · " + esc(currentCityName()) : " · کل ایران") + "</small>";
-    main.appendChild(intro);
-
-    var wrap = el("div", "sv-list");
-    GROUPS.forEach(function (g) {
-      var items = groupItems(g);
-      var head = el("button", "sv-head" + (items.length ? "" : " is-soon"));
-      head.type = "button";
-      head.setAttribute("aria-haspopup", "dialog");
-      head.setAttribute("aria-label", g.title + "، " + (items.length ? faNum(items.length) + " کسب‌وکار" : "به‌زودی"));
-      head.innerHTML = '<span class="sv-ic" aria-hidden="true">' + g.icon + "</span>" +
-        '<span class="sv-tx"><b>' + esc(tidy(g.title)) + "</b>" + (g.sub ? "<small>" + esc(tidy(g.sub)) + "</small>" : "") + "</span>" +
-        '<span class="sv-end" aria-hidden="true">' + (items.length ? faNum(items.length) : "به‌زودی") + SogIcon("chevLeft", 16) + "</span>";
-      head.addEventListener("click", function () { openGroupSheet(g); });
-      wrap.appendChild(head);
-    });
-    main.appendChild(wrap);
+    /* هر ردیف فقط آیکون و عنوان؛ زیرشاخه‌ها داخل پاپ‌آپ نوشته می‌شوند.
+       حوزه‌های بدون کسب‌وکار جدا و پایین‌تر می‌آیند تا با بقیه قاطی نشوند. */
+    function list(groups, soon) {
+      if (!groups.length) return;
+      if (soon) main.appendChild(el("h2", "sv-soon-title", "به‌زودی"));
+      var wrap = el("div", "sv-list" + (soon ? " is-soon" : ""));
+      groups.forEach(function (g) {
+        var head = el("button", "sv-head");
+        head.type = "button";
+        head.setAttribute("aria-haspopup", "dialog");
+        head.innerHTML = '<span class="sv-ic" aria-hidden="true">' + g.icon + '</span><span class="sv-title">' + esc(tidy(g.title)) + "</span>" +
+          (soon ? "" : SogIcon("chevLeft", 16));
+        head.addEventListener("click", function () { openGroupSheet(g); });
+        wrap.appendChild(head);
+      });
+      main.appendChild(wrap);
+    }
+    list(GROUPS.filter(function (g) { return groupItems(g).length; }));
+    list(GROUPS.filter(function (g) { return !groupItems(g).length; }), true);
     main.appendChild(joinBanner());
 
     /* برگشت از صفحه‌ی کسب‌وکار: همان دسته (و همان کسب‌وکار) دوباره باز شود */
@@ -455,7 +452,7 @@
     GS.view = "list";
     body.innerHTML = "";
     body.className = "gs-body" + (back ? " is-back" : "");
-    body.appendChild(sheetHead(tidy(g.title), faNum(items.length) + " کسب‌وکار" + (state.city !== "all" ? " در " + esc(currentCityName()) : ""), g.icon));
+    body.appendChild(sheetHead(tidy(g.title), esc(tidy(g.sub)), g.icon));
 
     var chipsList = g.sub ? g.sub.split("،").map(function (x) { return x.trim(); }).filter(Boolean) : [];
     items.forEach(function (b) { (b.services || []).forEach(function (x) { if (chipsList.indexOf(x) === -1) chipsList.push(x); }); });
@@ -465,16 +462,18 @@
     if (GS.chip && !items.some(function (b) { return chipMatch(b, GS.chip); })) GS.chip = null;
 
     var list = el("div", "gs-list");
-    if (items.length && withN.length) {
+    withN = withN.filter(function (o) { return o.n; });
+    var filters = items.length > 3 && withN.length > 1;   /* برای دو سه کسب‌وکار، فیلتر فقط شلوغی است */
+    if (!filters) GS.chip = null;                         /* فیلتر مانده از قبل، بی‌خبر چیزی را پنهان نکند */
+    if (filters) {
       var chips = el("div", "gs-chips");
       chips.setAttribute("role", "tablist");
       [{ c: null, n: items.length }].concat(withN).forEach(function (o) {
         var ch = el("button", "gs-chip" + (GS.chip === o.c ? " is-on" : ""),
-          esc(o.c || "همه") + (o.n ? '<span class="gs-chip-n">' + faNum(o.n) + "</span>" : ""));
+          esc(o.c || "همه"));
         ch.type = "button";
         ch.setAttribute("role", "tab");
         ch.setAttribute("aria-selected", GS.chip === o.c ? "true" : "false");
-        if (!o.n) { ch.disabled = true; ch.classList.add("is-empty"); }
         ch.addEventListener("click", function () {
           GS.chip = o.c; sv.chip[g.key] = o.c; saveSv();
           Array.prototype.forEach.call(chips.children, function (x) {
@@ -519,10 +518,8 @@
     go.innerHTML = '<span class="sv-av" style="' + bg(b.logo) + '"></span>' +
       '<span class="sv-tx"><b><span class="sv-nm">' + esc(b.name) + "</span>" + SogUtil.badge(b) + "</b>" +
       '<span class="sv-meta">' + (b.rating ? '<span class="sv-rate">' + STAR + esc(b.rating) + "</span>" : "") +
-        (b.reviews ? '<span class="sv-rev">(' + esc(b.reviews) + ")</span>" : "") +
         '<span class="sv-dot"></span><span>' + esc(b.city || "") + "</span>" +
-        (b.price_from ? '<span class="sv-dot"></span><span class="sv-price">' + esc(b.price_from) + "</span>" : "") + "</span>" +
-      "<small>" + esc((b.services || []).join("، ")) + "</small></span>";
+        (b.price_from ? '<span class="sv-dot"></span><span class="sv-price">' + esc(b.price_from) + "</span>" : "") + "</span></span>";
     go.addEventListener("click", function () { showQuick(b); });
     row.appendChild(go);
     if (b.phone) {
@@ -541,7 +538,7 @@
     if (!restoring || (history.state || {}).gs !== "quick") history.pushState({ gs: "quick" }, "");
     body.innerHTML = "";
     body.className = "gs-body is-fwd";
-    body.appendChild(sheetHead(tidy(GS.group.title), "نمایش سریع", null, backToList));
+    body.appendChild(sheetHead(tidy(GS.group.title), "", null, backToList));
 
     var scroll = el("div", "gs-scroll gs-quick");
     var gal = (b.gallery || []).slice(0, 6);
@@ -561,12 +558,7 @@
     if (b.description) scroll.appendChild(el("p", "gs-desc", esc(b.description)));
 
     if ((b.services || []).length) {
-      var svw = el("div", "gs-block");
-      svw.innerHTML = "<h4>خدمات</h4>";
-      var tags = el("div", "gs-tags");
-      b.services.forEach(function (x) { tags.appendChild(el("span", "gs-tag", esc(x))); });
-      svw.appendChild(tags);
-      scroll.appendChild(svw);
+      scroll.appendChild(el("p", "gs-svcs", esc(b.services.join("، "))));
     }
     var facts = el("div", "gs-facts");
     if (b.address || b.city) facts.innerHTML += '<div class="gs-fact">' + SogIcon("pin", 16) + "<span>" + esc(b.address || b.city) + "</span></div>";
