@@ -230,7 +230,8 @@
     planBox = makePlanBox({
       months: editing && editing.order ? editing.order.months : 3, step: true, min: 1,
       names: function () { return pickedCities().map(function (c) { return c.name; }); },
-      onPick: pickCities,
+      onPick: pickCities, rows: 8,
+      onDrop: function (i) { var l = pickedCities(); l.splice(i, 1); setCities(l); bizAutoSave(); },
       /* کم کردن: اول جای خالی، بعد آخرین شهر */
       onLess: function (n) {
         var l = pickedCities(); if (n >= l.length) return;
@@ -529,7 +530,8 @@
 
   /* ---------- کادر مدت و مبلغ اشتراک (مرحله‌ی اشتراک و پنجره‌ی تمدید) ----------
      سهم هر شهر جدا نوشته می‌شود تا اختلاف قیمت روشن باشد.
-     o: { months, n, step: کم و زیاد کردن شهر، min, names: نام شهرها، onPick: لمس شهر، onLess(n), onMin, spare: متن شهر بی‌نام } */
+     o: { months, n, step: کم و زیاد کردن شهر، min, names: نام شهرها، onPick: لمس شهر، onLess(n), onDrop(i): ضربدر کنار نام،
+     onMin, spare: متن شهر بی‌نام، rows: بیشترین ردیف } */
   function makePlanBox(o) {
     var P = SogBizStore, st = { months: o.months || 3, n: o.n || 1 }, node = el("div", "br-terms"), was = st.n;
     function bare(n) { return P.toman(n).replace(" تومان", ""); }
@@ -549,13 +551,21 @@
       if (o.step) {
         node.querySelector("output").textContent = faNum(st.n);
         node.querySelector('[data-d="-1"]').disabled = st.n <= 1;
-        node.querySelector(".br-step small").textContent = "یک شهر بیشتر: +" + P.toman(part(st.n + 1));
+        node.querySelector(".br-step small").textContent = "یک شهر بیشتر: +" + bare(part(st.n + 1));
       }
-      var names = o.names ? o.names() : [], box = node.querySelector(".br-lines"), top = st.n > 5 ? 4 : st.n;
+      var names = o.names ? o.names() : [], box = node.querySelector(".br-lines"), R = o.rows || 5, top = st.n > R ? R - 1 : st.n;
       box.innerHTML = "";
       function line(txt, sum, k, spare) {
-        var l = el(o.onPick ? "button" : "p", "br-line" + (spare ? " is-spare" : "") + (k > was ? " is-new" : ""), "<span>" + esc(txt) + "</span><b>" + (k > 1 ? "+" : "") + bare(sum) + "</b>");
-        if (o.onPick) { l.type = "button"; l.addEventListener("click", o.onPick); }
+        var l = el("div", "br-line" + (spare ? " is-spare" : "") + (k > was ? " is-new" : "")), t = el(o.onPick ? "button" : "span", "br-line-nm", esc(txt));
+        if (o.onPick) { t.type = "button"; t.addEventListener("click", o.onPick); }
+        l.appendChild(t);
+        /* ضربدر حذف؛ آخرین شهر حذف نمی‌شود. در تمدید فقط شهر تازه را می‌شود برداشت */
+        if (k <= top && st.n > 1 && (o.onDrop || (spare && !o.onPick && k > (o.min || 1)))) {
+          var x = el("button", "br-line-x", SogIcon("close", 13, 2.6)); x.type = "button"; x.setAttribute("aria-label", "حذف " + txt);
+          x.addEventListener("click", function () { st.n--; if (!spare && o.onDrop) o.onDrop(k - 1); paint(); });
+          l.appendChild(x);
+        }
+        l.appendChild(el("b", null, (k > 1 ? "+" : "") + bare(sum)));
         box.appendChild(l);
       }
       for (var k = 1; k <= top; k++) line(names[k - 1] || (o.onPick ? "انتخاب شهر " + faNum(k) : o.spare || "شهر " + faNum(k)), part(k), k, !names[k - 1]);
