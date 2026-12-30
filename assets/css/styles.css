@@ -1749,3 +1749,69 @@ input:autofill, textarea:autofill, select:autofill {
 @media (prefers-reduced-motion: reduce) {
   .bn-item::after, .acc-head::before, .acc-head::after, .acc-row::before, .acc-row::after { transition: none !important; }
 }
+
+/* ===== پاپ‌آپ‌ها: کشوی تمام‌عرض، ضربدر بالا، دکمه‌ی اصلی پایین ===== */
+.notify-sheet.pop-sheet {
+  background: #27262b; border-radius: 30px 30px 0 0; box-shadow: 0 -1px 0 rgba(255,255,255,.07), 0 -18px 50px rgba(0,0,0,.5);
+  padding: 0 12px calc(18px + env(safe-area-inset-bottom));
+}
+.pop-bar {
+  position: sticky; top: 0; z-index: 3; height: 54px; margin: 0 -12px; padding: 0 14px;
+  display: flex; align-items: center; background: #27262b;
+}
+.pop-bar .pop-handle { position: absolute; left: 50%; top: 11px; margin: 0 0 0 -21px; width: 42px; height: 4px; }
+.pop-x {
+  width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; background: #343338; color: #f2f2f2; transition: background .15s, transform .15s;
+}
+.pop-x:active { background: #414046; transform: scale(.94); }
+.pop-panel { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.pop-card {
+  position: relative; overflow: hidden; border-radius: 24px; padding: 16px;
+  background: radial-gradient(ellipse 62% 74% at 100% 22%, rgba(217,154,91,.20), rgba(217,154,91,.05) 58%, rgba(217,154,91,0) 100%), #18181b;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+}
+/* میله‌ی نور لبه‌ی کارت، هم‌تراز عنوان */
+.pop-card::before {
+  content: ""; position: absolute; right: 0; top: 20px; width: 4px; height: 34px; border-radius: 4px 0 0 4px;
+  background: var(--glow-line); box-shadow: 0 0 16px 2px rgba(217,154,91,.7);
+}
+.pop-top { align-items: flex-start; }
+.pop-head, .notice-sheet .pop-head, .past-sheet .pop-head { justify-content: flex-start; padding: 0; }
+.pop-badge { background: none; border-radius: 0; padding: 0; margin: 0 0 6px; font-size: 13.5px; font-weight: 600; line-height: 1.7; }
+.pop-name { font-size: 18px; line-height: 1.6; }
+.pop-facts, .notice-sheet .pop-top .pop-facts, .past-sheet .pop-top .pop-facts { margin: 8px 0 0; padding: 0; border: 0; gap: 4px; }
+.pop-facts li { font-size: 13.5px; line-height: 1.75; color: #dcdcdc; white-space: normal; }
+.pop-facts .pf-k { color: #949499; }
+.pop-photo.nt-photo { flex: 0 0 39%; max-width: 170px; border-radius: 20px; box-shadow: 0 0 0 1px rgba(255,255,255,.07); }
+/* نوار زمان و وضعیت */
+.pop-strip {
+  display: flex; align-items: center; gap: 9px; margin-top: 14px; padding: 10px 12px; border-radius: 14px;
+  background: rgba(255,255,255,.045); font-size: 13px; line-height: 1.7; color: #e8e8e8;
+}
+.pop-strip > svg { flex: 0 0 auto; color: var(--accent); }
+.pop-strip .ps-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; column-gap: 12px; }
+.pop-strip .ps-side { flex: 0 0 auto; white-space: nowrap; font-size: 12.5px; }
+.ps-side.is-done { color: #b4b4b9; border: 1px solid #4a494f; border-radius: 8px; padding: 1px 9px; }
+.ps-side.is-soon { color: var(--accent); background: rgba(217,154,91,.16); border-radius: 8px; padding: 2px 10px; font-weight: 700; }
+.ps-side.is-ago { color: #b4b4b9; border-right: 1px solid #4a494f; padding-right: 11px; }
+.pop-sec { margin-top: 14px; }
+.pop-thanks { line-height: 1.95; }
+/* دکمه‌های دایره‌ای */
+.pop-acts { justify-content: center; gap: 4px; padding: 20px 0 2px; }
+.pop-act { max-width: 132px; gap: 8px; }
+.pop-act .pa-ic { width: 62px; height: 62px; background: #18181b; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+.pop-act .pa-ic svg { width: 27px; height: 27px; }
+.pop-act .pa-lbl { font-size: 13px; color: #dcdcdc; }
+.pop-act.is-on .pa-ic {
+  background: radial-gradient(circle at 50% 0, rgba(217,154,91,.42), rgba(217,154,91,.10) 70%), #18181b;
+  box-shadow: inset 0 0 0 1px rgba(217,154,91,.45), 0 0 18px -4px rgba(217,154,91,.6);
+}
+.pop-act.is-on .pa-lbl { color: var(--accent); }
+/* دکمه‌ی اصلی متغیر */
+.pop-main {
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; margin-top: 18px;
+  border-radius: 18px; text-decoration: none; font-size: 16px; font-weight: 700; color: #1a1206;
+  background: linear-gradient(#e2a869, #d2924f); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 24px -10px rgba(217,154,91,.7);
+}
+.pop-main:active { filter: brightness(.93); }

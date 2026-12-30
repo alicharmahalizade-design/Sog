@@ -1114,8 +1114,85 @@
     if (isNaN(d.getTime())) return "";
     return agoText(d);
   }
-  /* دکمه‌ی «بستن» پاپ‌آپ‌ها: فقط کلمه، بدون ضربدر */
-  var CLOSE_HTML = '<span>بستن</span>';
+  /* سربرگ پاپ‌آپ‌ها: ضربدر سمت راست و دستگیره‌ی کشیدن در وسط */
+  var POP_BAR = '<div class="pop-bar"><button type="button" class="pop-x" aria-label="بستن">' + SogIcon("close", 22) +
+    '</button><i class="pop-handle" aria-hidden="true"></i></div>';
+  function bindPopX(sheet, done) {
+    sheet.querySelector(".pop-x").addEventListener("click", function () { done(); });
+  }
+  /* نوار زمان پایین کارت: آیکون + تاریخ، و وضعیت در سمت چپ */
+  function popStrip(icon, main, side, sideCls) {
+    if (!main && !side) return "";
+    return '<div class="pop-strip">' + SogIcon(icon, 18) + '<span class="ps-main">' + main + "</span>" +
+      (side ? '<span class="ps-side ' + (sideCls || "") + '">' + esc(side) + "</span>" : "") + "</div>";
+  }
+  /* وضعیت مراسم نسبت به امروز؛ مراسمِ امروز که ساعت پایانش گذشته باشد، برگزارشده است */
+  function eventStatus(item, timeTo) {
+    if (!eventDateOf(item)) return { done: false, text: "", cls: "" };
+    var d = daysPast(item);
+    if (d === 0) {
+      var t = /(\d{1,2}):(\d{2})/.exec(toEn(timeTo || "")), n = new Date();
+      if (t && n.getHours() * 60 + n.getMinutes() > +t[1] * 60 + +t[2]) d = 1;
+    }
+    if (d > 0) return { done: true, text: "برگزار شد", cls: "is-done" };
+    if (d === 0) return { done: false, text: "امروز", cls: "is-soon" };
+    return { done: false, text: d === -1 ? "فردا" : faNum(-d) + " روز دیگر", cls: "is-soon" };
+  }
+
+  /* ---------- یادآوری از داخل پاپ‌آپ ----------
+     مراسم پیش رو: خود مراسم؛ برگزارشده یا سال‌های گذشته: سالگرد بعدی.
+     در «حساب من ← اعلان» ثبت می‌شود و فایل تقویم هم به گوشی داده می‌شود. */
+  function reminderFor(item, done, time) {
+    if (!done && !item.is_past) {
+      if (!eventDateOf(item)) return null;
+      return { key: item.id + "|" + (item.ceremony_type || "event"), jd: toEn(item.event_date_jalali), time: time,
+               title: (item.ceremony_labels || []).join(" / ") || "مراسم" };
+    }
+    var q = [item.death_date, item.event_date_jalali].map(function (x) { return toEn(x || "").split("/").map(Number); })
+      .filter(function (x) { return x.length === 3 && x[0] && x[1] && x[2]; })[0];
+    if (!q || !window.SogUtil) return null;
+    var t = SogUtil.todayJalali();
+    var y = Math.max(q[0] + 1, q[1] * 100 + q[2] > t.m * 100 + t.d ? t.y : t.y + 1);
+    var day = Math.min(q[2], SogUtil.jalaliMonthLength(y, q[1]));
+    return { key: item.id + "|salgard-next", jd: y + "/" + q[1] + "/" + day, time: "", title: "سالگرد" };
+  }
+  function saveIcs(item, rem) {
+    var q = rem.jd.split("/").map(Number), g = SogUtil.jalaliToGregorian(q[0], q[1], q[2]);
+    var t = /(\d{1,2}):(\d{2})/.exec(toEn(rem.time || "")), h = t ? +t[1] : 9, m = t ? +t[2] : 0;
+    function p2(n) { return (n < 10 ? "0" : "") + n; }
+    var day = g.y + p2(g.m) + p2(g.d) + "T", title = rem.title + " — " + item.deceased_name;
+    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sog//fa", "BEGIN:VEVENT",
+      "UID:sog-" + rem.key.replace("|", "-") + "@sog",
+      "DTSTART:" + day + p2(h) + p2(m) + "00", "DTEND:" + day + (h < 22 ? p2(h + 2) + p2(m) : "2359") + "00",
+      "SUMMARY:" + title, "LOCATION:" + placeText(item),
+      "BEGIN:VALARM", "TRIGGER:-PT3H", "ACTION:DISPLAY", "DESCRIPTION:" + title, "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    a.download = "sog-yadavari.ics"; a.click();
+  }
+  function popRemind(item, rem) {
+    if (!rem) return null;
+    var b = popAct("", "");
+    function paint(on) {
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      var svg = SogIcon("bell", 24);
+      b.querySelector(".pa-ic").innerHTML = on ? svg.replace('fill="none"', 'fill="currentColor"') : svg;
+      b.querySelector(".pa-lbl").textContent = on ? "یادآوری روشن" : "یادآوری";
+    }
+    function isOn() { var r = SogStore.getReminders()[rem.key]; return !!(r && r.on); }
+    paint(isOn());
+    b.addEventListener("click", function () {
+      if (isOn()) { SogStore.removeReminder(rem.key); paint(false); toast("یادآوری خاموش شد."); return; }
+      var words = pastDateWords(rem.jd);
+      SogStore.addReminder({ key: rem.key, id: item.id, name: item.deceased_name, photo: item.photo || "", title: rem.title, date: words });
+      paint(true);
+      toast("یادآوری " + rem.title + " (" + words + ") ثبت شد.");
+      saveIcs(item, rem);
+    });
+    return b;
+  }
   function popPhoto(item) {
     return '<span class="nt-photo pop-photo' + (item.photo ? ' zoomable" role="button" aria-label="نمایش بزرگ تصویر" data-full="' +
       esc(item.photo).replace(/"/g, "&quot;") + '" style="background-image:url(\'' + item.photo + '\')"' : '"') + "></span>";
@@ -1171,16 +1248,15 @@
       var father = (fam.father && fam.father.name) || item.father || "";
       var tayefe = (fam.father && fam.father.tayefe) || item.tayefe || "";
       var deathDate = item.death_date || (det.death && det.death.date) || "";
-      var facts = popFacts([["فرزند", father], ["طایفه", tayefe], ["درگذشت", deathDate], [deathDate ? null : "شهر", deathDate ? "" : item.city]]);
+      var facts = popFacts([["پدر", father], ["طایفه", tayefe], ["درگذشت", deathDate], ["شهر", placeText(item)]]);
 
       /* تاریخ همیشه از خود آگهی؛ ساعت و مکان از مراسمِ هم‌نوع در جزئیات */
       var cer = (det.ceremonies || []).filter(function (c) { return c.type === item.ceremony_type; })[0] || null;
       var when = (weekdayOf(item) ? weekdayOf(item) + " " : "") + item.event_date_jalali;
+      var status = eventStatus(item, cer && cer.time_to);
       var time = cer && cer.time_from ? "ساعت " + cer.time_from + (cer.time_to ? " تا " + cer.time_to : "") : "";
-      /* مکان: فقط نام شهر، با آیکون لوکیشن */
-      var where = String(item.city || "").replace(/^\s*شهرستان\s+/, "").trim();
       var labels = item.ceremony_labels || [];
-      var cerName = (cer && cer.title) || labels.join(" / ") || "مراسم";
+      var cerName = labels.join(" / ") || (cer && cer.title) || "مراسم";
 
       var thanks = past ? thanksTextOf(item, det) : "";
       var section = past
@@ -1189,26 +1265,22 @@
             '<p class="pop-thanks">' + esc(thanks) + "</p>" +
             '<div class="pop-sign">خانواده‌ی سوگوار</div>' +
           "</div>" : "")
-        : '<div class="pop-sec">' +
-            '<div class="pop-sec-head"><span>آخرین مراسم</span>' + SogIcon("chevLeft", 14) + "<b>" + esc(cerName) + "</b></div>" +
-            '<div class="pop-when">' +
-              '<div class="pw-time"><span>' + esc(when) + "</span>" + (time ? "<span>" + esc(time) + "</span>" : "") + "</div>" +
-              (where ? '<i class="pw-div" aria-hidden="true"></i><div class="pw-place">' + SogIcon("pin", 16) + "<span>" + esc(where) + "</span></div>" : "") +
-            "</div>" +
-          "</div>";
+        : "";
 
       sheet.innerHTML =
-        '<div class="pop-handle"></div>' +
+        POP_BAR +
         '<div class="pop-panel">' +
           '<div class="pop-card">' +
             '<div class="pop-top">' +
               '<div class="pop-head">' +
+                '<span class="pop-badge">' + esc(cerName) + "</span>" +
                 '<h3 class="pop-name">' + martyrTag(item) + esc(item.deceased_name) + "</h3>" +
                 (det.subtitle ? '<p class="pop-sub">' + esc(det.subtitle) + "</p>" : "") +
                 facts +
               "</div>" +
               popPhoto(item) +
             "</div>" +
+            popStrip("calendar", "<span>" + esc(when) + "</span>" + (time ? "<span>" + esc(time) + "</span>" : ""), status.text, status.cls) +
             section +
           "</div>" +
           '<div class="pop-acts"></div>' +
@@ -1238,16 +1310,15 @@
         renderFeed();
       });
       acts.appendChild(bm);
-      var more = el("a", "pop-act",
-        '<span class="pa-ic">' + POP_ICON.profile + '</span><span class="pa-lbl">' +
-        (past ? "مشاهده پروفایل" : "جزئیات بیشتر") + SogIcon("chevLeft", 14) + "</span>");
-      more.href = url;
-      acts.appendChild(more);
+      var rem = popRemind(item, reminderFor(item, status.done, cer && cer.time_from));
+      if (rem) acts.appendChild(rem);
 
-      var x = el("button", "pop-close", CLOSE_HTML);
-      x.type = "button";
-      x.addEventListener("click", function () { done(); });
-      sheet.appendChild(x);
+      /* دکمه‌ی اصلی: پیش از مراسم به زمان و نشانی می‌برد، بعد از آن صفحه‌ی یادبود است */
+      var more = el("a", "pop-main",
+        "<span>" + (status.done ? "صفحه یادبود" : "زمان و نشانی مراسم") + "</span>" + SogIcon("chevLeft", 18));
+      more.href = url;
+      sheet.querySelector(".pop-panel").appendChild(more);
+      bindPopX(sheet, done);
     }
 
     paint(null);
@@ -1305,20 +1376,18 @@
     var ago = thisJYear() - (+item.death_year || 0);
     var agoT = item.death_year && ago > 0 ? (ago === 1 ? "پارسال" : toFa(ago) + " سال پیش") : "";
     sheet.innerHTML =
-      '<div class="pop-handle"></div>' +
+      POP_BAR +
       '<div class="pop-panel">' +
         '<div class="pop-card">' +
           '<div class="pop-top">' +
             '<div class="pop-head">' +
+              '<span class="pop-badge">به یاد درگذشته</span>' +
               '<h3 class="pop-name">' + martyrTag(item) + esc(item.deceased_name) + "</h3>" +
-              popFacts([["فرزند", item.father], ["طایفه", item.tayefe], ["شهر", placeText(item)]]) +
+              popFacts([["پدر", item.father], ["طایفه", item.tayefe], ["شهر", placeText(item)]]) +
             "</div>" +
             popPhoto(item) +
           "</div>" +
-          '<ul class="pop-facts pop-facts-wide pop-death">' +
-            '<li><span class="pf-k">درگذشت</span> : ' + esc(dText) + "</li>" +
-            (agoT ? '<li class="pf-sep" aria-hidden="true"></li><li class="pf-posted">' + agoT + "</li>" : "") +
-          "</ul>" +
+          popStrip("calendar", "<span>درگذشت : " + esc(dText) + "</span>", agoT, "is-ago") +
           (item.burial_place ? '<div class="pop-sec"><div class="pop-sec-head">' + SogIcon("pin", 16) + "<span>آرامگاه</span></div>" +
             '<p class="pop-thanks">' + esc(item.burial_place) + "</p></div>" : "") +
         "</div>" +
@@ -1349,10 +1418,9 @@
     bm.addEventListener("click", function () { paintBm(SogStore.toggleSaved(item.id)); renderFeed(); });
     acts.appendChild(bm);
 
-    var x = el("button", "pop-close", CLOSE_HTML);
-    x.type = "button";
-    x.addEventListener("click", function () { done(); });
-    sheet.appendChild(x);
+    var rem = popRemind(item, reminderFor(item, true));
+    if (rem) acts.appendChild(rem);
+    bindPopX(sheet, done);
 
     back.addEventListener("click", function () { done(); });
     var y0 = null;
@@ -1393,23 +1461,18 @@
 
     function paintInfo() {
       sheet.classList.add("pop-sheet");
-      var facts = popFacts([["پدر", item.father], ["طایفه", item.tayefe], ["شهر", item.city]]);
+      var facts = popFacts([["پدر", item.father], ["طایفه", item.tayefe], ["شهر", placeText(item)]]);
       /* درگذشت: روز هفته + تاریخ + ساعت، در یک ردیف تمام‌عرض زیر عکس */
       var dDate = item.death_date || item.event_date_jalali || "";
       var dq = toEn(dDate).split("/");
       var dWeek = dq.length === 3 && window.SogUtil ? SogUtil.jalaliWeekday(+dq[0], +dq[1], +dq[2]) : (item.event_weekday || "");
-      var dText = dDate ? (dWeek ? dWeek + " " : "") + dDate + (item.death_time ? " ـ ساعت " + faNum(item.death_time) : "") : "";
+      var dText = dDate ? (dWeek ? dWeek + " " : "") + dDate : "";
       /* زمان ثبت آگهی (نسبی: دقایقی پیش، یک ربع پیش، دیروز…)، روبروی درگذشت */
       var postedAt = postedTime(item);
-      var deathRow = "";
-      if (dText || postedAt) {
-        deathRow = '<ul class="pop-facts pop-facts-wide pop-death">' +
-          (dText ? '<li><span class="pf-k">درگذشت</span> : ' + esc(dText) + "</li>" : "") +
-          (postedAt ? (dText ? '<li class="pf-sep" aria-hidden="true"></li>' : "") + '<li class="pf-posted">' + esc(postedAt) + "</li>" : "") +
-          "</ul>";
-      }
+      var deathRow = popStrip("clock", dText ? "<span>درگذشت : " + esc(dText) + "</span>" +
+        (item.death_time ? "<span>ساعت " + esc(faNum(item.death_time)) + "</span>" : "") : "", postedAt, "is-ago");
       sheet.innerHTML =
-        '<div class="pop-handle"></div>' +
+        POP_BAR +
         '<div class="pop-panel">' +
           '<div class="pop-card">' +
             '<div class="pop-top">' +
@@ -1452,11 +1515,11 @@
         });
       });
       acts.appendChild(story);
-      var bell = popAct(SogIcon("bell", 24), "به من اطلاع بده");
+      var bell = popAct(SogIcon("bell", 24), "یادآوری");
       function paintBell(on) {
         bell.classList.toggle("is-on", on);
         bell.querySelector(".pa-ic").innerHTML = on ? SogIcon("bell", 24).replace('fill="none"', 'fill="currentColor"') : SogIcon("bell", 24);
-        bell.querySelector(".pa-lbl").textContent = on ? "خبرتان می‌کنیم ✓" : "به من اطلاع بده";
+        bell.querySelector(".pa-lbl").textContent = on ? "یادآوری روشن" : "یادآوری";
       }
       if (alreadyNotified(item)) paintBell(true);
       bell.addEventListener("click", function () {
@@ -1467,10 +1530,7 @@
       });
       acts.appendChild(bell);
 
-      var close = el("button", "pop-close", CLOSE_HTML);
-      close.type = "button";
-      close.addEventListener("click", done);
-      sheet.appendChild(close);
+      bindPopX(sheet, done);
     }
 
     function paintPhone() {
