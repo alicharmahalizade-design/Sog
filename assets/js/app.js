@@ -86,7 +86,7 @@
   function normLabels(labels) {
     var out = [];
     (labels || []).forEach(function (l) {
-      l = String(l || "").trim();
+      l = String(l || "").trim().replace(/\s*\/\s*/g, "/");   /* «سوم / هفتم» قدیمی → «سوم/هفتم» */
       if (/سالگرد/.test(l)) l = "سالگرد";
       else if (/تشییع/.test(l)) l = /خاکسپاری/.test(l) ? "خاکسپاری" : "";
       if (l && out.indexOf(l) === -1) out.push(l);
@@ -873,7 +873,7 @@
     if (!done && !item.is_past) {
       if (!eventDateOf(item)) return null;
       return { key: item.id + "|" + (item.ceremony_type || "event"), jd: toEn(item.event_date_jalali), time: time,
-               title: (item.ceremony_labels || []).join(" / ") || "مراسم" };
+               title: (item.ceremony_labels || []).join("/") || "مراسم" };
     }
     var q = [item.death_date, item.event_date_jalali].map(function (x) { return toEn(x || "").split("/").map(Number); })
       .filter(function (x) { return x.length === 3 && x[0] && x[1] && x[2]; })[0];
@@ -964,7 +964,7 @@
       var status = eventStatus(item, cer && cer.time_to);
       var time = cer && cer.time_from ? "ساعت " + cer.time_from + (cer.time_to ? " تا " + cer.time_to : "") : "";
       var labels = item.ceremony_labels || [];
-      var cerName = labels.join(" / ") || (cer && cer.title) || "مراسم";
+      var cerName = labels.join("/") || (cer && cer.title) || "مراسم";
 
       var thanks = past ? thanksTextOf(item, det) : "";
       var section = past
@@ -1003,7 +1003,7 @@
           SogStoryMaker.open({
             deceased_name: item.deceased_name, photo: item.photo,
             family: { father: { name: father, tayefe: tayefe } }
-          }, { label: labels.join(" / ") || "آگهی سوگ", shareLabel: "استوری / اشتراک",
+          }, { label: labels.join("/") || "آگهی سوگ", shareLabel: "استوری / اشتراک",
                text: "آگهی سوگ " + item.deceased_name + " — سایت سوگ", url: full });
         } else if (navigator.share) navigator.share({ title: item.deceased_name, url: full }).catch(function () {});
         else if (navigator.clipboard) navigator.clipboard.writeText(full).then(function () { toast("پیوند آگهی کپی شد."); });
@@ -2159,7 +2159,6 @@
     var ph = e.target.closest && e.target.closest("[data-full]");
     if (!ph || !window.SogPhotoPop) return;
     e.preventDefault(); e.stopPropagation();
-    var box = ph.parentElement.getBoundingClientRect();   /* وسط کارت، هم‌تراز با خود عکس */
-    SogPhotoPop(ph, ph.getAttribute("data-full"), { size: Math.round(Math.min(280, window.innerWidth * .66)), x: box.left + box.width / 2 });
+    SogPhotoPop(ph, ph.getAttribute("data-full"), { size: Math.round(Math.min(280, window.innerWidth * .66)), card: ph.closest(".listing-card, .forty-row, .pop-card") || ph.parentElement });
   }, true);
 })();

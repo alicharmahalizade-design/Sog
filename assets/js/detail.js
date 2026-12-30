@@ -178,7 +178,7 @@
       ceremonies.push(block("khaksepari", "خاکسپاری", city + " - آرامستان بهشت رضوان", noticeChips, notice,
         ["assets/img/hall-1.jpg", "assets/img/hall-2.jpg", "assets/img/hall-3.jpg"]));
     }
-    ceremonies.push(block("som-haftom", "سوم / هفتم / ختم", venue, noticeChips, notice,
+    ceremonies.push(block("som-haftom", "سوم/هفتم/ختم", venue, noticeChips, notice,
       ["assets/img/hall-2.jpg", "assets/img/hall-3.jpg", "assets/img/hall-4.jpg"]));
     if (l.ceremony_type === "bozorgdasht") {
       ceremonies.push(block("bozorgdasht", "بزرگداشت", venue, ["به صرف پذیرایی"], notice,
@@ -254,6 +254,8 @@
   /* ---------- رندر اصلی ---------- */
   var relNode = null;
   function render(d) {
+    /* عنوان‌های ذخیره‌شده‌ی قدیمی «سوم / هفتم» بی‌فاصله نوشته می‌شوند */
+    (d.ceremonies || []).forEach(function (c) { if (c.title) c.title = c.title.replace(/\s*\/\s*/g, "/"); });
     root.classList.remove("detail-skeleton");
     root.innerHTML = "";
     currentName = d.deceased_name;
@@ -1408,12 +1410,9 @@
     });
   }
 
-  /* دایره دقیقاً بالای نامِ همدردی‌کننده، هم‌مرکز با نام؛ اگر جا نبود زیر نام */
+  /* دایره بالای ردیفِ نام می‌نشیند؛ همان ردیف روشن می‌ماند و بقیه مات می‌شوند */
   function popAvatar(img, src) {
-    var SIZE = 156, head = img.closest(".cond-head"), name = head && head.querySelector(".cond-name");
-    var n = (name || img).getBoundingClientRect(), bar = document.querySelector(".detail-bar.is-in");
-    var above = n.top - SIZE - 10 >= (bar ? bar.getBoundingClientRect().bottom : 0) + 8;
-    SogPhotoPop(img, src, { size: SIZE, x: n.left + n.width / 2, y: above ? n.top - 10 - SIZE / 2 : n.bottom + 10 + SIZE / 2 });
+    SogPhotoPop(img, src, { size: 180, card: img.closest(".cond-head") });
   }
 
   /* نمایشگر تمام‌صفحه‌ی مشترک (assets/js/lightbox.js) */
@@ -2418,7 +2417,7 @@
     if (d.chehelom && d.chehelom.title) names.push(d.chehelom.title);
     var uniq = [];
     names.forEach(function (n) { if (uniq.indexOf(n) === -1) uniq.push(n); });
-    return uniq.length ? uniq.slice(0, 2).join(" / ") : "مراسم یادبود";
+    return uniq.length ? uniq.slice(0, 2).join("/") : "مراسم یادبود";
   }
 
   /* کپسول‌های مراسم روی استوری: هر مراسم یک کپسول (اطلاعیه: «اطلاعیه درگذشت») */
