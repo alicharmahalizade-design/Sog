@@ -267,7 +267,7 @@
   var GROUPS = [
     { key: "music", title: "مداح ، قاری و مجری مراسم", sub: "مداح ، قاری قرآن ، مجری ، خواندن نماز میت", cats: ["qari", "maddah", "khanande"],
       icon: svg('<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>') },
-    { key: "food", title: "پک میوه ، کترینگ غذا", sub: "حلوا ، خرما ، شیرینی ، چای قهوه نسکافه", cats: ["halva", "catering"],
+    { key: "food", title: "پک پذیرایی ، شیرینی ، غذا", sub: "پک میوه ، حلوا ، خرما ، شیرینی ، چای قهوه نسکافه", cats: ["halva", "catering"],
       icon: svg('<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/>') },
     { key: "print", title: "چاپ بنر ، قاب عکس فوری", sub: "استند ، تراکت کاغذی ، کارت دعوت", cats: ["chap"],
       icon: svg('<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>') },
