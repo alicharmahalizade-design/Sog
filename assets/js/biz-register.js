@@ -150,9 +150,12 @@
     { t: "خدمات و معرفی", fields: ["description"] },
     { t: "لوگو و تصاویر", fields: [], opt: true, filled: function () { return !!(media.logo || media.cover || media.gallery.length || media.audio.length); } },
     { t: "راه‌های ارتباطی و آدرس", fields: ["whatsapp"], opt: true, filled: function () { return CONTACT.some(val); } },
+    { t: "انتخاب اشتراک", fields: [] },
     { t: "بررسی و ثبت", fields: [] }
   ];
-  var CONTACT = ["whatsapp", "eitaa", "telegram", "rubika", "instagram", "address", "hours", "manager"], LAST = STEPS.length - 1;
+  var CONTACT = ["whatsapp", "eitaa", "telegram", "rubika", "instagram", "address", "hours", "manager"], LAST = STEPS.length - 1, PLAN = LAST - 1;
+  /* مرحله‌ی اشتراک برای مسجد و اشتراکِ در جریان لازم نیست */
+  function noPlan() { return isFreeCat() || !!(editing && !SogBizStore.plan(editing).unpaid && !SogBizStore.isFree(editing)); }
 
   function stepBox() { var s = el("div", "bw-step"); s.hidden = true; form.appendChild(s); return s; }
 
@@ -222,21 +225,29 @@
     });
     hoursF.appendChild(quick); s4.appendChild(hoursF);
 
-    /* ۶) بررسی و اشتراک */
-    var s5 = stepBox(), review = el("div", "bw-review"); s5.appendChild(review);
+    /* ۶) اشتراک: مدت، تعداد شهر و سهم هر شهر از مبلغ */
+    var s5 = stepBox();
+    planBox = makePlanBox({
+      months: editing && editing.order ? editing.order.months : 3, step: true, min: 1,
+      names: function () { return pickedCities().map(function (c) { return c.name; }); },
+      onPick: pickCities,
+      /* کم کردن: اول جای خالی، بعد آخرین شهر */
+      onLess: function (n) {
+        var l = pickedCities(); if (n >= l.length) return;
+        toast("«" + l[l.length - 1].name + "» حذف شد."); setCities(l.slice(0, n)); bizAutoSave();
+      }
+    });
+    s5.id = "brPlanSec"; s5.appendChild(planBox.node);
+
+    /* ۷) بررسی */
+    var s6 = stepBox(), review = el("div", "bw-review"); s6.appendChild(review);
     W.review = review;
-    planBox = makePlanBox({ months: editing && editing.order ? editing.order.months : 3 });
-    var sp = el("div"); sp.id = "brPlanSec";
-    sp.appendChild(el("h3", "bw-h", "مدت اشتراک")); sp.appendChild(planBox.node);
-    s5.appendChild(sp);
 
     /* آنچه به دسته و شهر بستگی دارد */
     var nm = nameF.querySelector(".field-label").firstChild, nmIn = nameF.querySelector("input");
     syncPlan = function () {
       var free = isFreeCat(), list = pickedCities();
       if (free && list.length > 1) { setCities(list.slice(0, 1)); toast("مسجد فقط در یک شهر ثبت می‌شود."); }
-      var paid = editing && !SogBizStore.plan(editing).unpaid && !SogBizStore.isFree(editing);
-      sp.hidden = free || !!paid;
       planBox.set({ n: Math.max(1, pickedCities().length) });
     };
     syncCat = function () {
@@ -297,9 +308,10 @@
       if (W !== me) return;
       build(); SogUtil.clearable(form);
       [].forEach.call(form.querySelectorAll("input:not([type=hidden])"), function (i) { i.setAttribute("enterkeyhint", "next"); });
-      if (editing) { W.max = LAST; show(LAST); W.snap = snap(); }
+      if (editing) { W.max = LAST; show(LAST); W.snap = snap(); if (o.at === "plan" && !noPlan()) goEdit(PLAN); }
       else {
-        W.max = Math.min(W.resumed || 0, LAST); show(W.max);
+        W.max = Math.min(W.resumed || 0, LAST); if (W.max === PLAN && noPlan()) W.max = LAST;
+        show(W.max);
         if (W.max > 0) resumeBar();
       }
     }).catch(function (e) { console.error(e); if (W === me) form.innerHTML = '<p class="bw-lead">فرم بارگذاری نشد؛ اینترنت را بررسی کنید و دوباره باز کنید.</p>'; });
@@ -337,9 +349,9 @@
     var s = STEPS[i];
     [].forEach.call(form.children, function (n, k) { n.hidden = k !== i; n.classList.remove("is-fwd", "is-bwd"); if (k === i) n.classList.add(fwd ? "is-fwd" : "is-bwd"); });
     W.root.querySelector("#bwTitle").textContent = i === LAST && editing ? "ویرایش کسب‌وکار" : s.t;
-    W.root.querySelector(".bw-ttl p").textContent = W.back || (editing && i === LAST) ? (i === LAST ? "هر بخش را بزنید تا تغییرش دهید" : "ویرایش") : "مرحله " + faNum(i + 1) + " از " + faNum(STEPS.length) + (s.opt ? " · اختیاری" : "");
+    W.root.querySelector(".bw-ttl p").textContent = W.back || (editing && i === LAST) ? (i === LAST ? "هر بخش را بزنید تا تغییرش دهید" : "ویرایش") : "مرحله " + faNum(i === LAST && noPlan() ? i : i + 1) + " از " + faNum(STEPS.length - (noPlan() ? 1 : 0)) + (s.opt ? " · اختیاری" : "");
     var bar = W.root.querySelector(".bw-bar"); bar.hidden = !!editing;
-    [].forEach.call(bar.children, function (n, k) { n.className = k < i ? "is-done" : k === i ? "is-on" : ""; });
+    [].forEach.call(bar.children, function (n, k) { n.className = k < i ? "is-done" : k === i ? "is-on" : ""; n.hidden = k === PLAN && noPlan(); });
     if (i === LAST) paintReview();
     form.scrollTop = 0;
     paintFoot(); bizAutoSave();
@@ -359,9 +371,12 @@
     if (W.step === LAST) { save(); return; }
     if (W.step === 2) servicesField.flush();
     if (!validate(STEPS[W.step].fields)) return;
-    if (W.back) { W.back = false; show(LAST); } else show(W.step + 1);
+    if (W.step === PLAN && planBox.get().n > pickedCities().length) {
+      planBox.need(); toast("نام شهر تازه را انتخاب کنید، یا با − کمش کنید."); return;
+    }
+    if (W.back) { W.back = false; show(LAST); } else show(W.step + 1 === PLAN && noPlan() ? LAST : W.step + 1);
   }
-  function prev() { if (W.back) { next(); return; } if (W.step > 0) show(W.step - 1); }
+  function prev() { if (W.back) { next(); return; } if (W.step > 0) show(W.step - 1 === PLAN && noPlan() ? PLAN - 1 : W.step - 1); }
   function goEdit(i) { W.back = true; show(i); }
 
   function paintReview() {
@@ -377,7 +392,11 @@
       b.addEventListener("click", function () { goEdit(r[2]); });
       box.appendChild(b);
     });
-    if (editing) {
+    if (!noPlan()) {
+      var o = planBox.get(), pr = el("button", "bw-row is-price", "<span>اشتراک</span><b>" + SogBizStore.term(o.months).label + " · " + faNum(o.n) + " شهر</b><em>" + SogBizStore.toman(o.price) + "</em>" + SogIcon("chevLeft", 16)); pr.type = "button";
+      pr.addEventListener("click", function () { goEdit(PLAN); });
+      box.appendChild(pr);
+    } else if (editing) {
       var pl = SogBizStore.plan(editing);
       if (!pl.unpaid && !pl.free && pl.until) box.appendChild(el("p", "bw-row is-text", "<span>اشتراک</span><b>" + (pl.active ? "تا " + SogBizStore.faDate(pl.until) : "تمام شده") + "</b>"));
     }
@@ -427,7 +446,7 @@
     if (top) { top.click(); stay(); return; }
     if (!W.done && !W.saving && form.children.length && (W.back || (W.step > 0 && !editing))) {
       stay();
-      if (W.back) { if (validate(STEPS[W.step].fields)) { W.back = false; show(LAST); } } else show(W.step - 1);
+      prev();
       return;
     }
     if (!mayClose()) { stay(); return; }
@@ -492,50 +511,74 @@
     var w = el("div"), h = el("input");
     h.type = "hidden"; h.name = "city";
     cityBtn = el("button", "br-city is-empty", "<span>انتخاب شهر…</span>" + SogIcon("chevLeft", 16)); cityBtn.type = "button";
-    cityBtn.addEventListener("click", function () {
-      var max = cityLimit();
-      SogCity.open({
-        form: true, multi: true, slugFor: slugOf, initial: pickedCities(), max: max,
-        title: max === 1 ? "انتخاب شهر" : "شهرهای فعالیت",
-        sub: max === 1 ? "یک شهر را انتخاب کنید." : max ? "تا " + faNum(max) + " شهر در اشتراک شماست." : "مبلغ اشتراک به تعداد شهر بستگی دارد.",
-        full: function () { toast("اشتراک شما برای " + faNum(max) + " شهر است؛ برای شهر بیشتر، تمدید کنید."); },
-        onChange: function (list) { setCities(list); setErr("city", ""); syncPlan(); if (W.step === LAST) paintReview(); bizAutoSave(); }
-      });
-    });
+    cityBtn.addEventListener("click", pickCities);
     w.appendChild(h); w.appendChild(cityBtn);
     return w;
   }
+  function pickCities() {
+    var max = cityLimit();
+    SogCity.open({
+      form: true, multi: true, slugFor: slugOf, initial: pickedCities(), max: max,
+      title: max === 1 ? "انتخاب شهر" : "شهرهای فعالیت",
+      sub: max === 1 ? "یک شهر را انتخاب کنید." : max ? "تا " + faNum(max) + " شهر در اشتراک شماست." : "مبلغ اشتراک به تعداد شهر بستگی دارد.",
+      full: function () { toast("اشتراک شما برای " + faNum(max) + " شهر است؛ برای شهر بیشتر، تمدید کنید."); },
+      onChange: function (list) { setCities(list); setErr("city", ""); syncPlan(); bizAutoSave(); }
+    });
+  }
 
-  /* ---------- کادر مدت و مبلغ اشتراک (فرم ثبت و پنجره‌ی تمدید) ----------
-     o: { months, n, step: دکمه‌های کم و زیاد کردن شهر، min } */
+  /* ---------- کادر مدت و مبلغ اشتراک (مرحله‌ی اشتراک و پنجره‌ی تمدید) ----------
+     سهم هر شهر جدا نوشته می‌شود تا اختلاف قیمت روشن باشد.
+     o: { months, n, step: کم و زیاد کردن شهر، min, names: نام شهرها، onPick: لمس شهر، onLess(n), onMin, spare: متن شهر بی‌نام } */
   function makePlanBox(o) {
-    var P = SogBizStore, st = { months: o.months || 3, n: o.n || 1 }, node = el("div", "br-terms");
+    var P = SogBizStore, st = { months: o.months || 3, n: o.n || 1 }, node = el("div", "br-terms"), was = st.n;
+    function bare(n) { return P.toman(n).replace(" تومان", ""); }
     node.innerHTML = '<div class="br-term-row" role="radiogroup" aria-label="مدت اشتراک">' + P.TERMS.map(function (t) {
-        return '<button type="button" role="radio" class="br-term" data-m="' + t.months + '"><b>' + t.label + "</b><span></span><small>تومان</small></button>";
+        return '<button type="button" role="radio" class="br-term" data-m="' + t.months + '"><b>' + t.label + "</b><span></span><small></small></button>";
       }).join("") + "</div>" +
-      (o.step ? '<div class="br-step"><span>تعداد شهر</span><button type="button" data-d="1" aria-label="یک شهر بیشتر">+</button><output></output><button type="button" data-d="-1" aria-label="یک شهر کمتر">−</button></div>' : "") +
-      '<p class="br-sum"><span></span><b></b></p><p class="br-more"></p>';
+      (o.step ? '<div class="br-step"><span>تعداد شهر<small></small></span><button type="button" data-d="1" aria-label="یک شهر بیشتر">+</button><output aria-live="polite"></output><button type="button" data-d="-1" aria-label="یک شهر کمتر">−</button></div>' : "") +
+      '<div class="br-lines"></div><p class="br-sum"><span></span><b></b></p>';
     function paint() {
       [].forEach.call(node.querySelectorAll(".br-term"), function (b) {
-        var on = +b.dataset.m === st.months;
+        var m = +b.dataset.m, on = m === st.months, sum = P.price(m, st.n);
         b.classList.toggle("is-on", on); b.setAttribute("aria-checked", on ? "true" : "false");
-        b.querySelector("span").textContent = P.toman(P.price(b.dataset.m, st.n)).replace(" تومان", "");
+        b.querySelector("span").textContent = bare(sum);
+        b.querySelector("small").textContent = "ماهی " + faNum(Math.round(sum / m / 1000)) + " هزار";
       });
-      if (o.step) { node.querySelector("output").textContent = faNum(st.n); node.querySelector('[data-d="-1"]').disabled = st.n <= (o.min || 1); }
-      node.querySelector(".br-sum span").textContent = P.term(st.months).label + " · " + faNum(st.n) + " شهر";
+      function part(k) { return P.price(st.months, k) - (k > 1 ? P.price(st.months, k - 1) : 0); }
+      if (o.step) {
+        node.querySelector("output").textContent = faNum(st.n);
+        node.querySelector('[data-d="-1"]').disabled = st.n <= 1;
+        node.querySelector(".br-step small").textContent = "یک شهر بیشتر: +" + P.toman(part(st.n + 1));
+      }
+      var names = o.names ? o.names() : [], box = node.querySelector(".br-lines"), top = st.n > 5 ? 4 : st.n;
+      box.innerHTML = "";
+      function line(txt, sum, k, spare) {
+        var l = el(o.onPick ? "button" : "p", "br-line" + (spare ? " is-spare" : "") + (k > was ? " is-new" : ""), "<span>" + esc(txt) + "</span><b>" + (k > 1 ? "+" : "") + bare(sum) + "</b>");
+        if (o.onPick) { l.type = "button"; l.addEventListener("click", o.onPick); }
+        box.appendChild(l);
+      }
+      for (var k = 1; k <= top; k++) line(names[k - 1] || (o.onPick ? "انتخاب شهر " + faNum(k) : o.spare || "شهر " + faNum(k)), part(k), k, !names[k - 1]);
+      if (st.n > top) line(faNum(st.n - top) + " شهر دیگر" + (o.onPick && names.length < st.n ? " (" + faNum(st.n - names.length) + " انتخاب‌نشده)" : ""), P.price(st.months, st.n) - P.price(st.months, top), st.n, !!o.onPick && names.length < st.n);
+      was = st.n;
+      node.querySelector(".br-sum span").textContent = "جمع " + P.term(st.months).label + " · " + faNum(st.n) + " شهر";
       node.querySelector(".br-sum b").textContent = P.toman(P.price(st.months, st.n));
-      node.querySelector(".br-more").textContent = "با یک شهر بیشتر: " + P.toman(P.price(st.months, st.n + 1) - P.price(st.months, st.n)) + " اضافه می‌شود.";
       if (o.onChange) o.onChange(st);
     }
     node.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       if (b.dataset.m) st.months = +b.dataset.m;
-      else st.n = Math.max(o.min || 1, Math.min(500, st.n + +b.dataset.d));
+      else if (b.dataset.d) {
+        var n = Math.min(500, st.n + +b.dataset.d);
+        if (n < (o.min || 1)) { if (o.onMin) o.onMin(); return; }
+        st.n = n;
+        if (b.dataset.d < 0 && o.onLess) o.onLess(n);
+      } else return;
       paint();
     });
     paint();
     return { node: node, get: function () { return { months: st.months, n: st.n, price: P.price(st.months, st.n) }; },
-      set: function (v) { Object.assign(st, v); paint(); } };
+      set: function (v) { Object.assign(st, v); paint(); },
+      need: function () { [].forEach.call(node.querySelectorAll(".is-spare"), function (l) { l.classList.remove("is-need"); void l.offsetWidth; l.classList.add("is-need"); }); } };
   }
   /* پیام آماده برای پشتیبانی؛ کاربر خودش می‌فرستد */
   function askPay(b, o) {
@@ -1055,11 +1098,14 @@
       '<div class="br-renew-box"></div>' +
       (info.unpaid ? "" : '<p class="br-renew-row"><span>اعتبار فعلی</span><b>' + (info.active ? "تا " + P.faDate(info.until) : "تمام شده") + "</b></p>" +
         '<p class="br-renew-row"><span>بعد از تمدید</span><b class="br-renew-next"></b></p>') +
-      '<p class="br-renew-note">پرداخت آنلاین هنوز فعال نیست. به پشتیبانی پیام بدهید؛ پس از پرداخت، اشتراک فعال می‌شود.</p>' +
+      '<p class="br-renew-note">پرداخت آنلاین هنوز فعال نیست. به پشتیبانی پیام بدهید؛ پس از پرداخت، اشتراک فعال می‌شود' + (info.unpaid ? "." : " و شهر تازه را از «ویرایش» انتخاب می‌کنید.") + '</p>' +
       '<div class="br-renew-acts"><button type="button" class="br-renew-x">بستن</button><button type="button" class="br-renew-go">پیام به پشتیبانی برای پرداخت</button></div></div>';
     var next = ov.querySelector(".br-renew-next");
-    /* پرداخت‌نشده: شهرها از «ویرایش» عوض می‌شوند تا با مبلغ یکی بمانند */
+    /* پرداخت‌نشده: شهرها در خود ثبت عوض می‌شوند تا با مبلغ یکی بمانند */
     var bx = makePlanBox({ months: o.months, n: info.unpaid ? n : Math.max(n, o.n || 1), min: n, step: !info.unpaid,
+      names: function () { return P.cities(b).map(function (c) { return c.name; }); }, spare: "شهر تازه",
+      onPick: info.unpaid ? function () { done(); open({ edit: b.id, at: "plan", onSaved: paintMine }); } : null,
+      onMin: function () { toast("برای کم کردن، اول شهر را از «ویرایش» حذف کنید."); },
       onChange: function (st) { if (next) next.textContent = "تا " + P.faDate(P.extend(info.until, st.months)); } });
     ov.querySelector(".br-renew-box").appendChild(bx.node);
     document.body.appendChild(ov);

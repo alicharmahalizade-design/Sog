@@ -821,7 +821,7 @@
       var photo = isBiz ? (biz.logo || "assets/img/logo.png") : (ad.photo || (f.photos || []).filter(Boolean)[0] || "assets/img/portrait-1.svg");
       var rows = isBiz
         ? [["دسته", biz.category_name], ["شهر", SogBizStore.cities(biz).map(function (c) { return c.name; }).join("، ")],
-           ["اشتراک", SogBizStore.isFree(biz) ? "مسجد · رایگان" : planText(biz.order || biz.plan || {}, SogBizStore.cities(biz).length)], ["مدیر", biz.manager], ["تلفن", fa(biz.phone || "")],
+           ["اشتراک", SogBizStore.isFree(biz) ? "مسجد · رایگان" : planText(biz.order || biz.plan || {}, Math.max((biz.order || biz.plan || {}).n || 1, SogBizStore.cities(biz).length))], ["مدیر", biz.manager], ["تلفن", fa(biz.phone || "")],
            ["نشانی", biz.address], ["قیمت", biz.price_from], ["تصاویر", fa((biz.gallery || []).length)], ["نوا", fa((biz.audio || []).length)]]
         : [["تولد", dateTxt(f.birth)], ["وفات", dateTxt(f.death)], ["پدر", f.father], ["مادر", f.mother],
            ["ثبت‌کننده", f.applicant_name], ["تلفن", fa(f.phone || "")], ["کد ملی", fa(f.melli || "")],
